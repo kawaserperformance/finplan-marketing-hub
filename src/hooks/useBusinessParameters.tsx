@@ -14,7 +14,7 @@ interface UseBusinessParametersResult {
   setSelectedBusinessId: (id: string) => void;
   setFormData: React.Dispatch<React.SetStateAction<BusinessParametersFormData>>;
   updateFormData: (name: keyof BusinessParametersFormData, value: number) => void;
-  handleSave: () => Promise<void>;
+  handleSave: () => Promise<boolean>;
 }
 
 export const useBusinessParameters = (userId: string | undefined): UseBusinessParametersResult => {
@@ -22,8 +22,8 @@ export const useBusinessParameters = (userId: string | undefined): UseBusinessPa
   const { businessParams, formData, setFormData, updateFormData, errors, validateAll, loading: loadingParams } = useBusinessParametersForm(selectedBusinessId);
   const { saving, saveParameters } = useBusinessParametersSave();
 
-  const handleSave = async () => {
-    await saveParameters(selectedBusinessId, formData, businessParams, errors, validateAll);
+  const handleSave = async (): Promise<boolean> => {
+    return await saveParameters(selectedBusinessId, formData, businessParams, validateAll);
   };
 
   return {

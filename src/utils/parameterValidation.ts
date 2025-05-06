@@ -1,4 +1,3 @@
-
 import { BusinessParametersFormData, ValidationErrors } from "@/hooks/useBusinessParametersForm";
 
 /**
@@ -86,4 +85,12 @@ export const validateAllFields = (formData: BusinessParametersFormData): Validat
 export const isFormDataValid = (formData: BusinessParametersFormData): boolean => {
   const errors = validateAllFields(formData);
   return Object.keys(errors).length === 0;
+};
+
+// Export all validation functions as a named object for better imports
+export const validateBusinessParameters = {
+  validateField,
+  validateFunnelTotal,
+  validateAllFields,
+  isFormDataValid,
 };
