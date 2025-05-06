@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+
+import React, { useState, useEffect, useCallback } from "react";
 import { useAuth } from '@/contexts/AuthContext';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -40,27 +41,31 @@ const Parameters = () => {
     handleSave
   } = useBusinessParameters(user?.id);
 
+  // التحقق من وجود تغييرات تستدعي الحفظ التلقائي
+  const hasChanges = useCallback(() => {
+    if (!businessParams) return false;
+    
+    return (
+      businessParams.monthly_units !== formData.monthly_units ||
+      businessParams.unit_direct_cost !== formData.unit_direct_cost ||
+      businessParams.monthly_fixed_cost !== formData.monthly_fixed_cost ||
+      businessParams.profit_margin_percentage !== formData.profit_margin_percentage ||
+      businessParams.variable_cost_percentage !== formData.variable_cost_percentage ||
+      businessParams.initial_investment !== formData.initial_investment ||
+      businessParams.tofu_percentage !== formData.tofu_percentage ||
+      businessParams.mofu_percentage !== formData.mofu_percentage ||
+      businessParams.bofu_percentage !== formData.bofu_percentage
+    );
+  }, [businessParams, formData]);
+
   // تكوين الحفظ التلقائي عند تغيير بيانات النموذج
   useEffect(() => {
     if (autoSaveTimer) {
       clearTimeout(autoSaveTimer);
     }
     
-    if (Object.keys(errors).length === 0 && selectedBusinessId) {
+    if (Object.keys(errors).length === 0 && selectedBusinessId && hasChanges()) {
       const timer = setTimeout(() => {
-        if (businessParams && 
-            businessParams.monthly_units === formData.monthly_units &&
-            businessParams.unit_direct_cost === formData.unit_direct_cost &&
-            businessParams.monthly_fixed_cost === formData.monthly_fixed_cost &&
-            businessParams.profit_margin_percentage === formData.profit_margin_percentage &&
-            businessParams.variable_cost_percentage === formData.variable_cost_percentage &&
-            businessParams.initial_investment === formData.initial_investment &&
-            businessParams.tofu_percentage === formData.tofu_percentage &&
-            businessParams.mofu_percentage === formData.mofu_percentage &&
-            businessParams.bofu_percentage === formData.bofu_percentage) {
-          return;
-        }
-        
         handleAutoSave();
       }, 5000);
       
@@ -72,7 +77,7 @@ const Parameters = () => {
         clearTimeout(autoSaveTimer);
       }
     };
-  }, [formData, errors, selectedBusinessId]);
+  }, [formData, errors, selectedBusinessId, hasChanges]);
 
   // التحقق من وجود أخطاء
   const hasErrors = Object.keys(errors).length > 0;
@@ -97,6 +102,7 @@ const Parameters = () => {
     try {
       if (!hasErrors) {
         await handleSave();
+        console.log("تم الحفظ التلقائي بنجاح");
       }
     } catch (error) {
       console.error("Failed to auto-save parameters:", error);

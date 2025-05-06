@@ -39,6 +39,7 @@ export interface ValidationErrors {
   tofu_percentage?: string;
   mofu_percentage?: string;
   bofu_percentage?: string;
+  funnelTotal?: string;
 }
 
 export const defaultFormData = {
@@ -90,19 +91,40 @@ export const useBusinessParametersForm = (selectedBusinessId: string) => {
     return undefined;
   };
 
+  // التحقق من مجموع نسب القمع التسويقي
+  const validateFunnelTotal = (data: BusinessParametersFormData): string | undefined => {
+    const funnelTotal = data.tofu_percentage + data.mofu_percentage + data.bofu_percentage;
+    if (Math.abs(funnelTotal - 100) > 0.01) { // استخدام تقريب للتعامل مع أخطاء الفاصلة العائمة
+      return 'مجموع نسب القمع التسويقي يجب أن يكون 100%';
+    }
+    return undefined;
+  };
+
   // تحديث البيانات مع التحقق من صحتها
   const updateFormData = (name: keyof BusinessParametersFormData, value: number) => {
     const error = validateField(name, value);
     
-    setFormData(prev => ({
-      ...prev,
+    const newFormData = {
+      ...formData,
       [name]: value
-    }));
+    };
     
+    setFormData(newFormData);
+    
+    // تحديث الأخطاء للحقل المحدد
     setErrors(prev => ({
       ...prev,
       [name]: error
     }));
+    
+    // التحقق من مجموع نسب القمع التسويقي إذا كان الحقل المُحدَّث متعلق بالقمع التسويقي
+    if (name === 'tofu_percentage' || name === 'mofu_percentage' || name === 'bofu_percentage') {
+      const funnelError = validateFunnelTotal(newFormData);
+      setErrors(prev => ({
+        ...prev,
+        funnelTotal: funnelError
+      }));
+    }
   };
 
   // جلب معلمات النشاط التجاري عند اختيار نشاط تجاري
@@ -147,6 +169,12 @@ export const useBusinessParametersForm = (selectedBusinessId: string) => {
             }
           });
           
+          // التحقق من مجموع نسب القمع التسويقي
+          const funnelError = validateFunnelTotal(newFormData);
+          if (funnelError) {
+            newErrors.funnelTotal = funnelError;
+          }
+          
           setErrors(newErrors);
         } else {
           setFormData(defaultFormData);
@@ -167,6 +195,7 @@ export const useBusinessParametersForm = (selectedBusinessId: string) => {
     const newErrors: ValidationErrors = {};
     let isValid = true;
 
+    // التحقق من كل حقل على حدة
     (Object.keys(formData) as Array<keyof BusinessParametersFormData>).forEach((key) => {
       const error = validateField(key, formData[key]);
       if (error) {
@@ -175,10 +204,10 @@ export const useBusinessParametersForm = (selectedBusinessId: string) => {
       }
     });
 
-    // التحقق من أن مجموع نسب القمع التسويقي يساوي 100%
-    const funnelTotal = formData.tofu_percentage + formData.mofu_percentage + formData.bofu_percentage;
-    if (funnelTotal !== 100) {
-      newErrors.tofu_percentage = 'مجموع نسب القمع التسويقي يجب أن يكون 100%';
+    // التحقق من مجموع نسب القمع التسويقي
+    const funnelError = validateFunnelTotal(formData);
+    if (funnelError) {
+      newErrors.funnelTotal = funnelError;
       isValid = false;
     }
 

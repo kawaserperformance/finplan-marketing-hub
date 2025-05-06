@@ -43,6 +43,13 @@ export const useBusinessParametersSave = () => {
 
     setSaving(true);
     try {
+      // التحقق من مجموع نسب القمع التسويقي
+      const funnelTotal = formData.tofu_percentage + formData.mofu_percentage + formData.bofu_percentage;
+      if (Math.abs(funnelTotal - 100) > 0.01) {
+        toast.error('مجموع نسب القمع التسويقي يجب أن يكون 100%');
+        return false;
+      }
+      
       if (businessParams) {
         // تحديث البيانات الموجودة
         const { error } = await supabase

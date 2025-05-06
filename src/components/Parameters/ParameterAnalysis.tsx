@@ -102,7 +102,7 @@ const ParameterAnalysis = ({ formData }: ParameterAnalysisProps) => {
 
 // Helper function for calculating profit margin percentage
 const calculateProfitMarginPercentage = (profit: number, totalSales: number): string => {
-  if (profit > 0 && totalSales > 0) {
+  if (totalSales > 0) {
     return ((profit / totalSales) * 100).toFixed(2);
   }
   return '0.00';
