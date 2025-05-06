@@ -2,10 +2,10 @@
 import React, { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LineChart } from "lucide-react";
-import ROIChartSection from './ROIAnalysis/ROIChartSection';
-import ROISummaryCards from './ROIAnalysis/ROISummaryCards';
-import ROIAnalysisInsights from './ROIAnalysis/ROIAnalysisInsights';
-import MarketDataAlert from './ROIAnalysis/MarketDataAlert';
+import ROIChartSection from './ROIChartSection';
+import ROISummaryCards from './ROISummaryCards';
+import ROIAnalysisInsights from './ROIAnalysisInsights';
+import MarketDataAlert from './MarketDataAlert';
 
 interface MarketingROIAnalysisProps {
   budget: number;
