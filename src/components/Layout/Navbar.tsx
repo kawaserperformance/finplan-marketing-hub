@@ -42,7 +42,7 @@ const Navbar = () => {
           <NavigationMenu dir="rtl">
             <NavigationMenuList className="space-x-2 space-x-reverse">
               <NavigationMenuItem>
-                <Link to="/" legacyBehavior passHref>
+                <Link to="/">
                   <NavigationMenuLink className={cn(
                     navigationMenuTriggerStyle(),
                     isActive("/") && "bg-accent text-accent-foreground"
@@ -52,14 +52,14 @@ const Navbar = () => {
                 </Link>
               </NavigationMenuItem>
               <NavigationMenuItem>
-                <Link to="/#features" legacyBehavior passHref>
+                <Link to="/#features">
                   <NavigationMenuLink className={navigationMenuTriggerStyle()}>
                     الميزات
                   </NavigationMenuLink>
                 </Link>
               </NavigationMenuItem>
               <NavigationMenuItem>
-                <Link to="/#about" legacyBehavior passHref>
+                <Link to="/#about">
                   <NavigationMenuLink className={navigationMenuTriggerStyle()}>
                     حول النظام
                   </NavigationMenuLink>
