@@ -30,6 +30,7 @@ const ChartTabs = ({ chartData, zoomed, showAnimation }: ChartTabsProps) => {
             isAnimating={showAnimation}
             allowZoom={true}
             tooltipFormatter={tooltipFormatter}
+            type="area"
           />
         </TabsContent>
         
