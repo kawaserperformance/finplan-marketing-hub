@@ -91,7 +91,9 @@ export const BreakEvenChart = ({
             id="breakeven-chart"
             className="h-full w-full"
             config={{
-              colors: ['#29e45c', '#03062f', '#ffde59']
+              "إيرادات": { color: '#29e45c' },
+              "تكاليف": { color: '#03062f' },
+              "أرباح": { color: '#ffde59' }
             }}
           >
             <ResponsiveContainer>

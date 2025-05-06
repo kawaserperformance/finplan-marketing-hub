@@ -68,7 +68,8 @@ export const InvestmentReturnChart = ({
             id="investment-return-chart"
             className="h-full w-full"
             config={{
-              colors: ['#29e45c', '#03062f']
+              "cumulativeProfit": { color: '#29e45c' },
+              "remainingInvestment": { color: '#03062f' }
             }}
           >
             <ResponsiveContainer>

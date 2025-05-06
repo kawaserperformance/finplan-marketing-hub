@@ -90,7 +90,9 @@ export const CostDistributionChart = ({
             id="cost-distribution-chart"
             className="h-full w-full"
             config={{
-              colors: COLORS
+              "تكاليف مباشرة": { color: '#29e45c' },
+              "تكاليف ثابتة": { color: '#03062f' },
+              "تكاليف متغيرة": { color: '#ffde59' }
             }}
           >
             <ResponsiveContainer>
