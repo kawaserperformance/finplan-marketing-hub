@@ -1,7 +1,7 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart3, Info } from "lucide-react";
+import { BarChart3 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { BusinessParametersFormData } from './types';
 import { 
@@ -10,12 +10,13 @@ import {
   calculateMonthlyProfit,
   calculateInvestmentReturn
 } from "@/utils/parameterCalculations";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
-// Import smaller components
-import { EmptyAnalysisState } from './analysis/EmptyAnalysisState';
-import { PricingBreakEvenCard } from './analysis/PricingBreakEvenCard';
-import { ProfitInvestmentCard } from './analysis/ProfitInvestmentCard';
-import { DerivedParameters } from './analysis/DerivedParameters';
+// تحميل المكونات بشكل كسول
+const EmptyAnalysisState = lazy(() => import('./analysis/EmptyAnalysisState').then(module => ({ default: module.EmptyAnalysisState })));
+const PricingBreakEvenCard = lazy(() => import('./analysis/PricingBreakEvenCard').then(module => ({ default: module.PricingBreakEvenCard })));
+const ProfitInvestmentCard = lazy(() => import('./analysis/ProfitInvestmentCard').then(module => ({ default: module.ProfitInvestmentCard })));
+const DerivedParameters = lazy(() => import('./analysis/DerivedParameters').then(module => ({ default: module.DerivedParameters })));
 
 interface ParameterAnalysisProps {
   formData: BusinessParametersFormData;
@@ -73,26 +74,34 @@ const ParameterAnalysis = ({ formData }: ParameterAnalysisProps) => {
       </CardHeader>
       <CardContent>
         {!showAnalysis ? (
-          <EmptyAnalysisState />
+          <Suspense fallback={<LoadingSpinner size="small" className="h-24" />}>
+            <EmptyAnalysisState />
+          </Suspense>
         ) : (
           <div className="space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
-              <PricingBreakEvenCard 
-                sellingPrice={sellingPrice} 
-                breakEvenPoint={breakEvenPoint} 
-              />
+              <Suspense fallback={<LoadingSpinner size="small" className="h-24" />}>
+                <PricingBreakEvenCard 
+                  sellingPrice={sellingPrice} 
+                  breakEvenPoint={breakEvenPoint} 
+                />
+              </Suspense>
             </div>
             
             <div className="grid md:grid-cols-2 gap-6">
-              <ProfitInvestmentCard 
-                monthlyProfit={monthlyProfit}
-                investmentReturn={investmentReturn}
-              />
+              <Suspense fallback={<LoadingSpinner size="small" className="h-24" />}>
+                <ProfitInvestmentCard 
+                  monthlyProfit={monthlyProfit}
+                  investmentReturn={investmentReturn}
+                />
+              </Suspense>
             </div>
             
             <Separator />
             
-            <DerivedParameters derivedMetrics={derivedMetrics} />
+            <Suspense fallback={<LoadingSpinner size="small" className="h-24" />}>
+              <DerivedParameters derivedMetrics={derivedMetrics} />
+            </Suspense>
           </div>
         )}
       </CardContent>

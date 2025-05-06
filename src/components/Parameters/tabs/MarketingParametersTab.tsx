@@ -1,11 +1,14 @@
 
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { MarketingFunnel } from "@/components/Parameters";
 import ParameterProgress from "@/components/Parameters/ParameterProgress";
 import ParameterPresets from "@/components/Parameters/tools/ParameterPresets";
-import MarketingFunnelDiagram from "@/components/Marketing/MarketingFunnelDiagram";
 import ParameterTips from "@/components/Parameters/tips/ParameterTips";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { BusinessParametersFormData, ValidationErrors } from "@/hooks/useBusinessParametersForm";
+
+// تحميل مكون FunnelDiagram بشكل كسول
+const MarketingFunnelDiagram = lazy(() => import("@/components/Marketing/MarketingFunnelDiagram"));
 
 interface MarketingParametersTabProps {
   formData: BusinessParametersFormData;
@@ -51,11 +54,13 @@ const MarketingParametersTab: React.FC<MarketingParametersTabProps> = ({
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <MarketingFunnelDiagram 
-          tofuPercentage={formData.tofu_percentage}
-          mofuPercentage={formData.mofu_percentage}
-          bofuPercentage={formData.bofu_percentage}
-        />
+        <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
+          <MarketingFunnelDiagram 
+            tofuPercentage={formData.tofu_percentage}
+            mofuPercentage={formData.mofu_percentage}
+            bofuPercentage={formData.bofu_percentage}
+          />
+        </Suspense>
         <div className="md:col-span-1 lg:col-span-1">
           <ParameterTips activeTab={activeTab} />
         </div>

@@ -1,24 +1,25 @@
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { useAuth } from '@/contexts/AuthContext';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 
-// Custom hooks
-import { useBusinessParameters } from '@/hooks/useBusinessParameters';
-
-// Components
-import FinancialBusinessSelector from "@/components/Financial/FinancialBusinessSelector";
-import BasicParametersTab from "@/components/Parameters/tabs/BasicParametersTab";
-import MarketingParametersTab from "@/components/Parameters/tabs/MarketingParametersTab";
-import ParameterAnalysis from "@/components/Parameters/ParameterAnalysis";
-
-// Layout components
+// استيراد المكونات الأساسية
 import ParametersHeader from "@/components/Parameters/layout/ParametersHeader";
 import ParametersLoadingState from "@/components/Parameters/layout/ParametersLoadingState";
 import NoBusinessesState from "@/components/Parameters/layout/NoBusinessesState";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
+import FinancialBusinessSelector from "@/components/Financial/FinancialBusinessSelector";
 import SaveParametersCard from "@/components/Parameters/layout/SaveParametersCard";
+
+// استيراد الخطافات (Hooks)
+import { useBusinessParameters } from '@/hooks/useBusinessParameters';
+
+// تحميل المكونات الكبيرة بشكل كسول
+const BasicParametersTab = lazy(() => import("@/components/Parameters/tabs/BasicParametersTab"));
+const MarketingParametersTab = lazy(() => import("@/components/Parameters/tabs/MarketingParametersTab"));
+const ParameterAnalysis = lazy(() => import("@/components/Parameters/ParameterAnalysis"));
 
 const Parameters = () => {
   const { user } = useAuth();
@@ -141,23 +142,27 @@ const Parameters = () => {
                 </TabsList>
                 
                 <TabsContent value="basic" className="space-y-6">
-                  <BasicParametersTab
-                    formData={formData}
-                    errors={errors}
-                    setFormData={setFormData}
-                    updateFormData={updateFormData}
-                    activeTab={activeTab}
-                  />
+                  <Suspense fallback={<LoadingSpinner size="medium" className="py-12" />}>
+                    <BasicParametersTab
+                      formData={formData}
+                      errors={errors}
+                      setFormData={setFormData}
+                      updateFormData={updateFormData}
+                      activeTab={activeTab}
+                    />
+                  </Suspense>
                 </TabsContent>
                 
                 <TabsContent value="marketing" className="space-y-6">
-                  <MarketingParametersTab
-                    formData={formData}
-                    errors={errors}
-                    setFormData={setFormData}
-                    updateFormData={updateFormData}
-                    activeTab={activeTab}
-                  />
+                  <Suspense fallback={<LoadingSpinner size="medium" className="py-12" />}>
+                    <MarketingParametersTab
+                      formData={formData}
+                      errors={errors}
+                      setFormData={setFormData}
+                      updateFormData={updateFormData}
+                      activeTab={activeTab}
+                    />
+                  </Suspense>
                 </TabsContent>
               </Tabs>
             </TooltipProvider>
@@ -172,7 +177,9 @@ const Parameters = () => {
         </div>
         
         <div className="lg:col-span-1">
-          <ParameterAnalysis formData={formData} />
+          <Suspense fallback={<LoadingSpinner size="small" className="w-full py-8" />}>
+            <ParameterAnalysis formData={formData} />
+          </Suspense>
         </div>
       </div>
     </div>

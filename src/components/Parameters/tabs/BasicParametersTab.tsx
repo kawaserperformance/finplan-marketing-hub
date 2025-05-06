@@ -1,14 +1,17 @@
 
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { BasicParameters } from "@/components/Parameters";
 import ParameterProgress from "@/components/Parameters/ParameterProgress";
 import ParameterPresets from "@/components/Parameters/tools/ParameterPresets";
-import BreakEvenChart from "@/components/Parameters/analysis/BreakEvenChart";
-import CostDistributionChart from "@/components/Parameters/analysis/CostDistributionChart";
-import InvestmentReturnChart from "@/components/Parameters/analysis/InvestmentReturnChart";
 import ParameterTips from "@/components/Parameters/tips/ParameterTips";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { BusinessParametersFormData, ValidationErrors } from "@/hooks/useBusinessParametersForm";
 import { calculateSellingPrice, calculateBreakEvenPoint, calculateMonthlyProfit } from "@/utils/parameterCalculations";
+
+// تحميل مكونات الرسوم البيانية بشكل كسول
+const BreakEvenChart = lazy(() => import("@/components/Parameters/analysis/BreakEvenChart"));
+const CostDistributionChart = lazy(() => import("@/components/Parameters/analysis/CostDistributionChart"));
+const InvestmentReturnChart = lazy(() => import("@/components/Parameters/analysis/InvestmentReturnChart"));
 
 interface BasicParametersTabProps {
   formData: BusinessParametersFormData;
@@ -72,31 +75,37 @@ const BasicParametersTab: React.FC<BasicParametersTabProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <BreakEvenChart 
-              breakEvenPoint={breakEvenPoint}
-              monthlyUnits={formData.monthly_units}
-              sellingPrice={sellingPrice}
-              unitDirectCost={formData.unit_direct_cost}
-              fixedCost={formData.monthly_fixed_cost}
-            />
+            <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
+              <BreakEvenChart 
+                breakEvenPoint={breakEvenPoint}
+                monthlyUnits={formData.monthly_units}
+                sellingPrice={sellingPrice}
+                unitDirectCost={formData.unit_direct_cost}
+                fixedCost={formData.monthly_fixed_cost}
+              />
+            </Suspense>
             
-            <CostDistributionChart 
-              monthlyUnits={formData.monthly_units}
-              unitDirectCost={formData.unit_direct_cost}
-              monthlyFixedCost={formData.monthly_fixed_cost}
-              variableCostPercentage={formData.variable_cost_percentage}
-              sellingPrice={sellingPrice}
-            />
+            <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
+              <CostDistributionChart 
+                monthlyUnits={formData.monthly_units}
+                unitDirectCost={formData.unit_direct_cost}
+                monthlyFixedCost={formData.monthly_fixed_cost}
+                variableCostPercentage={formData.variable_cost_percentage}
+                sellingPrice={sellingPrice}
+              />
+            </Suspense>
           </div>
           
           <div className="mt-6">
-            <InvestmentReturnChart 
-              initialInvestment={formData.initial_investment}
-              monthlyProfit={monthlyProfit}
-              investmentReturn={formData.initial_investment > 0 && monthlyProfit > 0 
-                ? formData.initial_investment / (monthlyProfit * 12) 
-                : 0}
-            />
+            <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
+              <InvestmentReturnChart 
+                initialInvestment={formData.initial_investment}
+                monthlyProfit={monthlyProfit}
+                investmentReturn={formData.initial_investment > 0 && monthlyProfit > 0 
+                  ? formData.initial_investment / (monthlyProfit * 12) 
+                  : 0}
+              />
+            </Suspense>
           </div>
         </div>
 
