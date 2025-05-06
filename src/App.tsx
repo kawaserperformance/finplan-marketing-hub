@@ -5,6 +5,11 @@ import Index from './pages/Index'
 import Auth from './pages/Auth'
 import Dashboard from './pages/Dashboard/Dashboard'
 import NewBusiness from './pages/Dashboard/NewBusiness'
+import Products from './pages/Dashboard/Products'
+import Market from './pages/Dashboard/Market'
+import Financial from './pages/Dashboard/Financial'
+import Marketing from './pages/Dashboard/Marketing'
+import Parameters from './pages/Dashboard/Parameters'
 import NotFound from './pages/NotFound'
 import { Toaster } from "sonner"
 import { AuthProvider } from './contexts/AuthContext'
@@ -35,6 +40,46 @@ function App() {
                 <ProtectedRoute>
                   <DashboardLayout>
                     <NewBusiness />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              } />
+
+              <Route path="/dashboard/products" element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <Products />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              } />
+
+              <Route path="/dashboard/market" element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <Market />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              } />
+
+              <Route path="/dashboard/financial" element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <Financial />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              } />
+
+              <Route path="/dashboard/marketing" element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <Marketing />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              } />
+
+              <Route path="/dashboard/parameters" element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <Parameters />
                   </DashboardLayout>
                 </ProtectedRoute>
               } />
