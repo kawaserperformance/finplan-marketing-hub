@@ -32,7 +32,11 @@ const Marketing = () => {
         <MarketingEmptyState />
       ) : (
         <>
-          <MarketingBusinessSelector onBusinessChange={handleBusinessChange} />
+          <MarketingBusinessSelector 
+            onBusinessChange={handleBusinessChange}
+            titleText="اختر النشاط التجاري"
+            descriptionText="اختر النشاط التجاري لعرض وإدارة استراتيجية التسويق"  
+          />
           
           {selectedBusinessId && (
             <MarketingContent selectedBusinessId={selectedBusinessId} />
