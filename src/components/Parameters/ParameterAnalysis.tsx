@@ -14,9 +14,8 @@ import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 // تحميل المكونات بشكل كسول
 const EmptyAnalysisState = lazy(() => import('./analysis/EmptyAnalysisState').then(module => ({ default: module.EmptyAnalysisState })));
-const PricingBreakEvenCard = lazy(() => import('./analysis/PricingBreakEvenCard').then(module => ({ default: module.PricingBreakEvenCard })));
-const ProfitInvestmentCard = lazy(() => import('./analysis/ProfitInvestmentCard').then(module => ({ default: module.ProfitInvestmentCard })));
-const DerivedParameters = lazy(() => import('./analysis/DerivedParameters').then(module => ({ default: module.DerivedParameters })));
+const AnalysisCards = lazy(() => import('./analysis/AnalysisCards'));
+const DerivedParametersWrapper = lazy(() => import('./analysis/DerivedParametersWrapper'));
 
 interface ParameterAnalysisProps {
   formData: BusinessParametersFormData;
@@ -79,29 +78,22 @@ const ParameterAnalysis = ({ formData }: ParameterAnalysisProps) => {
           </Suspense>
         ) : (
           <div className="space-y-6">
-            <div className="grid md:grid-cols-2 gap-6">
-              <Suspense fallback={<LoadingSpinner size="small" className="h-24" />}>
-                <PricingBreakEvenCard 
-                  sellingPrice={sellingPrice} 
-                  breakEvenPoint={breakEvenPoint} 
-                />
-              </Suspense>
-            </div>
-            
-            <div className="grid md:grid-cols-2 gap-6">
-              <Suspense fallback={<LoadingSpinner size="small" className="h-24" />}>
-                <ProfitInvestmentCard 
-                  monthlyProfit={monthlyProfit}
-                  investmentReturn={investmentReturn}
-                />
-              </Suspense>
-            </div>
+            <Suspense fallback={<LoadingSpinner size="small" className="h-48" />}>
+              <AnalysisCards 
+                sellingPrice={sellingPrice}
+                breakEvenPoint={breakEvenPoint}
+                monthlyProfit={monthlyProfit}
+                investmentReturn={investmentReturn}
+              />
+            </Suspense>
             
             <Separator />
             
-            <Suspense fallback={<LoadingSpinner size="small" className="h-24" />}>
-              <DerivedParameters derivedMetrics={derivedMetrics} />
-            </Suspense>
+            <DerivedParametersWrapper
+              monthlySales={derivedMetrics.monthlySales}
+              monthlyDirectCosts={derivedMetrics.monthlyDirectCosts}
+              profitMarginPercentage={derivedMetrics.profitMarginPercentage}
+            />
           </div>
         )}
       </CardContent>

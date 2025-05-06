@@ -1,8 +1,6 @@
 
 import React, { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { useAuth } from '@/contexts/AuthContext';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 
 // استيراد المكونات الأساسية
@@ -11,15 +9,12 @@ import ParametersLoadingState from "@/components/Parameters/layout/ParametersLoa
 import NoBusinessesState from "@/components/Parameters/layout/NoBusinessesState";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import FinancialBusinessSelector from "@/components/Financial/FinancialBusinessSelector";
-import SaveParametersCard from "@/components/Parameters/layout/SaveParametersCard";
 
 // استيراد الخطافات (Hooks)
 import { useBusinessParameters } from '@/hooks/useBusinessParameters';
 
 // تحميل المكونات الكبيرة بشكل كسول
-const BasicParametersTab = lazy(() => import("@/components/Parameters/tabs/BasicParametersTab"));
-const MarketingParametersTab = lazy(() => import("@/components/Parameters/tabs/MarketingParametersTab"));
-const ParameterAnalysis = lazy(() => import("@/components/Parameters/ParameterAnalysis"));
+const ParametersContent = lazy(() => import("@/components/Parameters/layout/ParametersContent"));
 
 const Parameters = () => {
   const { user } = useAuth();
@@ -129,59 +124,24 @@ const Parameters = () => {
         descriptionText="اختر النشاط التجاري لعرض وإدارة المعلمات الحسابية"
       />
       
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div className="lg:col-span-3">
-          {loading ? (
-            <ParametersLoadingState />
-          ) : (
-            <TooltipProvider>
-              <Tabs defaultValue="basic" value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="basic" className="text-sm md:text-base">معلمات أساسية</TabsTrigger>
-                  <TabsTrigger value="marketing" className="text-sm md:text-base">معلمات التسويق</TabsTrigger>
-                </TabsList>
-                
-                <TabsContent value="basic" className="space-y-6">
-                  <Suspense fallback={<LoadingSpinner size="medium" className="py-12" />}>
-                    <BasicParametersTab
-                      formData={formData}
-                      errors={errors}
-                      setFormData={setFormData}
-                      updateFormData={updateFormData}
-                      activeTab={activeTab}
-                    />
-                  </Suspense>
-                </TabsContent>
-                
-                <TabsContent value="marketing" className="space-y-6">
-                  <Suspense fallback={<LoadingSpinner size="medium" className="py-12" />}>
-                    <MarketingParametersTab
-                      formData={formData}
-                      errors={errors}
-                      setFormData={setFormData}
-                      updateFormData={updateFormData}
-                      activeTab={activeTab}
-                    />
-                  </Suspense>
-                </TabsContent>
-              </Tabs>
-            </TooltipProvider>
-          )}
-          
-          <SaveParametersCard 
-            saving={saving || isSaving} 
+      {loading ? (
+        <ParametersLoadingState />
+      ) : (
+        <Suspense fallback={<LoadingSpinner size="medium" className="py-12" />}>
+          <ParametersContent
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            formData={formData}
+            errors={errors}
+            setFormData={setFormData}
+            updateFormData={updateFormData}
+            saving={saving || isSaving}
             hasErrors={hasErrors}
             showSuccess={showSaveSuccess}
             onSave={handleSaveClick}
           />
-        </div>
-        
-        <div className="lg:col-span-1">
-          <Suspense fallback={<LoadingSpinner size="small" className="w-full py-8" />}>
-            <ParameterAnalysis formData={formData} />
-          </Suspense>
-        </div>
-      </div>
+        </Suspense>
+      )}
     </div>
   );
 };

@@ -1,14 +1,14 @@
 
 import React, { lazy, Suspense } from "react";
-import { MarketingFunnel } from "@/components/Parameters";
 import ParameterProgress from "@/components/Parameters/ParameterProgress";
 import ParameterPresets from "@/components/Parameters/tools/ParameterPresets";
 import ParameterTips from "@/components/Parameters/tips/ParameterTips";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { BusinessParametersFormData, ValidationErrors } from "@/hooks/useBusinessParametersForm";
 
-// تحميل مكون FunnelDiagram بشكل كسول
-const MarketingFunnelDiagram = lazy(() => import("@/components/Marketing/MarketingFunnelDiagram"));
+// تحميل المكونات بشكل كسول
+const MarketingFunnelForm = lazy(() => import("./MarketingFunnelForm"));
+const MarketingFunnelDiagramWrapper = lazy(() => import("./MarketingFunnelDiagramWrapper"));
 
 interface MarketingParametersTabProps {
   formData: BusinessParametersFormData;
@@ -29,12 +29,14 @@ const MarketingParametersTab: React.FC<MarketingParametersTabProps> = ({
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <MarketingFunnel 
-            formData={formData} 
-            errors={errors}
-            setFormData={setFormData}
-            updateFormData={updateFormData}
-          />
+          <Suspense fallback={<LoadingSpinner size="medium" className="h-64" />}>
+            <MarketingFunnelForm 
+              formData={formData} 
+              errors={errors}
+              setFormData={setFormData}
+              updateFormData={updateFormData}
+            />
+          </Suspense>
         </div>
         <div>
           <div className="space-y-6">
@@ -55,7 +57,7 @@ const MarketingParametersTab: React.FC<MarketingParametersTabProps> = ({
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
-          <MarketingFunnelDiagram 
+          <MarketingFunnelDiagramWrapper 
             tofuPercentage={formData.tofu_percentage}
             mofuPercentage={formData.mofu_percentage}
             bofuPercentage={formData.bofu_percentage}
