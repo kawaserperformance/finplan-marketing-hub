@@ -2,17 +2,20 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { BarChart as BarChartIcon } from "lucide-react";
+import { Slider } from "@/components/ui/slider";
 
 interface FunnelDistributionChartProps {
   tofuPercentage: number;
   mofuPercentage: number;
   bofuPercentage: number;
+  onFunnelPercentageChange?: (stage: string, value: number) => void;
 }
 
 export const FunnelDistributionChart = ({ 
   tofuPercentage, 
   mofuPercentage, 
-  bofuPercentage 
+  bofuPercentage,
+  onFunnelPercentageChange 
 }: FunnelDistributionChartProps) => {
   
   const data = [
@@ -22,6 +25,12 @@ export const FunnelDistributionChart = ({
   ];
   
   const COLORS = ['#29e45c', '#03062f', '#ffde59'];
+
+  const handleStageChange = (stage: string, value: number) => {
+    if (onFunnelPercentageChange) {
+      onFunnelPercentageChange(stage, value);
+    }
+  };
   
   return (
     <Card>
@@ -74,6 +83,16 @@ export const FunnelDistributionChart = ({
                 <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
                   <div className="bg-primary h-2 rounded-full" style={{width: `${tofuPercentage}%`}}></div>
                 </div>
+                {onFunnelPercentageChange && (
+                  <Slider
+                    value={[tofuPercentage]}
+                    min={0}
+                    max={100}
+                    step={1}
+                    onValueChange={(value) => handleStageChange('tofu', value[0])}
+                    className="my-2"
+                  />
+                )}
                 <p className="text-sm text-muted-foreground">زيادة الوعي وجذب العملاء المحتملين</p>
               </div>
               
@@ -88,6 +107,16 @@ export const FunnelDistributionChart = ({
                 <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
                   <div className="bg-secondary h-2 rounded-full" style={{width: `${mofuPercentage}%`}}></div>
                 </div>
+                {onFunnelPercentageChange && (
+                  <Slider
+                    value={[mofuPercentage]}
+                    min={0}
+                    max={100}
+                    step={1}
+                    onValueChange={(value) => handleStageChange('mofu', value[0])}
+                    className="my-2"
+                  />
+                )}
                 <p className="text-sm text-muted-foreground">تنمية العلاقة مع العملاء المحتملين وتثقيفهم</p>
               </div>
               
@@ -102,6 +131,16 @@ export const FunnelDistributionChart = ({
                 <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
                   <div className="bg-accent h-2 rounded-full" style={{width: `${bofuPercentage}%`}}></div>
                 </div>
+                {onFunnelPercentageChange && (
+                  <Slider
+                    value={[bofuPercentage]}
+                    min={0}
+                    max={100}
+                    step={1}
+                    onValueChange={(value) => handleStageChange('bofu', value[0])}
+                    className="my-2"
+                  />
+                )}
                 <p className="text-sm text-muted-foreground">تحويل العملاء المحتملين إلى عملاء فعليين</p>
               </div>
             </div>

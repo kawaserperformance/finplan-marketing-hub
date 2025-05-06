@@ -48,8 +48,16 @@ export const updateFunnelStagePercentage = (
   // Create a new form data object with the updated stage value
   const updatedFormData = { 
     ...formData, 
-    [`${stage}_percentage`]: newValue 
   } as MarketingFormData;
+  
+  // Set the updated stage value with proper typing
+  if (stage === 'tofu') {
+    updatedFormData.tofu_percentage = newValue;
+  } else if (stage === 'mofu') {
+    updatedFormData.mofu_percentage = newValue;
+  } else if (stage === 'bofu') {
+    updatedFormData.bofu_percentage = newValue;
+  }
   
   // Adjust other percentages to maintain total of 100%
   const remainingPercentage = 100 - (newValue + currentTotal);
@@ -58,8 +66,13 @@ export const updateFunnelStagePercentage = (
     const perStageAdjustment = remainingPercentage / otherStages.length;
     
     otherStages.forEach(s => {
-      const currentValue = formData[`${s}_percentage` as keyof MarketingFormData] as number;
-      updatedFormData[`${s}_percentage` as keyof MarketingFormData] = currentValue + perStageAdjustment;
+      if (s === 'tofu') {
+        updatedFormData.tofu_percentage = formData.tofu_percentage + perStageAdjustment;
+      } else if (s === 'mofu') {
+        updatedFormData.mofu_percentage = formData.mofu_percentage + perStageAdjustment;
+      } else if (s === 'bofu') {
+        updatedFormData.bofu_percentage = formData.bofu_percentage + perStageAdjustment;
+      }
     });
   }
   
