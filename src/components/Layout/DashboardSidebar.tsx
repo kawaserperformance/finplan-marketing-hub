@@ -12,7 +12,8 @@ import {
   PieChart,
   TrendingUp,
   LogOut,
-  PlusCircle
+  PlusCircle,
+  FileText
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import ThemeToggle from '../Theme/ThemeToggle';
@@ -27,6 +28,7 @@ const DashboardSidebar = () => {
     { icon: Users, label: 'السوق المستهدف', href: '/dashboard/market' },
     { icon: PieChart, label: 'الخطة المالية', href: '/dashboard/financial' },
     { icon: TrendingUp, label: 'استراتيجية التسويق', href: '/dashboard/marketing' },
+    { icon: FileText, label: 'التقارير والتحليلات', href: '/dashboard/reports' }, // إضافة رابط لصفحة التقارير
     { icon: BarChart3, label: 'المعلمات الحسابية', href: '/dashboard/parameters' },
     { icon: Settings, label: 'الإعدادات', href: '/dashboard/settings' },
   ];
