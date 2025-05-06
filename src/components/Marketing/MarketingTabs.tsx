@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { LineChart, PieChart, BarChart2, Target, Users, Activity, Lightbulb, TrendingUp, Briefcase } from "lucide-react";
