@@ -3,13 +3,16 @@ import React, { createContext, useState, useEffect, useContext, ReactNode } from
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from "sonner";
 
+// Define the LegalStructure type to match the Supabase enum
+type LegalStructure = "فردية" | "تضامنية" | "ذات مسؤولية محدودة" | "مساهمة" | null;
+
 // Adjust the Business interface to match what's returned from business_info table
 interface Business {
   id: string;
   name: string;
   description?: string | null;
   user_id: string;
-  legal_structure?: string | null;
+  legal_structure?: LegalStructure;
   establishment_date?: string | null;
   created_at?: string | null;
   updated_at?: string | null;
@@ -73,10 +76,16 @@ export function BusinessesProvider({ children }: { children: ReactNode }) {
         throw new Error('User not authenticated');
       }
       
+      // Ensure legal_structure is properly typed or null
+      const legalStructure: LegalStructure = business.legal_structure as LegalStructure;
+      
       const { data, error } = await supabase
         .from('business_info')
         .insert({
-          ...business,
+          name: business.name,
+          description: business.description,
+          legal_structure: legalStructure,
+          establishment_date: business.establishment_date,
           user_id: user.user.id
         })
         .select();
@@ -84,8 +93,7 @@ export function BusinessesProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
       
       if (data && data.length > 0) {
-        // Cast the returned data to ensure it matches our Business type
-        const newBusiness = data[0] as unknown as Business;
+        const newBusiness = data[0] as Business;
         setBusinesses(prevBusinesses => [...prevBusinesses, newBusiness]);
         return newBusiness.id;
       }
@@ -100,9 +108,21 @@ export function BusinessesProvider({ children }: { children: ReactNode }) {
 
   const updateBusiness = async (id: string, business: Partial<Business>): Promise<boolean> => {
     try {
+      // Ensure legal_structure is properly typed if present
+      let updateData: Partial<{
+        name?: string;
+        description?: string | null;
+        legal_structure?: LegalStructure;
+        establishment_date?: string | null;
+      }> = { ...business };
+      
+      if (business.legal_structure) {
+        updateData.legal_structure = business.legal_structure as LegalStructure;
+      }
+      
       const { error } = await supabase
         .from('business_info')
-        .update(business)
+        .update(updateData)
         .eq('id', id);
         
       if (error) throw error;

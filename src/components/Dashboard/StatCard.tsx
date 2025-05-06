@@ -6,8 +6,8 @@ interface StatCardProps {
   icon: ReactNode;
   title: string;
   value: string;
-  description?: string; // Make description optional
-  trend?: number; // Make trend optional
+  description?: string;
+  trend?: number;
 }
 
 const StatCard = ({ icon, title, value, description, trend }: StatCardProps) => {

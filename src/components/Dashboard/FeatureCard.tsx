@@ -8,8 +8,8 @@ interface FeatureCardProps {
   icon: ReactNode;
   title: string;
   description: string;
-  linkText?: string; // Added linkText
-  linkHref?: string; // Added linkHref
+  linkText?: string;
+  linkHref?: string;
 }
 
 const FeatureCard = ({ icon, title, description, linkText, linkHref }: FeatureCardProps) => {
