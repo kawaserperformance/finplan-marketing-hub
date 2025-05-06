@@ -3,11 +3,15 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useBusinesses } from '@/hooks/useBusinesses';
+import { useBusinesses } from '@/contexts/BusinessesContext';
 import HeroSection from '@/components/Dashboard/HeroSection';
 import StatCard from '@/components/Dashboard/StatCard';
 import FeatureCard from '@/components/Dashboard/FeatureCard';
-import { Activity, BarChart, Target, Percent } from 'lucide-react';
+import { 
+  Activity, BarChart3, Target, Percent, 
+  LineChart, PieChart, Users, BarChart2, 
+  ClipboardList, FileBarChart
+} from 'lucide-react';
 
 const Dashboard = () => {
   const { businesses, loading } = useBusinesses();
@@ -71,7 +75,7 @@ const Dashboard = () => {
               title="تحليلات مكتملة" 
               value={stats.completedAnalyses.toString()} 
               description="التحليلات المكتملة" 
-              icon={<BarChart className="h-4 w-4" />} 
+              icon={<BarChart3 className="h-4 w-4" />} 
               trend={25} 
             />
             
@@ -96,7 +100,7 @@ const Dashboard = () => {
             <FeatureCard
               title="تحليل التكاليف"
               description="تحليل تكاليف نشاطك التجاري وحساب نقطة التعادل"
-              icon="chart-column"
+              icon={<LineChart className="h-5 w-5" />}
               linkText="تحليل التكاليف"
               linkHref="/dashboard/financial"
             />
@@ -104,7 +108,7 @@ const Dashboard = () => {
             <FeatureCard
               title="استراتيجية التسويق"
               description="تخطيط استراتيجية التسويق وتوزيع الميزانية"
-              icon="chart-pie"
+              icon={<PieChart className="h-5 w-5" />}
               linkText="تخطيط التسويق"
               linkHref="/dashboard/marketing"
             />
@@ -112,7 +116,7 @@ const Dashboard = () => {
             <FeatureCard
               title="معلومات السوق"
               description="تحليل السوق المستهدف والمنافسين والحصة السوقية"
-              icon="chart-bar"
+              icon={<Users className="h-5 w-5" />}
               linkText="تحليل السوق"
               linkHref="/dashboard/market"
             />
@@ -120,7 +124,7 @@ const Dashboard = () => {
             <FeatureCard
               title="المنتجات والخدمات"
               description="إدارة المنتجات والخدمات وتسعيرها وتكلفتها"
-              icon="chart-bar-increasing"
+              icon={<BarChart2 className="h-5 w-5" />}
               linkText="المنتجات"
               linkHref="/dashboard/products"
             />
@@ -128,7 +132,7 @@ const Dashboard = () => {
             <FeatureCard
               title="معلمات النشاط"
               description="تعديل معلمات النشاط التجاري وحساباته"
-              icon="chart-scatter"
+              icon={<ClipboardList className="h-5 w-5" />}
               linkText="المعلمات"
               linkHref="/dashboard/parameters"
             />
@@ -136,7 +140,7 @@ const Dashboard = () => {
             <FeatureCard
               title="التقارير والتحليلات"
               description="عرض وتصدير التقارير والتحليلات"
-              icon="chart-area"
+              icon={<FileBarChart className="h-5 w-5" />}
               linkText="التقارير"
               linkHref="/dashboard/reports"
             />

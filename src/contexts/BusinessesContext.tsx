@@ -3,12 +3,16 @@ import React, { createContext, useState, useEffect, useContext, ReactNode } from
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from "sonner";
 
+// Adjust the Business interface to match what's returned from business_info table
 interface Business {
   id: string;
   name: string;
-  description: string;
-  type: string;
+  description?: string | null;
   user_id: string;
+  legal_structure?: string | null;
+  establishment_date?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
 }
 
 interface BusinessesContextType {
@@ -18,7 +22,7 @@ interface BusinessesContextType {
   selectedBusinessId: string;
   setSelectedBusinessId: (id: string) => void;
   fetchBusinesses: () => Promise<void>;
-  addBusiness: (business: Omit<Business, 'id' | 'user_id'>) => Promise<string | null>;
+  addBusiness: (business: Omit<Business, 'id' | 'user_id' | 'created_at' | 'updated_at'>) => Promise<string | null>;
   updateBusiness: (id: string, business: Partial<Business>) => Promise<boolean>;
   deleteBusiness: (id: string) => Promise<boolean>;
 }
@@ -38,7 +42,7 @@ export function BusinessesProvider({ children }: { children: ReactNode }) {
       
       if (user?.user) {
         const { data, error } = await supabase
-          .from('businesses')
+          .from('business_info')
           .select('*')
           .eq('user_id', user.user.id)
           .order('created_at', { ascending: false });
@@ -61,7 +65,7 @@ export function BusinessesProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const addBusiness = async (business: Omit<Business, 'id' | 'user_id'>): Promise<string | null> => {
+  const addBusiness = async (business: Omit<Business, 'id' | 'user_id' | 'created_at' | 'updated_at'>): Promise<string | null> => {
     try {
       const { data: user } = await supabase.auth.getUser();
       
@@ -70,7 +74,7 @@ export function BusinessesProvider({ children }: { children: ReactNode }) {
       }
       
       const { data, error } = await supabase
-        .from('businesses')
+        .from('business_info')
         .insert({
           ...business,
           user_id: user.user.id
@@ -80,8 +84,10 @@ export function BusinessesProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
       
       if (data && data.length > 0) {
-        setBusinesses(prevBusinesses => [...prevBusinesses, data[0]]);
-        return data[0].id;
+        // Cast the returned data to ensure it matches our Business type
+        const newBusiness = data[0] as unknown as Business;
+        setBusinesses(prevBusinesses => [...prevBusinesses, newBusiness]);
+        return newBusiness.id;
       }
       
       return null;
@@ -95,7 +101,7 @@ export function BusinessesProvider({ children }: { children: ReactNode }) {
   const updateBusiness = async (id: string, business: Partial<Business>): Promise<boolean> => {
     try {
       const { error } = await supabase
-        .from('businesses')
+        .from('business_info')
         .update(business)
         .eq('id', id);
         
@@ -117,7 +123,7 @@ export function BusinessesProvider({ children }: { children: ReactNode }) {
   const deleteBusiness = async (id: string): Promise<boolean> => {
     try {
       const { error } = await supabase
-        .from('businesses')
+        .from('business_info')
         .delete()
         .eq('id', id);
         
