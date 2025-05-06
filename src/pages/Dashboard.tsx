@@ -1,9 +1,9 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useBusinesses } from '@/contexts/BusinessesContext';
+import { useAuth } from '@/contexts/AuthContext'; // Add import for useAuth
 import HeroSection from '@/components/Dashboard/HeroSection';
 import StatCard from '@/components/Dashboard/StatCard';
 import FeatureCard from '@/components/Dashboard/FeatureCard';
@@ -16,6 +16,7 @@ import {
 
 const Dashboard = () => {
   const { businesses, loading } = useBusinesses();
+  const { user } = useAuth(); // Get the user from AuthContext
   const [stats, setStats] = useState({
     totalBusinesses: 0,
     completedAnalyses: 0,
@@ -55,7 +56,7 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
-      <HeroSection />
+      <HeroSection user={user} /> {/* Pass the user prop to HeroSection */}
 
       {businesses.length === 0 ? (
         <Card>
