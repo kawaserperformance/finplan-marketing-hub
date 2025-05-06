@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { FilePdf, Printer, FileText, Download } from "lucide-react";
+import { FileText, Printer, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -58,7 +58,7 @@ const MarketingExportOptions = ({ businessName = 'النشاط التجاري' }
             disabled={isExporting}
             onClick={() => handleExport('pdf')}
           >
-            <FilePdf className="h-5 w-5 text-red-500" />
+            <FileText className="h-5 w-5 text-red-500" />
             <div className="text-right">
               <div>تصدير كملف PDF</div>
               <div className="text-xs text-muted-foreground">تقرير كامل بتنسيق PDF</div>
