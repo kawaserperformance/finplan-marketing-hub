@@ -3,24 +3,19 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart3, Info } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import {
+import { BusinessParametersFormData } from './types';
+import { 
   calculateSellingPrice,
   calculateBreakEvenPoint,
   calculateMonthlyProfit,
   calculateInvestmentReturn
 } from "@/utils/parameterCalculations";
 
-interface BusinessParametersFormData {
-  monthly_units: number;
-  unit_direct_cost: number;
-  monthly_fixed_cost: number;
-  profit_margin_percentage: number;
-  variable_cost_percentage: number;
-  initial_investment: number;
-  tofu_percentage: number;
-  mofu_percentage: number;
-  bofu_percentage: number;
-}
+// Import smaller components
+import { EmptyAnalysisState } from './analysis/EmptyAnalysisState';
+import { PricingBreakEvenCard } from './analysis/PricingBreakEvenCard';
+import { ProfitInvestmentCard } from './analysis/ProfitInvestmentCard';
+import { DerivedParameters } from './analysis/DerivedParameters';
 
 interface ParameterAnalysisProps {
   formData: BusinessParametersFormData;
@@ -57,6 +52,13 @@ const ParameterAnalysis = ({ formData }: ParameterAnalysisProps) => {
   }, [formData]);
   
   const showAnalysis = formData.unit_direct_cost !== 0 || formData.profit_margin_percentage !== 0;
+
+  // Calculate the derived metrics for the component
+  const derivedMetrics = {
+    monthlySales: sellingPrice * formData.monthly_units,
+    monthlyDirectCosts: formData.unit_direct_cost * formData.monthly_units,
+    profitMarginPercentage: calculateProfitMarginPercentage(monthlyProfit, sellingPrice * formData.monthly_units)
+  };
   
   return (
     <Card className="mt-6">
@@ -71,94 +73,39 @@ const ParameterAnalysis = ({ formData }: ParameterAnalysisProps) => {
       </CardHeader>
       <CardContent>
         {!showAnalysis ? (
-          <div className="flex flex-col items-center justify-center h-48 text-center">
-            <Info className="h-8 w-8 text-muted-foreground opacity-50 mb-2" />
-            <p className="text-muted-foreground mb-4">أدخل معلمات التكلفة والربحية لعرض التحليلات الحسابية</p>
-          </div>
+          <EmptyAnalysisState />
         ) : (
           <div className="space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
-              <div className="p-4 border rounded-md bg-muted/20 space-y-2">
-                <div className="flex justify-between">
-                  <h3 className="font-semibold">سعر البيع المقترح للوحدة:</h3>
-                  <span className="font-bold text-primary">{sellingPrice.toFixed(2)} ريال</span>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  بناءً على تكلفة الوحدة المباشرة ونسبة هامش الربح المستهدفة
-                </p>
-              </div>
-              
-              <div className="p-4 border rounded-md bg-muted/20 space-y-2">
-                <div className="flex justify-between">
-                  <h3 className="font-semibold">نقطة التعادل الشهرية:</h3>
-                  <span className="font-bold text-primary">{Math.ceil(breakEvenPoint)} وحدة</span>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  عدد الوحدات التي يجب بيعها شهرياً للوصول لنقطة التعادل
-                </p>
-              </div>
+              <PricingBreakEvenCard 
+                sellingPrice={sellingPrice} 
+                breakEvenPoint={breakEvenPoint} 
+              />
             </div>
             
             <div className="grid md:grid-cols-2 gap-6">
-              <div className="p-4 border rounded-md bg-muted/20 space-y-2">
-                <div className="flex justify-between">
-                  <h3 className="font-semibold">الربح الشهري المتوقع:</h3>
-                  <span className={`font-bold ${monthlyProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {monthlyProfit.toFixed(2)} ريال
-                  </span>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  بناءً على الوحدات الشهرية وسعر البيع والتكاليف
-                </p>
-              </div>
-              
-              <div className="p-4 border rounded-md bg-muted/20 space-y-2">
-                <div className="flex justify-between">
-                  <h3 className="font-semibold">فترة استرداد الاستثمار:</h3>
-                  <span className="font-bold text-primary">
-                    {investmentReturn > 0 
-                      ? `${investmentReturn.toFixed(2)} سنة` 
-                      : 'غير محدد'}
-                  </span>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  الوقت اللازم لاسترداد الاستثمار الأولي من الأرباح
-                </p>
-              </div>
+              <ProfitInvestmentCard 
+                monthlyProfit={monthlyProfit}
+                investmentReturn={investmentReturn}
+              />
             </div>
             
             <Separator />
             
-            <div className="space-y-2">
-              <h3 className="font-semibold">المعلمات الإضافية المشتقة:</h3>
-              <div className="grid md:grid-cols-3 gap-4">
-                <div>
-                  <p className="text-sm font-medium">إجمالي المبيعات الشهرية:</p>
-                  <p className="text-lg font-bold">
-                    {(sellingPrice * formData.monthly_units).toFixed(2)} ريال
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm font-medium">إجمالي التكاليف المباشرة الشهرية:</p>
-                  <p className="text-lg font-bold">
-                    {(formData.unit_direct_cost * formData.monthly_units).toFixed(2)} ريال
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm font-medium">نسبة هامش الربح الإجمالية:</p>
-                  <p className="text-lg font-bold">
-                    {monthlyProfit > 0 && sellingPrice * formData.monthly_units > 0
-                      ? ((monthlyProfit / (sellingPrice * formData.monthly_units)) * 100).toFixed(2)
-                      : '0.00'}%
-                  </p>
-                </div>
-              </div>
-            </div>
+            <DerivedParameters derivedMetrics={derivedMetrics} />
           </div>
         )}
       </CardContent>
     </Card>
   );
+};
+
+// Helper function for calculating profit margin percentage
+const calculateProfitMarginPercentage = (profit: number, totalSales: number): string => {
+  if (profit > 0 && totalSales > 0) {
+    return ((profit / totalSales) * 100).toFixed(2);
+  }
+  return '0.00';
 };
 
 export default ParameterAnalysis;

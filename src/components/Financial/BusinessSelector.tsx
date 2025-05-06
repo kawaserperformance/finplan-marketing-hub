@@ -3,22 +3,30 @@ import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DollarSign } from "lucide-react";
 
-interface BusinessSelectorProps {
+export interface BusinessSelectorProps {
   businesses: { id: string, name: string }[];
   selectedBusinessId: string;
   onSelect: (businessId: string) => void;
+  titleText?: string;
+  descriptionText?: string;
 }
 
-const BusinessSelector = ({ businesses, selectedBusinessId, onSelect }: BusinessSelectorProps) => {
+const BusinessSelector = ({ 
+  businesses, 
+  selectedBusinessId, 
+  onSelect,
+  titleText = "اختر النشاط التجاري",
+  descriptionText = "اختر النشاط التجاري لعرض وإدارة بيانات الخطة المالية"
+}: BusinessSelectorProps) => {
   return (
     <Card className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center">
           <DollarSign className="h-5 w-5 text-primary mr-2" />
-          اختر النشاط التجاري
+          {titleText}
         </CardTitle>
         <CardDescription className="text-base">
-          اختر النشاط التجاري لعرض وإدارة بيانات الخطة المالية
+          {descriptionText}
         </CardDescription>
       </CardHeader>
       <CardContent>
