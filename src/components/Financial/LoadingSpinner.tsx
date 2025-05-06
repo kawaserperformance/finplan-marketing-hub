@@ -1,13 +1,9 @@
 
 import React from 'react';
-import LoadingSpinner from '@/components/shared/LoadingSpinner';
+import { LoadingContainer } from '@/components/shared/LoadingStates';
 
 const FinancialLoadingSpinner = () => {
-  return (
-    <div className="flex items-center justify-center h-64">
-      <LoadingSpinner size="large" />
-    </div>
-  );
+  return <LoadingContainer loading={true} loadingText="جاري تحميل البيانات المالية..." />;
 };
 
 export default FinancialLoadingSpinner;

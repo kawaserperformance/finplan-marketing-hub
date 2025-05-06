@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
@@ -17,6 +17,8 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import LoadingSpinner from '@/components/shared/LoadingSpinner';
+import LoginFormSkeleton from '@/components/Auth/LoginFormSkeleton';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'بريد إلكتروني غير صالح' }),
@@ -28,6 +30,16 @@ type FormValues = z.infer<typeof formSchema>;
 const Login = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [pageReady, setPageReady] = useState(false);
+
+  // Simulate a small delay to show the skeleton during page load
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPageReady(true);
+    }, 300);
+    
+    return () => clearTimeout(timer);
+  }, []);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -55,6 +67,14 @@ const Login = () => {
       setLoading(false);
     }
   };
+
+  if (!pageReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4 py-12">
+        <LoginFormSkeleton />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-12">
@@ -95,7 +115,14 @@ const Login = () => {
                 )}
               />
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? 'جارٍ تسجيل الدخول...' : 'تسجيل الدخول'}
+                {loading ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <LoadingSpinner size="small" color="secondary" />
+                    <span>جارٍ تسجيل الدخول...</span>
+                  </div>
+                ) : (
+                  'تسجيل الدخول'
+                )}
               </Button>
             </form>
           </Form>
@@ -107,8 +134,8 @@ const Login = () => {
               إنشاء حساب
             </Link>
           </div>
-          <Button variant="link" className="text-sm">
-            نسيت كلمة المرور؟
+          <Button variant="link" className="text-sm" asChild>
+            <Link to="/auth?tab=register">نسيت كلمة المرور؟</Link>
           </Button>
         </CardFooter>
       </Card>

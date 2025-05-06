@@ -1,18 +1,42 @@
 
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
+import LoadingSpinner from '@/components/shared/LoadingSpinner';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface LoadingContainerProps {
   loading: boolean;
   children: React.ReactNode;
   loadingText?: string;
+  showSkeleton?: boolean;
+  skeletonHeight?: string;
 }
 
-export const LoadingContainer = ({ loading, children, loadingText = "جاري التحميل..." }: LoadingContainerProps) => {
+export const LoadingContainer = ({ 
+  loading, 
+  children, 
+  loadingText = "جاري التحميل...", 
+  showSkeleton = false,
+  skeletonHeight = "h-64"
+}: LoadingContainerProps) => {
   if (loading) {
+    if (showSkeleton) {
+      return (
+        <div className={`w-full ${skeletonHeight} flex flex-col gap-4 p-4`}>
+          <Skeleton className="h-8 w-3/4" />
+          <Skeleton className="h-32 w-full" />
+          <div className="flex gap-2 mt-2">
+            <Skeleton className="h-4 w-1/4" />
+            <Skeleton className="h-4 w-1/3" />
+          </div>
+          <Skeleton className="h-24 w-full" />
+        </div>
+      );
+    }
+    
     return (
       <div className="flex flex-col items-center justify-center w-full py-12">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mb-4"></div>
+        <LoadingSpinner size="large" className="mb-4" />
         <p className="text-sm text-muted-foreground">{loadingText}</p>
       </div>
     );

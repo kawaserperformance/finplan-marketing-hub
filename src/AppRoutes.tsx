@@ -1,26 +1,37 @@
 
+import React, { Suspense, lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { BusinessesProvider } from "@/contexts/BusinessesContext";
 import ProtectedRoute from "@/components/Auth/ProtectedRoute";
 import DashboardLayout from "@/components/Layout/DashboardLayout";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
-// Pages
+// Eagerly loaded pages
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
-import Dashboard from "@/pages/Dashboard";
-import Products from "@/pages/Dashboard/Products";
-import Market from "@/pages/Dashboard/Market";
-import Financial from "@/pages/Dashboard/Financial";
-import Marketing from "@/pages/Dashboard/Marketing";
-import Parameters from "@/pages/Dashboard/Parameters";
-import Settings from "@/pages/Dashboard/Settings";
-import NewBusiness from "@/pages/Dashboard/NewBusiness";
-import Reports from "@/pages/Dashboard/Reports";
-import Analytics from "@/pages/Dashboard/Analytics"; // استيراد صفحة التحليلات الجديدة
 import NotFound from "@/pages/NotFound";
-import Auth from "@/pages/Auth";
+
+// Lazily loaded pages
+const Dashboard = lazy(() => import("@/pages/Dashboard"));
+const Products = lazy(() => import("@/pages/Dashboard/Products"));
+const Market = lazy(() => import("@/pages/Dashboard/Market"));
+const Financial = lazy(() => import("@/pages/Dashboard/Financial"));
+const Marketing = lazy(() => import("@/pages/Dashboard/Marketing"));
+const Parameters = lazy(() => import("@/pages/Dashboard/Parameters"));
+const Settings = lazy(() => import("@/pages/Dashboard/Settings"));
+const NewBusiness = lazy(() => import("@/pages/Dashboard/NewBusiness"));
+const Reports = lazy(() => import("@/pages/Dashboard/Reports"));
+const Analytics = lazy(() => import("@/pages/Dashboard/Analytics"));
+const Auth = lazy(() => import("@/pages/Auth"));
+
+// Loading fallback component
+const PageLoading = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <LoadingSpinner size="large" />
+  </div>
+);
 
 const AppRoutes = () => {
   return (
@@ -31,7 +42,14 @@ const AppRoutes = () => {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/auth" element={<Auth />} />
+          <Route 
+            path="/auth" 
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Auth />
+              </Suspense>
+            } 
+          />
           
           {/* Protected dashboard routes */}
           <Route path="/dashboard" element={
@@ -39,16 +57,56 @@ const AppRoutes = () => {
               <DashboardLayout />
             </ProtectedRoute>
           }>
-            <Route index element={<Dashboard />} />
-            <Route path="products" element={<Products />} />
-            <Route path="market" element={<Market />} />
-            <Route path="financial" element={<Financial />} />
-            <Route path="marketing" element={<Marketing />} />
-            <Route path="parameters" element={<Parameters />} />
-            <Route path="reports" element={<Reports />} />
-            <Route path="analytics" element={<Analytics />} />
-            <Route path="settings" element={<Settings />} />
-            <Route path="new-business" element={<NewBusiness />} />
+            <Route index element={
+              <Suspense fallback={<PageLoading />}>
+                <Dashboard />
+              </Suspense>
+            } />
+            <Route path="products" element={
+              <Suspense fallback={<PageLoading />}>
+                <Products />
+              </Suspense>
+            } />
+            <Route path="market" element={
+              <Suspense fallback={<PageLoading />}>
+                <Market />
+              </Suspense>
+            } />
+            <Route path="financial" element={
+              <Suspense fallback={<PageLoading />}>
+                <Financial />
+              </Suspense>
+            } />
+            <Route path="marketing" element={
+              <Suspense fallback={<PageLoading />}>
+                <Marketing />
+              </Suspense>
+            } />
+            <Route path="parameters" element={
+              <Suspense fallback={<PageLoading />}>
+                <Parameters />
+              </Suspense>
+            } />
+            <Route path="reports" element={
+              <Suspense fallback={<PageLoading />}>
+                <Reports />
+              </Suspense>
+            } />
+            <Route path="analytics" element={
+              <Suspense fallback={<PageLoading />}>
+                <Analytics />
+              </Suspense>
+            } />
+            <Route path="settings" element={
+              <Suspense fallback={<PageLoading />}>
+                <Settings />
+              </Suspense>
+            } />
+            <Route path="new-business" element={
+              <Suspense fallback={<PageLoading />}>
+                <NewBusiness />
+              </Suspense>
+            } />
           </Route>
           
           {/* Catch all route */}
