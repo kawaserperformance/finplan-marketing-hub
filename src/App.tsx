@@ -2,9 +2,8 @@
 import { useEffect, useState } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Toaster } from "sonner";
-import { ThemeProvider } from "@/components/Theme/theme-provider";
-import { AuthProvider } from "@/contexts/AuthContext";
-import { BusinessesProvider } from "@/contexts/BusinessesContext";
+import { ThemeProvider as NextThemesProvider } from "@/components/Theme/theme-provider";
+import { ThemeProvider } from "@/contexts/ThemeContext"; // استيراد ThemeProvider من المسار الصحيح
 import AppRoutes from "./AppRoutes";
 
 function App() {
@@ -26,10 +25,12 @@ function App() {
   ]);
 
   return (
-    <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
-      <RouterProvider router={router} />
-      <Toaster position="top-center" richColors closeButton />
-    </ThemeProvider>
+    <NextThemesProvider defaultTheme="light" storageKey="vite-ui-theme">
+      <ThemeProvider> {/* إضافة ThemeProvider من ThemeContext */}
+        <RouterProvider router={router} />
+        <Toaster position="top-center" richColors closeButton />
+      </ThemeProvider>
+    </NextThemesProvider>
   );
 }
 
