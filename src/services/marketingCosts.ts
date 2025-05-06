@@ -1,6 +1,6 @@
 
 import { supabase } from '@/integrations/supabase/client';
-import { MarketingCost } from "@/components/Marketing/MarketingCostsList";
+import { MarketingCost } from "@/types/marketing";
 import { toast } from "sonner";
 
 /**
@@ -8,7 +8,7 @@ import { toast } from "sonner";
  */
 export const addMarketingCost = async (
   businessId: string,
-  costData: Omit<MarketingCost, 'id' | 'business_id'>
+  costData: Omit<MarketingCost, 'id' | 'business_id' | 'created_at' | 'updated_at'>
 ): Promise<MarketingCost> => {
   try {
     const { data, error } = await supabase
@@ -39,7 +39,7 @@ export const addMarketingCost = async (
  */
 export const updateMarketingCost = async (
   id: string,
-  costData: Omit<MarketingCost, 'id' | 'business_id'>
+  costData: Omit<MarketingCost, 'id' | 'business_id' | 'created_at' | 'updated_at'>
 ): Promise<void> => {
   try {
     const { error } = await supabase

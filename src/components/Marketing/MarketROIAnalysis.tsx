@@ -1,7 +1,6 @@
-
 import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { LineChart, DollarSign, TrendingUp, BarChart2 } from "lucide-react";
+import { LineChart, DollarSign, TrendingUp, BarChart2, Info } from "lucide-react";
 import {
   AreaChart,
   Area,

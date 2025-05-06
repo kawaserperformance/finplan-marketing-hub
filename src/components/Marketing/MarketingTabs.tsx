@@ -11,7 +11,7 @@ import MarketingEducationalTips from './MarketingEducationalTips';
 import MarketCompetitorAnalysis from './MarketCompetitorAnalysis';
 import MarketingFinancialIntegration from './MarketingFinancialIntegration';
 import { MarketingFormData } from '@/types/marketing';
-import { MarketingCost } from './MarketingCostsList';
+import { MarketingCost } from '@/types/marketing';
 
 interface MarketingTabsProps {
   formData: MarketingFormData;
@@ -21,8 +21,8 @@ interface MarketingTabsProps {
   handleChannelToggle: (channelId: string) => void;
   updateFunnelPercentage: (stage: string, value: number) => void;
   handleSaveStrategy: () => Promise<boolean>;
-  handleAddCost: (costData: Omit<MarketingCost, 'id' | 'business_id'>) => Promise<boolean>;
-  handleUpdateCost: (id: string, costData: Omit<MarketingCost, 'id' | 'business_id'>) => Promise<boolean>;
+  handleAddCost: (costData: Omit<MarketingCost, 'id' | 'business_id' | 'created_at' | 'updated_at'>) => Promise<boolean>;
+  handleUpdateCost: (id: string, costData: Omit<MarketingCost, 'id' | 'business_id' | 'created_at' | 'updated_at'>) => Promise<boolean>;
   handleDeleteCost: (id: string) => Promise<void>;
   marketData: any;
   calculateMarketShareImpact: () => { current: number; expected: number; competitors: number };

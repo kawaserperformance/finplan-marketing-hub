@@ -1,8 +1,6 @@
-
 import { useState, useEffect } from 'react';
 import { toast } from "sonner";
-import { MarketingCost } from "@/components/Marketing/MarketingCostsList";
-import { MarketingStrategyInfo, MarketingFormData, UseMarketingStrategyResult } from "@/types/marketing";
+import { MarketingStrategyInfo, MarketingFormData, UseMarketingStrategyResult, MarketingCost } from "@/types/marketing";
 import { 
   fetchMarketingInfo, 
   saveMarketingStrategy, 
@@ -93,7 +91,7 @@ export const useMarketingStrategy = (businessId: string): UseMarketingStrategyRe
     }
   };
 
-  const handleAddCost = async (costData: Omit<MarketingCost, 'id' | 'business_id'>): Promise<boolean> => {
+  const handleAddCost = async (costData: Omit<MarketingCost, 'id' | 'business_id' | 'created_at' | 'updated_at'>): Promise<boolean> => {
     if (!businessId) {
       toast.error('الرجاء اختيار نشاط تجاري أولاً');
       return false;
@@ -110,7 +108,7 @@ export const useMarketingStrategy = (businessId: string): UseMarketingStrategyRe
     }
   };
 
-  const handleUpdateCost = async (id: string, costData: Omit<MarketingCost, 'id' | 'business_id'>): Promise<boolean> => {
+  const handleUpdateCost = async (id: string, costData: Omit<MarketingCost, 'id' | 'business_id' | 'created_at' | 'updated_at'>): Promise<boolean> => {
     try {
       await updateMarketingCost(id, costData);
       

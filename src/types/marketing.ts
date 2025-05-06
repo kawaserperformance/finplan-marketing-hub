@@ -63,8 +63,8 @@ export interface UseMarketingStrategyResult {
   marketingCosts: MarketingCost[];
   formData: MarketingFormData;
   handleSaveStrategy: () => Promise<boolean>;
-  handleAddCost: (costData: Omit<MarketingCost, 'id' | 'business_id'>) => Promise<boolean>;
-  handleUpdateCost: (id: string, costData: Omit<MarketingCost, 'id' | 'business_id'>) => Promise<boolean>;
+  handleAddCost: (costData: Omit<MarketingCost, 'id' | 'business_id' | 'created_at' | 'updated_at'>) => Promise<boolean>;
+  handleUpdateCost: (id: string, costData: Omit<MarketingCost, 'id' | 'business_id' | 'created_at' | 'updated_at'>) => Promise<boolean>;
   handleDeleteCost: (id: string) => Promise<void>;
   updateFormData: (field: keyof MarketingFormData, value: any) => void;
   handleChannelToggle: (channelId: string) => void;

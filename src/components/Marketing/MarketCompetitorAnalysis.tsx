@@ -97,7 +97,7 @@ const MarketCompetitorAnalysis = ({
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value) => `${value.toFixed(1)}%`} />
+                    <Tooltip formatter={(value) => `${typeof value === 'number' ? value.toFixed(1) : value}%`} />
                     <Legend />
                   </RechartPieChart>
                 </ResponsiveContainer>
