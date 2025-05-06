@@ -1,24 +1,14 @@
 
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { 
-  BarChart, 
-  Bar, 
-  LineChart, 
-  Line, 
-  AreaChart, 
-  Area,
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Legend, 
-  ResponsiveContainer, 
-  Tooltip 
-} from 'recharts';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
-import { TrendingUp, BarChart3 } from "lucide-react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { ChartContainer } from "@/components/ui/chart";
+import { ResponsiveContainer } from 'recharts';
+
+// Import the new chart components
+import BarChartComponent from './Charts/ChartTypes/BarChartComponent';
+import LineChartComponent from './Charts/ChartTypes/LineChartComponent';
+import AreaChartComponent from './Charts/ChartTypes/AreaChartComponent';
+import ChartHeader from './Charts/ChartHeader';
 
 interface DataPoint {
   name: string;
@@ -94,136 +84,47 @@ const FinancialReportsChart = ({
     switch (type) {
       case 'line':
         return (
-          <LineChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" />
-            <YAxis label={{ value: yAxisLabel, angle: -90, position: 'insideLeft' }} />
-            <Tooltip content={<CustomTooltip />} />
-            <Legend />
-            {dataKeys.map((key, index) => (
-              <Line 
-                key={key} 
-                type="monotone" 
-                dataKey={key} 
-                stroke={colors[index % colors.length]} 
-                name={translateKey(key)} 
-              />
-            ))}
-          </LineChart>
+          <LineChartComponent
+            data={chartData}
+            dataKeys={dataKeys}
+            colors={colors}
+            yAxisLabel={yAxisLabel}
+          />
         );
         
       case 'area':
         return (
-          <AreaChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" />
-            <YAxis label={{ value: yAxisLabel, angle: -90, position: 'insideLeft' }} />
-            <Tooltip content={<CustomTooltip />} />
-            <Legend />
-            {dataKeys.map((key, index) => (
-              <Area 
-                key={key} 
-                type="monotone" 
-                dataKey={key} 
-                stackId="1"
-                fill={colors[index % colors.length]} 
-                stroke={colors[index % colors.length]} 
-                name={translateKey(key)}
-              />
-            ))}
-          </AreaChart>
+          <AreaChartComponent
+            data={chartData}
+            dataKeys={dataKeys}
+            colors={colors}
+            yAxisLabel={yAxisLabel}
+          />
         );
         
       default:
         return (
-          <BarChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" />
-            <YAxis label={{ value: yAxisLabel, angle: -90, position: 'insideLeft' }} />
-            <Tooltip content={<CustomTooltip />} />
-            <Legend />
-            {dataKeys.map((key, index) => (
-              <Bar 
-                key={key} 
-                dataKey={key} 
-                fill={colors[index % colors.length]} 
-                name={translateKey(key)}
-              />
-            ))}
-          </BarChart>
+          <BarChartComponent
+            data={chartData}
+            dataKeys={dataKeys}
+            colors={colors}
+            yAxisLabel={yAxisLabel}
+          />
         );
     }
   };
   
-  // ترجمة أسماء المفاتيح للعربية
-  const translateKey = (key: string): string => {
-    const translations: { [key: string]: string } = {
-      income: 'الإيرادات',
-      expenses: 'المصروفات',
-      profit: 'الربح',
-      value: 'القيمة',
-      marketSize: 'حجم السوق',
-      yourShare: 'حصتك السوقية'
-    };
-    
-    return translations[key] || key;
-  };
-  
-  // تنسيق العملة
-  const formatCurrency = (value: number): string => {
-    return `${value.toLocaleString()} ريال`;
-  };
-  
-  // مكون مخصص للتلميح
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-background border border-border/50 rounded-md p-2 shadow-md text-right">
-          <p className="font-bold text-foreground">{label}</p>
-          {payload.map((entry: any, index: number) => (
-            <p key={index} style={{ color: entry.color }}>
-              {`${entry.name}: ${formatCurrency(entry.value)}`}
-            </p>
-          ))}
-        </div>
-      );
-    }
-    return null;
-  };
-  
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            {type === 'bar' ? (
-              <BarChart3 className="h-5 w-5 text-primary" />
-            ) : (
-              <TrendingUp className="h-5 w-5 text-primary" />
-            )}
-            <CardTitle>{title}</CardTitle>
-          </div>
-          {description && <CardDescription>{description}</CardDescription>}
-        </div>
-        
-        {allowPeriodToggle && (
-          <div className="flex items-center space-x-2 space-x-reverse">
-            <Label htmlFor="dataPeriod" className="ml-2">الفترة الزمنية:</Label>
-            <Select
-              value={period}
-              onValueChange={(value) => setPeriod(value as any)}
-            >
-              <SelectTrigger id="dataPeriod" className="w-32">
-                <SelectValue placeholder="اختر الفترة" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="monthly">شهري</SelectItem>
-                <SelectItem value="quarterly">ربع سنوي</SelectItem>
-                <SelectItem value="yearly">سنوي</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+      <CardHeader>
+        <ChartHeader
+          title={title}
+          description={description}
+          type={type}
+          allowPeriodToggle={allowPeriodToggle}
+          period={period}
+          onPeriodChange={setPeriod}
+        />
       </CardHeader>
       
       <CardContent>
