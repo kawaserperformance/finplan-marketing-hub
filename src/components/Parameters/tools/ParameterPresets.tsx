@@ -5,78 +5,19 @@ import { Button } from "@/components/ui/button";
 import { Wand2, Copy, RotateCcw, Sparkles } from "lucide-react";
 import { BusinessParametersFormData } from "@/hooks/useBusinessParametersForm";
 import { toast } from "sonner";
-
-interface ParameterPreset {
-  name: string;
-  description: string;
-  params: Partial<BusinessParametersFormData>;
-}
+import { 
+  basicPresets, 
+  marketingPresets, 
+  applyGrowthSimulation,
+  getResetValues,
+  ParameterPreset 
+} from './presets';
 
 interface ParameterPresetsProps {
   formData: BusinessParametersFormData;
   setFormData: React.Dispatch<React.SetStateAction<BusinessParametersFormData>>;
   activeTab: string;
 }
-
-const basicPresets: ParameterPreset[] = [
-  {
-    name: "مبتدئ - هامش ربح منخفض",
-    description: "نموذج عمل بهامش ربح منخفض وحجم مبيعات مرتفع",
-    params: {
-      profit_margin_percentage: 15,
-      variable_cost_percentage: 5,
-      monthly_units: 500
-    }
-  },
-  {
-    name: "متوسط - متوازن",
-    description: "توازن بين هامش الربح وحجم المبيعات",
-    params: {
-      profit_margin_percentage: 30,
-      variable_cost_percentage: 10,
-      monthly_units: 250
-    }
-  },
-  {
-    name: "متقدم - هامش ربح مرتفع",
-    description: "نموذج عمل بهامش ربح مرتفع وحجم مبيعات منخفض",
-    params: {
-      profit_margin_percentage: 50,
-      variable_cost_percentage: 15,
-      monthly_units: 100
-    }
-  }
-];
-
-const marketingPresets: ParameterPreset[] = [
-  {
-    name: "عمل جديد - بناء الوعي",
-    description: "تركيز على بناء الوعي بالعلامة التجارية",
-    params: {
-      tofu_percentage: 60,
-      mofu_percentage: 30,
-      bofu_percentage: 10
-    }
-  },
-  {
-    name: "عمل متوسط - تنمية العلاقات",
-    description: "تركيز على تنمية العلاقات مع العملاء المحتملين",
-    params: {
-      tofu_percentage: 30,
-      mofu_percentage: 50,
-      bofu_percentage: 20
-    }
-  },
-  {
-    name: "عمل ناضج - تحويل العملاء",
-    description: "تركيز على تحويل العملاء المحتملين إلى عملاء فعليين",
-    params: {
-      tofu_percentage: 20,
-      mofu_percentage: 30,
-      bofu_percentage: 50
-    }
-  }
-];
 
 export const ParameterPresets = ({ formData, setFormData, activeTab }: ParameterPresetsProps) => {
   const [isSimulating, setIsSimulating] = useState(false);
@@ -91,48 +32,16 @@ export const ParameterPresets = ({ formData, setFormData, activeTab }: Parameter
   };
   
   const resetToDefaults = () => {
-    // Reset values based on active tab
-    if (activeTab === "basic") {
-      setFormData(prevData => ({
-        ...prevData,
-        monthly_units: 0,
-        unit_direct_cost: 0,
-        monthly_fixed_cost: 0,
-        profit_margin_percentage: 0,
-        variable_cost_percentage: 0,
-        initial_investment: 0,
-      }));
-    } else {
-      setFormData(prevData => ({
-        ...prevData,
-        tofu_percentage: 40,
-        mofu_percentage: 30,
-        bofu_percentage: 30,
-      }));
-    }
+    const resetFormData = getResetValues(formData, activeTab);
+    setFormData(resetFormData);
     toast.info("تم إعادة تعيين القيم إلى الإعدادات الافتراضية");
   };
   
   const startSimulation = () => {
     setSimulatedFormData(formData);
     
-    // Simulate changes based on business growth
-    if (activeTab === "basic") {
-      setFormData(prevData => ({
-        ...prevData,
-        monthly_units: Math.round(prevData.monthly_units * 1.2), // 20% growth in units sold
-        unit_direct_cost: Math.round(prevData.unit_direct_cost * 0.9), // 10% reduction in costs due to scale
-        profit_margin_percentage: Math.min(50, prevData.profit_margin_percentage + 5) // 5% increase in margin
-      }));
-    } else {
-      // For marketing, shift focus more towards bottom of funnel as business matures
-      setFormData(prevData => ({
-        ...prevData,
-        tofu_percentage: Math.max(20, prevData.tofu_percentage - 10),
-        mofu_percentage: prevData.mofu_percentage,
-        bofu_percentage: Math.min(60, prevData.bofu_percentage + 10)
-      }));
-    }
+    const simulatedData = applyGrowthSimulation(formData, activeTab);
+    setFormData(simulatedData);
     
     setIsSimulating(true);
     toast.success("تم تشغيل المحاكاة: سيناريو النمو");
