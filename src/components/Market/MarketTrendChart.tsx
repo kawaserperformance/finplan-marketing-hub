@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo } from 'react';
 import { CardDescription, CardHeader, CardTitle, Card, CardContent, CardFooter } from "@/components/ui/card";
 import { LineChartIcon, ZoomIn, ZoomOut, RefreshCw, Filter, Calendar } from "lucide-react";
@@ -44,6 +43,24 @@ const MarketTrendChart = ({ data = [], isLoading = false }: MarketTrendChartProp
     { name: '2025', marketSize: 1800000, yourShare: 540000 }
   ];
   
+  // استخراج معدل النمو من البيانات
+  const growthStats = useMemo(() => {
+    if (baseData.length < 2) return { market: 0, share: 0 };
+    
+    const firstYear = baseData[0];
+    const lastYear = baseData[baseData.length - 1];
+    const yearsDiff = parseInt(lastYear.name) - parseInt(firstYear.name);
+    if (yearsDiff <= 0) return { market: 0, share: 0 };
+    
+    const marketGrowth = ((lastYear.marketSize / firstYear.marketSize) ** (1/yearsDiff) - 1) * 100;
+    const shareGrowth = ((lastYear.yourShare / firstYear.yourShare) ** (1/yearsDiff) - 1) * 100;
+    
+    return {
+      market: marketGrowth.toFixed(1),
+      share: shareGrowth.toFixed(1)
+    };
+  }, [baseData]);
+
   // بيانات مُولّدة للتوقعات بناءً على إعدادات المستخدم
   const chartData = useMemo(() => {
     let processedData = [...baseData];
@@ -106,24 +123,6 @@ const MarketTrendChart = ({ data = [], isLoading = false }: MarketTrendChartProp
     
     return processedData;
   }, [baseData, showProjections, growthScenario, timeFrame]);
-
-  // استخراج معدل النمو من البيانات
-  const growthStats = useMemo(() => {
-    if (baseData.length < 2) return { market: 0, share: 0 };
-    
-    const firstYear = baseData[0];
-    const lastYear = baseData[baseData.length - 1];
-    const yearsDiff = parseInt(lastYear.name) - parseInt(firstYear.name);
-    if (yearsDiff <= 0) return { market: 0, share: 0 };
-    
-    const marketGrowth = ((lastYear.marketSize / firstYear.marketSize) ** (1/yearsDiff) - 1) * 100;
-    const shareGrowth = ((lastYear.yourShare / firstYear.yourShare) ** (1/yearsDiff) - 1) * 100;
-    
-    return {
-      market: marketGrowth.toFixed(1),
-      share: shareGrowth.toFixed(1)
-    };
-  }, [baseData]);
 
   if (isLoading) {
     return (

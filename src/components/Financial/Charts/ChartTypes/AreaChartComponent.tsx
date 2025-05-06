@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Legend, Tooltip, ResponsiveContainer } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Legend, Tooltip, ResponsiveContainer, Line, ComposedChart } from 'recharts';
 import CustomTooltip from '../CustomTooltip';
 import { translateKey } from '../chartUtils';
 
@@ -12,6 +12,7 @@ interface AreaChartComponentProps {
   isAnimating?: boolean;
   allowZoom?: boolean;
   tooltipFormatter?: (value: any) => string;
+  type?: 'area' | 'line'; // Add this new prop to support different chart types
 }
 
 const AreaChartComponent = ({ 
@@ -21,11 +22,15 @@ const AreaChartComponent = ({
   yAxisLabel, 
   isAnimating = false,
   allowZoom = false,
-  tooltipFormatter 
+  tooltipFormatter,
+  type = 'area' // Default to area chart
 }: AreaChartComponentProps) => {
+  // Choose the chart component based on type
+  const ChartComponent = type === 'line' ? ComposedChart : AreaChart;
+  
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <AreaChart data={data}>
+      <ChartComponent data={data}>
         <defs>
           {dataKeys.map((key, index) => (
             <linearGradient key={`gradient-${key}`} id={`color-${key}`} x1="0" y1="0" x2="0" y2="1">
@@ -51,20 +56,33 @@ const AreaChartComponent = ({
           wrapperStyle={{ paddingTop: '10px' }}
         />
         {dataKeys.map((key, index) => (
-          <Area 
-            key={key} 
-            type="monotone" 
-            dataKey={key} 
-            stackId="1"
-            stroke={colors[index % colors.length]} 
-            fill={`url(#color-${key})`}
-            name={translateKey(key)}
-            animationDuration={isAnimating ? 1200 : 0}
-            animationBegin={0}
-            isAnimationActive={true}
-          />
+          type === 'line' ? (
+            <Line 
+              key={key} 
+              type="monotone" 
+              dataKey={key} 
+              stroke={colors[index % colors.length]} 
+              name={translateKey(key)}
+              animationDuration={isAnimating ? 1200 : 0}
+              animationBegin={0}
+              isAnimationActive={true}
+            />
+          ) : (
+            <Area 
+              key={key} 
+              type="monotone" 
+              dataKey={key} 
+              stackId="1"
+              stroke={colors[index % colors.length]} 
+              fill={`url(#color-${key})`}
+              name={translateKey(key)}
+              animationDuration={isAnimating ? 1200 : 0}
+              animationBegin={0}
+              isAnimationActive={true}
+            />
+          )
         ))}
-      </AreaChart>
+      </ChartComponent>
     </ResponsiveContainer>
   );
 };

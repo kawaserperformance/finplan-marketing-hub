@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Activity, TrendingUp, MousePointerClick, Users, BarChart2 } from "lucide-react";
@@ -26,6 +25,16 @@ interface MarketingChannelPerformanceProps {
 }
 
 const MarketingChannelPerformance = ({ selectedChannels, marketData }: MarketingChannelPerformanceProps) => {
+  // مساعد للتحويل الآمن للأرقام
+  const safeToFixed = (value: any, decimals: number = 2): string => {
+    if (typeof value === 'number') {
+      return value.toFixed(decimals);
+    } else if (typeof value === 'string' && !isNaN(parseFloat(value))) {
+      return parseFloat(value).toFixed(decimals);
+    }
+    return '0.00'; // قيمة افتراضية
+  };
+
   // بيانات تجريبية لأداء القنوات التسويقية
   const getChannelData = (channelId: string): ChannelPerformanceData => {
     switch (channelId) {
@@ -115,6 +124,7 @@ const MarketingChannelPerformance = ({ selectedChannels, marketData }: Marketing
     ? ((totalConversions / totalClicks) * 100).toFixed(1) 
     : "0.0";
     
+
   // بيانات تحليل التكلفة والعائد
   const costAnalysisData = chartData.map(channel => ({
     name: channel.name,
@@ -318,10 +328,18 @@ const MarketingChannelPerformance = ({ selectedChannels, marketData }: Marketing
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <ChartTooltip
                       content={
-                        <ChartTooltipContent formatter={(value, name) => [
-                          name === "conversionRate" ? `${value.toFixed(1)}%` : `${value.toFixed(2)} ريال`,
-                          name === "costPerClick" ? "تكلفة النقرة" : name === "costPerConversion" ? "تكلفة التحويل" : "معدل التحويل"
-                        ]}/>
+                        <ChartTooltipContent formatter={(value, name) => {
+                          if (typeof value === 'number') {
+                            return [
+                              name === "conversionRate" ? `${value.toFixed(1)}%` : `${value.toFixed(2)} ريال`,
+                              name === "costPerClick" ? "تكلفة النقرة" : name === "costPerConversion" ? "تكلفة التحويل" : "معدل التحويل"
+                            ];
+                          } 
+                          return [
+                            `${value}`,
+                            name === "costPerClick" ? "تكلفة النقرة" : name === "costPerConversion" ? "تكلفة التحويل" : "معدل التحويل"
+                          ];
+                        }}/>
                       }
                     />
                     <Bar yAxisId="left" dataKey="costPerClick" name="تكلفة النقرة" fill="var(--color-costPerClick)" radius={[4, 4, 0, 0]} />
@@ -353,7 +371,7 @@ const MarketingChannelPerformance = ({ selectedChannels, marketData }: Marketing
                           const bestValueChannel = chartData.reduce((prev, current) => 
                             (current.costPerConversion < prev.costPerConversion) ? current : prev
                           );
-                          return `${bestValueChannel.costPerConversion.toFixed(2)} ريال/تحويل`;
+                          return `${safeToFixed(bestValueChannel.costPerConversion)} ريال/تحويل`;
                         })()}
                       </Badge>
                     </div>
@@ -374,7 +392,7 @@ const MarketingChannelPerformance = ({ selectedChannels, marketData }: Marketing
                           const mostExpensiveChannel = chartData.reduce((prev, current) => 
                             (current.costPerConversion > prev.costPerConversion) ? current : prev
                           );
-                          return `${mostExpensiveChannel.costPerConversion.toFixed(2)} ريال/تحويل`;
+                          return `${safeToFixed(mostExpensiveChannel.costPerConversion)} ريال/تحويل`;
                         })()}
                       </Badge>
                     </div>

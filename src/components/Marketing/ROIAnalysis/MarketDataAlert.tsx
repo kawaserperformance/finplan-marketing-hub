@@ -4,7 +4,12 @@ import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { InfoIcon } from "lucide-react";
 
 interface MarketDataAlertProps {
-  marketData: any;
+  marketData: {
+    market_size?: number;
+    market_share?: number;
+    target_market?: string;
+    competitors?: string;
+  };
 }
 
 const MarketDataAlert = ({ marketData }: MarketDataAlertProps) => {
