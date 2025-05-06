@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 interface LoadingContainerProps {
   loading: boolean;
-  children: React.ReactNode;
+  children?: React.ReactNode; // Make children optional
   loadingText?: string;
   showSkeleton?: boolean;
   skeletonHeight?: string;

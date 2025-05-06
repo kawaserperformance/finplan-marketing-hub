@@ -5,6 +5,7 @@ import MarketingBusinessSelector from '@/components/Marketing/MarketingBusinessS
 import MarketingContent from '@/components/Marketing/MarketingContent';
 import MarketingEmptyState from '@/components/Marketing/MarketingEmptyState';
 import { useBusinesses } from '@/hooks/useBusinesses';
+import MarketingLoading from '@/components/Marketing/MarketingLoading';
 
 const Marketing = () => {
   const { businesses, loading: loadingBusinesses, selectedBusinessId, setSelectedBusinessId } = useBusinesses();
@@ -14,14 +15,7 @@ const Marketing = () => {
   };
 
   if (loadingBusinesses) {
-    return (
-      <div className="space-y-6">
-        <MarketingPageHeader />
-        <div className="flex items-center justify-center p-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
-        </div>
-      </div>
-    );
+    return <MarketingLoading />;
   }
 
   return (
