@@ -13,12 +13,14 @@ interface MarketTrendsResult {
   isLoading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
+  lastUpdated: Date | null;
 }
 
 export const useMarketTrends = ({ businessId }: UseMarketTrendsProps): MarketTrendsResult => {
   const [marketTrendData, setMarketTrendData] = useState<MarketTrendData[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   // بيانات افتراضية في حالة عدم وجود بيانات فعلية
   const fallbackData: MarketTrendData[] = [
@@ -44,10 +46,13 @@ export const useMarketTrends = ({ businessId }: UseMarketTrendsProps): MarketTre
       
       if (result?.trends && Array.isArray(result.trends)) {
         setMarketTrendData(result.trends);
+        toast.success('تم تحديث بيانات اتجاهات السوق بنجاح');
       } else {
         console.warn('استخدام بيانات افتراضية لأن البيانات المستلمة غير صالحة');
         setMarketTrendData(fallbackData);
       }
+      
+      setLastUpdated(new Date());
     } catch (error: any) {
       console.error('خطأ في جلب بيانات اتجاهات السوق:', error);
       setError('حدث خطأ أثناء جلب بيانات السوق');
@@ -70,6 +75,7 @@ export const useMarketTrends = ({ businessId }: UseMarketTrendsProps): MarketTre
     marketTrendData,
     isLoading,
     error,
-    refetch: fetchTrendData
+    refetch: fetchTrendData,
+    lastUpdated
   };
 };

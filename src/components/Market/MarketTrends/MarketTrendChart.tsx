@@ -2,28 +2,45 @@
 import React, { useState, useMemo } from 'react';
 import { Card, CardHeader, CardContent, CardFooter } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { 
-  ChartControls, 
-  TimeFrameSelector,
-  GrowthScenarioSelector,
-  ChartTabs,
-  GrowthStats,
-  ChartFooter
-} from '.';
-import { MarketTrendData, GrowthStatistics, TimeFrame, GrowthScenario, MarketTrendChartProps } from './types';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AlertTriangle } from 'lucide-react';
-import { ErrorMessage, LoadingContainer } from '@/components/shared/LoadingStates';
+import { ErrorMessage } from '@/components/shared/LoadingStates';
+
+// Import components
+import ChartControls from './ChartControls';
+import TimeFrameSelector from './TimeFrameSelector';
+import GrowthScenarioSelector from './GrowthScenarioSelector';
+import ChartTabs from './ChartTabs';
+import GrowthStats from './GrowthStats';
+import ChartFooter from './ChartFooter';
+import MarketInsightGenerator from './MarketInsightGenerator';
+import calculateMarketAnalysis from './MarketAnalysisCalculator';
+import AnalyticsCards from './AnalyticsCards';
+import ProjectionControls from './ProjectionControls';
+
+// Import types
+import { 
+  MarketTrendData, 
+  GrowthStatistics, 
+  TimeFrame, 
+  GrowthScenario,
+  MarketTrendChartProps
+} from './types';
 
 export const MarketTrendChart = ({ 
   data = [], 
   isLoading = false,
   error = null
 }: MarketTrendChartProps) => {
+  // State variables
   const [showAnimation, setShowAnimation] = useState(true);
   const [zoomed, setZoomed] = useState(false);
   const [showProjections, setShowProjections] = useState(false);
   const [timeFrame, setTimeFrame] = useState<TimeFrame>('yearly');
   const [growthScenario, setGrowthScenario] = useState<GrowthScenario>('normal');
+  const [activeTab, setActiveTab] = useState<'chart' | 'insights'>('chart');
+  const [optimismFactor, setOptimismFactor] = useState(0.5); // معامل التفاؤل (0-1)
+  const [showAdvancedMetrics, setShowAdvancedMetrics] = useState(false);
   
   // بيانات أساسية إذا لم يتم توفير بيانات
   const baseData: MarketTrendData[] = data.length > 0 ? data : [
@@ -51,28 +68,47 @@ export const MarketTrendChart = ({
     };
   }, [baseData]);
 
+  // حساب التحليلات المتقدمة
+  const marketAnalysis = useMemo(() => calculateMarketAnalysis(baseData), [baseData]);
+
   // بيانات مُولّدة للتوقعات بناءً على إعدادات المستخدم
   const chartData: MarketTrendData[] = useMemo(() => {
     let processedData = [...baseData];
     
     // إذا كان مطلوباً عرض التوقعات، إضافة سنوات إضافية
     if (showProjections) {
-      // معاملات النمو المختلفة بناءً على السيناريو المختار
+      // معاملات النمو المختلفة بناءً على السيناريو المختار وعامل التفاؤل
+      let baseMarketGrowth = 0.15;
+      let baseShareGrowth = 0.2;
+      
+      // تعديل معاملات النمو بناءً على السيناريو
+      switch(growthScenario) {
+        case 'optimistic':
+          baseMarketGrowth = 0.25;
+          baseShareGrowth = 0.3;
+          break;
+        case 'pessimistic':
+          baseMarketGrowth = 0.05;
+          baseShareGrowth = 0.1;
+          break;
+      }
+      
+      // تعديل إضافي بناءً على معامل التفاؤل
+      const optimismAdjustment = (optimismFactor - 0.5) * 0.2; // تأثير بنسبة ±10% حسب المعامل
+      
       const growthFactors = {
-        normal: { market: 0.15, share: 0.2 },
-        optimistic: { market: 0.25, share: 0.3 },
-        pessimistic: { market: 0.05, share: 0.1 }
+        market: Math.max(0.01, baseMarketGrowth + optimismAdjustment),
+        share: Math.max(0.01, baseShareGrowth + optimismAdjustment * 1.5)
       };
       
-      const factor = growthFactors[growthScenario];
       const lastYear = baseData[baseData.length - 1];
       
       for (let i = 1; i <= 3; i++) {
         const nextYearNum = parseInt(lastYear.name) + i;
         processedData.push({
           name: nextYearNum.toString(),
-          marketSize: Math.round(lastYear.marketSize * Math.pow(1 + factor.market, i)),
-          yourShare: Math.round(lastYear.yourShare * Math.pow(1 + factor.share, i)),
+          marketSize: Math.round(lastYear.marketSize * Math.pow(1 + growthFactors.market, i)),
+          yourShare: Math.round(lastYear.yourShare * Math.pow(1 + growthFactors.share, i)),
           projection: true
         });
       }
@@ -112,7 +148,7 @@ export const MarketTrendChart = ({
     }
     
     return processedData;
-  }, [baseData, showProjections, growthScenario, timeFrame]);
+  }, [baseData, showProjections, growthScenario, timeFrame, optimismFactor]);
 
   if (isLoading) {
     return (
@@ -169,17 +205,50 @@ export const MarketTrendChart = ({
             showProjections={showProjections}
           />
         </div>
-        
-        <ChartTabs 
-          chartData={chartData} 
-          zoomed={zoomed} 
-          showAnimation={showAnimation} 
-        />
-        
-        <GrowthStats 
-          growthStats={growthStats} 
-          chartData={chartData} 
-        />
+
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'chart' | 'insights')} className="mb-6">
+          <TabsList className="mb-4 w-fit">
+            <TabsTrigger value="chart">المخطط البياني</TabsTrigger>
+            <TabsTrigger value="insights">التحليلات والرؤى</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="chart">
+            <ChartTabs 
+              chartData={chartData} 
+              zoomed={zoomed} 
+              showAnimation={showAnimation} 
+            />
+            
+            <GrowthStats 
+              growthStats={growthStats} 
+              chartData={chartData} 
+            />
+          </TabsContent>
+          
+          <TabsContent value="insights">
+            {showProjections && (
+              <ProjectionControls 
+                optimismFactor={optimismFactor}
+                setOptimismFactor={setOptimismFactor}
+                showAdvancedMetrics={showAdvancedMetrics}
+                setShowAdvancedMetrics={setShowAdvancedMetrics}
+              />
+            )}
+            
+            {showAdvancedMetrics && (
+              <div className="mt-6">
+                <AnalyticsCards analysis={marketAnalysis} />
+              </div>
+            )}
+
+            <div className="mt-6">
+              <MarketInsightGenerator 
+                chartData={chartData} 
+                analysis={marketAnalysis}
+              />
+            </div>
+          </TabsContent>
+        </Tabs>
       </CardContent>
       
       <CardFooter>
