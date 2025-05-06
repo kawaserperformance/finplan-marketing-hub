@@ -1,151 +1,179 @@
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
-import { BarChart as BarChartIcon } from "lucide-react";
-import { Slider } from "@/components/ui/slider";
+import React, { useState } from 'react';
+import { Card, CardContent } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from 'recharts';
 
 interface FunnelDistributionChartProps {
   tofuPercentage: number;
   mofuPercentage: number;
   bofuPercentage: number;
   onFunnelPercentageChange?: (stage: string, value: number) => void;
+  readOnly?: boolean;
 }
 
 export const FunnelDistributionChart = ({ 
   tofuPercentage, 
   mofuPercentage, 
   bofuPercentage,
-  onFunnelPercentageChange 
+  onFunnelPercentageChange,
+  readOnly = false
 }: FunnelDistributionChartProps) => {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
   
   const data = [
-    { name: 'أعلى القمع (TOFU)', value: tofuPercentage },
-    { name: 'منتصف القمع (MOFU)', value: mofuPercentage },
-    { name: 'أسفل القمع (BOFU)', value: bofuPercentage },
+    { name: 'أعلى القمع (TOFU)', value: tofuPercentage, color: '#29e45c', key: 'tofu' },
+    { name: 'منتصف القمع (MOFU)', value: mofuPercentage, color: '#03062f', key: 'mofu' },
+    { name: 'أسفل القمع (BOFU)', value: bofuPercentage, color: '#ffde59', key: 'bofu' }
   ];
   
-  const COLORS = ['#29e45c', '#03062f', '#ffde59'];
+  const handleMouseEnter = (data: any, index: number) => {
+    setActiveIndex(index);
+  };
 
-  const handleStageChange = (stage: string, value: number) => {
+  const handleMouseLeave = () => {
+    setActiveIndex(null);
+  };
+
+  const updateFunnelPercentage = (stage: string, value: number) => {
     if (onFunnelPercentageChange) {
       onFunnelPercentageChange(stage, value);
     }
   };
-  
+
+  const RADIAN = Math.PI / 180;
+  const renderCustomizedLabel = ({ 
+    cx, 
+    cy, 
+    midAngle, 
+    innerRadius, 
+    outerRadius, 
+    percent, 
+    index,
+    value
+  }: any) => {
+    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+    return (
+      <text 
+        x={x} 
+        y={y} 
+        fill="white" 
+        textAnchor={x > cx ? 'start' : 'end'} 
+        dominantBaseline="central"
+        className="text-xs font-bold"
+        style={{ pointerEvents: 'none' }}
+      >
+        {`${value}%`}
+      </text>
+    );
+  };
+
   return (
     <Card>
-      <CardHeader>
-        <div className="flex items-center space-x-2 space-x-reverse">
-          <BarChartIcon className="h-5 w-5 text-primary" />
-          <CardTitle>توزيع القمع التسويقي</CardTitle>
+      <CardContent className="pt-6">
+        <div className="h-64 mb-6">
+          <ChartContainer
+            config={{
+              tofu: { label: "أعلى القمع (TOFU)", color: "#29e45c" },
+              mofu: { label: "منتصف القمع (MOFU)", color: "#03062f" },
+              bofu: { label: "أسفل القمع (BOFU)", color: "#ffde59" },
+            }}
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
+                <Pie
+                  data={data}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  label={renderCustomizedLabel}
+                  outerRadius={80}
+                  innerRadius={40}
+                  fill="#8884d8"
+                  dataKey="value"
+                  onMouseEnter={handleMouseEnter}
+                  onMouseLeave={handleMouseLeave}
+                >
+                  {data.map((entry, index) => (
+                    <Cell 
+                      key={`cell-${index}`} 
+                      fill={entry.color}
+                      stroke="#fff"
+                      strokeWidth={activeIndex === index ? 2 : 1}
+                    />
+                  ))}
+                </Pie>
+                <ChartTooltip
+                  content={
+                    <ChartTooltipContent 
+                      formatter={(value, name, props) => [
+                        `${value}%`, 
+                        props.payload.name
+                      ]}
+                    />
+                  }
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </ChartContainer>
         </div>
-        <CardDescription>
-          توزيع ميزانية التسويق على مراحل القمع التسويقي المختلفة
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="grid md:grid-cols-2 gap-6">
-          <div>
-            <h3 className="text-md font-semibold mb-4">توزيع الميزانية على مراحل القمع التسويقي</h3>
-            <div className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={data}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={80}
-                    paddingAngle={5}
-                    dataKey="value"
-                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                  >
-                    {data.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={(value) => `${value}%`} />
-                </PieChart>
-              </ResponsiveContainer>
+
+        {!readOnly && onFunnelPercentageChange && (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                <Label htmlFor="tofu_percentage">أعلى القمع (TOFU)</Label>
+                <span>{tofuPercentage}%</span>
+              </div>
+              <Input
+                id="tofu_percentage"
+                type="range"
+                min="0"
+                max="100"
+                value={tofuPercentage}
+                className="h-2"
+                onChange={(e) => updateFunnelPercentage('tofu', parseInt(e.target.value))}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                <Label htmlFor="mofu_percentage">منتصف القمع (MOFU)</Label>
+                <span>{mofuPercentage}%</span>
+              </div>
+              <Input
+                id="mofu_percentage"
+                type="range"
+                min="0"
+                max="100"
+                value={mofuPercentage}
+                className="h-2"
+                onChange={(e) => updateFunnelPercentage('mofu', parseInt(e.target.value))}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                <Label htmlFor="bofu_percentage">أسفل القمع (BOFU)</Label>
+                <span>{bofuPercentage}%</span>
+              </div>
+              <Input
+                id="bofu_percentage"
+                type="range"
+                min="0"
+                max="100"
+                value={bofuPercentage}
+                className="h-2"
+                onChange={(e) => updateFunnelPercentage('bofu', parseInt(e.target.value))}
+              />
             </div>
           </div>
-          
-          <div className="flex flex-col justify-center">
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center">
-                    <div className="w-4 h-4 bg-primary rounded-sm ml-2"></div>
-                    <span>أعلى القمع (TOFU)</span>
-                  </div>
-                  <span className="font-medium">{tofuPercentage}%</span>
-                </div>
-                <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
-                  <div className="bg-primary h-2 rounded-full" style={{width: `${tofuPercentage}%`}}></div>
-                </div>
-                {onFunnelPercentageChange && (
-                  <Slider
-                    value={[tofuPercentage]}
-                    min={0}
-                    max={100}
-                    step={1}
-                    onValueChange={(value) => handleStageChange('tofu', value[0])}
-                    className="my-2"
-                  />
-                )}
-                <p className="text-sm text-muted-foreground">زيادة الوعي وجذب العملاء المحتملين</p>
-              </div>
-              
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center">
-                    <div className="w-4 h-4 bg-secondary rounded-sm ml-2"></div>
-                    <span>منتصف القمع (MOFU)</span>
-                  </div>
-                  <span className="font-medium">{mofuPercentage}%</span>
-                </div>
-                <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
-                  <div className="bg-secondary h-2 rounded-full" style={{width: `${mofuPercentage}%`}}></div>
-                </div>
-                {onFunnelPercentageChange && (
-                  <Slider
-                    value={[mofuPercentage]}
-                    min={0}
-                    max={100}
-                    step={1}
-                    onValueChange={(value) => handleStageChange('mofu', value[0])}
-                    className="my-2"
-                  />
-                )}
-                <p className="text-sm text-muted-foreground">تنمية العلاقة مع العملاء المحتملين وتثقيفهم</p>
-              </div>
-              
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center">
-                    <div className="w-4 h-4 bg-accent rounded-sm ml-2"></div>
-                    <span>أسفل القمع (BOFU)</span>
-                  </div>
-                  <span className="font-medium">{bofuPercentage}%</span>
-                </div>
-                <div className="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
-                  <div className="bg-accent h-2 rounded-full" style={{width: `${bofuPercentage}%`}}></div>
-                </div>
-                {onFunnelPercentageChange && (
-                  <Slider
-                    value={[bofuPercentage]}
-                    min={0}
-                    max={100}
-                    step={1}
-                    onValueChange={(value) => handleStageChange('bofu', value[0])}
-                    className="my-2"
-                  />
-                )}
-                <p className="text-sm text-muted-foreground">تحويل العملاء المحتملين إلى عملاء فعليين</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        )}
       </CardContent>
     </Card>
   );

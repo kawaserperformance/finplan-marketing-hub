@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Settings } from "lucide-react";
 import MarketingFunnelDiagram from "@/components/Marketing/MarketingFunnelDiagram";
+import { FunnelDistributionChart } from "@/components/Marketing/FunnelDistributionChart";
 
 interface BusinessParametersFormData {
   monthly_units: number;
@@ -160,11 +161,12 @@ const MarketingFunnel = ({ formData, setFormData }: MarketingFunnelProps) => {
         </CardContent>
       </Card>
 
-      {/* Visual Funnel Diagram */}
-      <MarketingFunnelDiagram
+      {/* Visual Funnel Chart */}
+      <FunnelDistributionChart
         tofuPercentage={formData.tofu_percentage}
         mofuPercentage={formData.mofu_percentage}
         bofuPercentage={formData.bofu_percentage}
+        onFunnelPercentageChange={(stage, value) => updateFunnelPercentage(stage, value)}
       />
     </div>
   );
