@@ -1,23 +1,31 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { LineChart } from "lucide-react";
 
 interface BusinessSelectorProps {
   businesses: {id: string, name: string}[];
   selectedBusinessId: string;
   onBusinessChange: (businessId: string) => void;
+  titleText?: string;
+  descriptionText?: string;
 }
 
 const BusinessSelector = ({ 
   businesses, 
   selectedBusinessId, 
-  onBusinessChange 
+  onBusinessChange,
+  titleText = "اختر النشاط التجاري",
+  descriptionText = "اختر النشاط التجاري لعرض وإدارة استراتيجية التسويق"
 }: BusinessSelectorProps) => {
   return (
-    <Card>
+    <Card className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
       <CardHeader className="pb-3">
-        <CardTitle>اختر النشاط التجاري</CardTitle>
-        <CardDescription>
-          اختر النشاط التجاري لعرض وإدارة استراتيجية التسويق
+        <CardTitle className="flex items-center">
+          <LineChart className="h-5 w-5 text-primary mr-2" />
+          {titleText}
+        </CardTitle>
+        <CardDescription className="text-base">
+          {descriptionText}
         </CardDescription>
       </CardHeader>
       <CardContent>

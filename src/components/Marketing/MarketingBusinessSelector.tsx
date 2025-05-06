@@ -5,9 +5,15 @@ import { useBusinesses } from '@/hooks/useBusinesses';
 
 interface MarketingBusinessSelectorProps {
   onBusinessChange: (businessId: string) => void;
+  titleText?: string;
+  descriptionText?: string;
 }
 
-const MarketingBusinessSelector = ({ onBusinessChange }: MarketingBusinessSelectorProps) => {
+const MarketingBusinessSelector = ({ 
+  onBusinessChange,
+  titleText,
+  descriptionText
+}: MarketingBusinessSelectorProps) => {
   const { businesses, loading, selectedBusinessId, setSelectedBusinessId } = useBusinesses();
   
   const handleBusinessChange = (businessId: string) => {
@@ -20,6 +26,8 @@ const MarketingBusinessSelector = ({ onBusinessChange }: MarketingBusinessSelect
       businesses={businesses} 
       selectedBusinessId={selectedBusinessId}
       onBusinessChange={handleBusinessChange}
+      titleText={titleText}
+      descriptionText={descriptionText}
     />
   );
 };
