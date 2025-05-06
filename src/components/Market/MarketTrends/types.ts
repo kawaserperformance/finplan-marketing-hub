@@ -6,15 +6,16 @@ export interface MarketTrendData {
   projection?: boolean;
 }
 
-export interface GrowthStatistics {
-  market: string;
-  share: string;
+export interface MarketTrendChartProps {
+  data: MarketTrendData[];
+  isLoading?: boolean;
+  error?: string | null;
 }
 
 export type TimeFrame = 'yearly' | 'quarterly' | 'monthly';
 export type GrowthScenario = 'normal' | 'optimistic' | 'pessimistic';
 
-export interface MarketTrendChartProps {
-  data?: any[];
-  isLoading?: boolean;
+export interface GrowthStatistics {
+  market: string;
+  share: string;
 }

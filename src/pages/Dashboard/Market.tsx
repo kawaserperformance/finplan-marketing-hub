@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from 'react';
 import { useMarketInfo } from '@/hooks/useMarketInfo';
 import { useMarketTrends } from '@/hooks/useMarketTrends';
+import { ErrorMessage, LoadingContainer } from '@/components/shared/LoadingStates';
 
 // Import market components
 import MarketBusinessSelector from '@/components/Market/MarketBusinessSelector';
@@ -32,13 +33,24 @@ const Market = () => {
   const {
     marketTrendData,
     isLoading: trendLoading,
+    error: trendError,
+    refetch: refetchTrends
   } = useMarketTrends({ businessId: selectedBusinessId });
 
   // Loading state when no business selected yet
-  if (marketInfoLoading && !selectedBusinessId) {
+  if (!selectedBusinessId) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold">السوق المستهدف</h1>
+          <p className="text-muted-foreground mt-2">تحليل السوق المستهدف والمنافسين والاتجاهات</p>
+        </div>
+
+        <MarketBusinessSelector
+          selectedBusinessId={selectedBusinessId}
+          setSelectedBusinessId={setSelectedBusinessId}
+          loading={marketInfoLoading}
+        />
       </div>
     );
   }
@@ -57,37 +69,42 @@ const Market = () => {
       />
 
       {selectedBusinessId && (
-        <>
-          {marketInfoLoading ? (
-            <div className="flex justify-center py-6">
-              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
-            </div>
-          ) : (
-            <>
-              <MarketContent 
-                formData={formData}
-                updateFormField={updateFormField}
-                marketTrendData={marketTrendData}
-                trendLoading={trendLoading}
-              />
+        <LoadingContainer 
+          loading={marketInfoLoading} 
+          loadingText="جاري تحميل بيانات السوق..."
+        >
+          <MarketContent 
+            formData={formData}
+            updateFormField={updateFormField}
+            marketTrendData={marketTrendData}
+            trendLoading={trendLoading}
+            trendError={trendError}
+            refetchTrends={refetchTrends}
+          />
 
-              <Card>
-                <CardFooter className="flex justify-end pt-6">
-                  <Button onClick={handleSave} disabled={saving} className="bg-primary text-white">
-                    {saving ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white ml-2"></div>
-                        جاري الحفظ...
-                      </>
-                    ) : (
-                      'حفظ بيانات السوق'
-                    )}
-                  </Button>
-                </CardFooter>
-              </Card>
-            </>
-          )}
-        </>
+          <Card>
+            <CardFooter className="flex justify-between pt-6">
+              <Button 
+                variant="outline" 
+                onClick={refetchTrends} 
+                disabled={trendLoading}
+                className="text-primary border-primary hover:bg-primary/10"
+              >
+                تحديث بيانات السوق
+              </Button>
+              <Button onClick={handleSave} disabled={saving} className="bg-primary text-white">
+                {saving ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white ml-2"></div>
+                    جاري الحفظ...
+                  </>
+                ) : (
+                  'حفظ بيانات السوق'
+                )}
+              </Button>
+            </CardFooter>
+          </Card>
+        </LoadingContainer>
       )}
     </div>
   );
@@ -98,13 +115,17 @@ interface MarketContentProps {
   updateFormField: (field: string, value: any) => void;
   marketTrendData: any[];
   trendLoading: boolean;
+  trendError: string | null;
+  refetchTrends: () => Promise<void>;
 }
 
 const MarketContent = ({ 
   formData, 
   updateFormField, 
   marketTrendData, 
-  trendLoading 
+  trendLoading,
+  trendError,
+  refetchTrends
 }: MarketContentProps) => {
   return (
     <Tabs defaultValue="overview" className="w-full">
@@ -130,9 +151,13 @@ const MarketContent = ({
       {/* Tab 3: Trends */}
       <TabsContent value="trends" className="space-y-6">
         <div className="grid gap-6">
+          {trendError && (
+            <ErrorMessage message={trendError} className="mb-2" />
+          )}
           <MarketTrendChart 
             data={marketTrendData}
             isLoading={trendLoading}
+            error={trendError}
           />
         </div>
       </TabsContent>

@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from 'react';
 import { Card, CardHeader, CardContent, CardFooter } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,8 +11,14 @@ import {
   ChartFooter
 } from '.';
 import { MarketTrendData, GrowthStatistics, TimeFrame, GrowthScenario, MarketTrendChartProps } from './types';
+import { AlertTriangle } from 'lucide-react';
+import { ErrorMessage, LoadingContainer } from '@/components/shared/LoadingStates';
 
-export const MarketTrendChart = ({ data = [], isLoading = false }: MarketTrendChartProps) => {
+export const MarketTrendChart = ({ 
+  data = [], 
+  isLoading = false,
+  error = null
+}: MarketTrendChartProps) => {
   const [showAnimation, setShowAnimation] = useState(true);
   const [zoomed, setZoomed] = useState(false);
   const [showProjections, setShowProjections] = useState(false);
@@ -120,6 +127,18 @@ export const MarketTrendChart = ({ data = [], isLoading = false }: MarketTrendCh
       </Card>
     );
   }
+  
+  if (error) {
+    return (
+      <Card className="h-full">
+        <CardContent className="flex flex-col items-center justify-center h-64 p-6">
+          <AlertTriangle className="h-10 w-10 text-amber-500 mb-4" />
+          <h3 className="text-lg font-medium mb-2">خطأ في تحميل البيانات</h3>
+          <p className="text-muted-foreground text-center">{error}</p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className={zoomed ? "h-full col-span-full transition-all duration-300" : "h-full transition-all duration-300"}>
@@ -141,12 +160,12 @@ export const MarketTrendChart = ({ data = [], isLoading = false }: MarketTrendCh
         <div className="mb-6 flex flex-wrap gap-4">
           <TimeFrameSelector 
             timeFrame={timeFrame} 
-            onTimeFrameChange={(value) => setTimeFrame(value)} 
+            onTimeFrameChange={setTimeFrame} 
           />
           
           <GrowthScenarioSelector 
             growthScenario={growthScenario}
-            onGrowthScenarioChange={(value) => setGrowthScenario(value)}
+            onGrowthScenarioChange={setGrowthScenario}
             showProjections={showProjections}
           />
         </div>
@@ -174,5 +193,3 @@ export const MarketTrendChart = ({ data = [], isLoading = false }: MarketTrendCh
     </Card>
   );
 };
-
-export default MarketTrendChart;

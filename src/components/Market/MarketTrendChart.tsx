@@ -1,5 +1,5 @@
 
-import { MarketTrendChart } from './MarketTrends';
+import { MarketTrendChart } from './MarketTrends/MarketTrendChart';
 import { MarketTrendChartProps } from './MarketTrends/types';
 
 const MarketTrendChartWrapper = (props: MarketTrendChartProps) => {
