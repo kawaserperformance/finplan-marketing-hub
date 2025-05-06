@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import ProfileTab from '@/components/Settings/ProfileTab';
 import PasswordTab from '@/components/Settings/PasswordTab';
 import NotificationsTab from '@/components/Settings/NotificationsTab';
-import { LoadingSpinner } from '@/components/Financial/LoadingSpinner';
+import LoadingSpinner from '@/components/Financial/LoadingSpinner';
 
 const Settings = () => {
   const { user } = useAuth();
