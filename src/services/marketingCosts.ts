@@ -1,6 +1,6 @@
 
 import { supabase } from '@/integrations/supabase/client';
-import { MarketingCost } from "@/types/marketing";
+import { MarketingCost, MarketingCostCategory } from "@/types/marketing";
 import { toast } from "sonner";
 
 /**
@@ -27,7 +27,14 @@ export const addMarketingCost = async (
       throw new Error('لم يتم إضافة تكلفة التسويق');
     }
     
-    return data[0];
+    // التحقق من صحة نوع البيانات
+    const result = data[0] as unknown as MarketingCost;
+    if (typeof result.category === 'string') {
+      // تحويل النوع إلى MarketingCostCategory إذا كان نصًا
+      result.category = result.category as MarketingCostCategory;
+    }
+    
+    return result;
   } catch (error: any) {
     toast.error(`خطأ في إضافة تكلفة التسويق: ${error.message}`);
     throw error;

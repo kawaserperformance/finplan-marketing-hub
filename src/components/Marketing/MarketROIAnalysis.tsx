@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LineChart, DollarSign, TrendingUp, BarChart2, Info } from "lucide-react";
@@ -13,7 +14,6 @@ import {
 } from "recharts";
 import CustomTooltip from '@/components/Financial/Charts/CustomTooltip';
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { InfoCircle } from "lucide-react";
 
 interface MarketingROIAnalysisProps {
   budget: number;
@@ -202,7 +202,7 @@ const MarketingROIAnalysis = ({ budget, adCostPercentage, marketData }: Marketin
         {marketInsights && (
           <div className="p-4 border rounded-md bg-blue-50">
             <h3 className="font-semibold mb-2 flex items-center">
-              <InfoCircle className="h-4 w-4 ml-1" /> 
+              <Info className="h-4 w-4 ml-1" /> 
               رؤى تكاملية مع بيانات السوق
             </h3>
             <div className="space-y-2 text-sm">
