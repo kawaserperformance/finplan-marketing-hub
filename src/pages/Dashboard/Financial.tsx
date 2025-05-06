@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,13 +8,14 @@ import {
   TrendingUp, 
   Calculator,
   ArrowRight,
-  Info
+  Info,
+  LineChart
 } from "lucide-react";
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { Separator } from "@/components/ui/separator";
 
 interface FinancialPlanInfo {
@@ -49,7 +49,33 @@ const Financial = () => {
     other: 0,
   });
 
-  const COLORS = ['#29e45c', '#03062f', '#ffde59', '#c60c0c', '#3e3f5f'];
+  // New colors palette
+  const COLORS = ['#29e45c', '#9b87f5', '#ffde59', '#f97316', '#3e3f5f'];
+  
+  // New profit trend data
+  const generateProfitTrendData = () => {
+    const totalMonthlyCost = calculateTotalOperatingCosts();
+    const monthlyRevenue = products.length > 0 
+      ? products.reduce((acc, p) => acc + (p.price * 30), 0) 
+      : totalMonthlyCost * 1.2; // Estimate revenue if no products
+    
+    const monthlyProfit = monthlyRevenue - totalMonthlyCost;
+    
+    return [
+      { month: 'يناير', profit: monthlyProfit * 0.8 },
+      { month: 'فبراير', profit: monthlyProfit * 0.9 },
+      { month: 'مارس', profit: monthlyProfit * 1.0 },
+      { month: 'أبريل', profit: monthlyProfit * 1.1 },
+      { month: 'مايو', profit: monthlyProfit * 1.2 },
+      { month: 'يونيو', profit: monthlyProfit * 1.3 },
+      { month: 'يوليو', profit: monthlyProfit * 1.25 },
+      { month: 'أغسطس', profit: monthlyProfit * 1.4 },
+      { month: 'سبتمبر', profit: monthlyProfit * 1.5 },
+      { month: 'أكتوبر', profit: monthlyProfit * 1.45 },
+      { month: 'نوفمبر', profit: monthlyProfit * 1.6 },
+      { month: 'ديسمبر', profit: monthlyProfit * 1.7 },
+    ];
+  };
 
   // جلب قائمة الأعمال التجارية
   useEffect(() => {
@@ -233,6 +259,8 @@ const Financial = () => {
     { name: 'أخرى', value: costBreakdown.other },
   ];
 
+  const profitTrendData = generateProfitTrendData();
+
   if (loading && businesses.length === 0) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -243,31 +271,46 @@ const Financial = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">الخطة المالية</h1>
-        <p className="text-muted-foreground mt-2">تحليل التكاليف والربحية والعائد على الاستثمار</p>
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold">الخطة المالية</h1>
+          <p className="text-muted-foreground mt-2">تحليل التكاليف والربحية والعائد على الاستثمار</p>
+        </div>
+        <Button className="bg-primary text-white" onClick={handleSave} disabled={saving || !selectedBusinessId}>
+          {saving ? (
+            <>
+              <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white ml-2"></div>
+              جاري الحفظ...
+            </>
+          ) : (
+            'حفظ الخطة المالية'
+          )}
+        </Button>
       </div>
 
       {businesses.length === 0 ? (
-        <Card>
+        <Card className="border-2 border-dashed">
           <CardHeader>
-            <CardTitle>لا يوجد أعمال تجارية</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-xl">لا يوجد أعمال تجارية</CardTitle>
+            <CardDescription className="text-base">
               لا يمكنك إضافة بيانات الخطة المالية حتى تقوم بإنشاء نشاط تجاري أولاً
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <Button asChild>
+          <CardContent className="pb-6">
+            <Button asChild className="bg-primary hover:bg-primary/90">
               <a href="/dashboard/new-business">إنشاء نشاط تجاري</a>
             </Button>
           </CardContent>
         </Card>
       ) : (
         <>
-          <Card>
+          <Card className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
             <CardHeader className="pb-3">
-              <CardTitle>اختر النشاط التجاري</CardTitle>
-              <CardDescription>
+              <CardTitle className="flex items-center">
+                <DollarSign className="h-5 w-5 text-primary mr-2" />
+                اختر النشاط التجاري
+              </CardTitle>
+              <CardDescription className="text-base">
                 اختر النشاط التجاري لعرض وإدارة بيانات الخطة المالية
               </CardDescription>
             </CardHeader>
@@ -292,14 +335,14 @@ const Financial = () => {
             </div>
           ) : (
             <>
-              <div className="grid md:grid-cols-2 gap-6">
-                <Card>
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <Card className="md:col-span-5 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-shadow">
                   <CardHeader>
                     <div className="flex items-center space-x-2 space-x-reverse">
                       <DollarSign className="h-5 w-5 text-primary" />
                       <CardTitle>الاستثمار الأولي</CardTitle>
                     </div>
-                    <CardDescription>
+                    <CardDescription className="text-base">
                       حدد رأس المال الاستثماري المطلوب لبدء النشاط التجاري
                     </CardDescription>
                   </CardHeader>
@@ -312,25 +355,26 @@ const Financial = () => {
                           type="number"
                           value={formData.initial_investment}
                           onChange={(e) => setFormData({ ...formData, initial_investment: parseFloat(e.target.value) || 0 })}
+                          className="border-2 focus:border-primary"
                         />
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="md:col-span-7 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-shadow">
                   <CardHeader>
                     <div className="flex items-center space-x-2 space-x-reverse">
                       <Calculator className="h-5 w-5 text-primary" />
                       <CardTitle>تكاليف التشغيل الشهرية</CardTitle>
                     </div>
-                    <CardDescription>
+                    <CardDescription className="text-base">
                       حدد تكاليف التشغيل الشهرية المتوقعة
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
                           <Label htmlFor="rent">الإيجار</Label>
                           <Input
@@ -338,6 +382,7 @@ const Financial = () => {
                             type="number"
                             value={costBreakdown.rent}
                             onChange={(e) => setCostBreakdown({ ...costBreakdown, rent: parseFloat(e.target.value) || 0 })}
+                            className="border-2 focus:border-primary"
                           />
                         </div>
                         <div className="space-y-2">
@@ -347,10 +392,11 @@ const Financial = () => {
                             type="number"
                             value={costBreakdown.utilities}
                             onChange={(e) => setCostBreakdown({ ...costBreakdown, utilities: parseFloat(e.target.value) || 0 })}
+                            className="border-2 focus:border-primary"
                           />
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
                           <Label htmlFor="salaries">الرواتب والأجور</Label>
                           <Input
@@ -358,6 +404,7 @@ const Financial = () => {
                             type="number"
                             value={costBreakdown.salaries}
                             onChange={(e) => setCostBreakdown({ ...costBreakdown, salaries: parseFloat(e.target.value) || 0 })}
+                            className="border-2 focus:border-primary"
                           />
                         </div>
                         <div className="space-y-2">
@@ -367,6 +414,7 @@ const Financial = () => {
                             type="number"
                             value={costBreakdown.marketing}
                             onChange={(e) => setCostBreakdown({ ...costBreakdown, marketing: parseFloat(e.target.value) || 0 })}
+                            className="border-2 focus:border-primary"
                           />
                         </div>
                       </div>
@@ -377,9 +425,10 @@ const Financial = () => {
                           type="number"
                           value={costBreakdown.other}
                           onChange={(e) => setCostBreakdown({ ...costBreakdown, other: parseFloat(e.target.value) || 0 })}
+                          className="border-2 focus:border-primary"
                         />
                       </div>
-                      <div className="pt-2">
+                      <div className="pt-2 p-3 bg-muted/20 rounded-lg border">
                         <div className="flex justify-between items-center">
                           <span className="font-medium">إجمالي التكاليف الشهرية:</span>
                           <span className="text-lg font-bold text-primary">{calculateTotalOperatingCosts().toLocaleString()} ريال</span>
@@ -394,8 +443,8 @@ const Financial = () => {
                 </Card>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-6">
-                <Card className="md:col-span-1">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <Card className="md:col-span-5 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-shadow">
                   <CardHeader>
                     <div className="flex items-center space-x-2 space-x-reverse">
                       <PieChartIcon className="h-5 w-5 text-primary" />
@@ -435,23 +484,23 @@ const Financial = () => {
                   </CardContent>
                 </Card>
 
-                <Card className="md:col-span-1">
+                <Card className="md:col-span-7 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-shadow">
                   <CardHeader>
                     <div className="flex items-center space-x-2 space-x-reverse">
                       <TrendingUp className="h-5 w-5 text-primary" />
                       <CardTitle>نقطة التعادل والأرباح</CardTitle>
                     </div>
-                    <CardDescription>
+                    <CardDescription className="text-base">
                       تحليل نقطة التعادل والأرباح المتوقعة
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
                       {products.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center h-48 text-center">
+                        <div className="flex flex-col items-center justify-center h-48 text-center border-2 border-dashed border-muted rounded-lg p-4">
                           <Info className="h-8 w-8 text-muted-foreground opacity-50 mb-2" />
                           <p className="text-muted-foreground mb-4">لم يتم تعريف منتجات أو خدمات بعد</p>
-                          <Button asChild size="sm">
+                          <Button asChild size="sm" className="bg-primary hover:bg-primary/90">
                             <a href="/dashboard/products" className="flex items-center">
                               إضافة منتجات <ArrowRight className="h-4 w-4 mr-2" />
                             </a>
@@ -459,7 +508,7 @@ const Financial = () => {
                         </div>
                       ) : (
                         <>
-                          <div className="p-4 border rounded-md bg-muted/20">
+                          <div className="p-4 border rounded-md bg-muted/20 shadow-sm">
                             <h3 className="font-semibold mb-2">نقطة التعادل</h3>
                             <p className="text-sm">
                               {formData.breakeven_point || "ستُحسب نقطة التعادل تلقائيًا عند حفظ البيانات"}
@@ -523,19 +572,40 @@ const Financial = () => {
                 </Card>
               </div>
 
-              <Card>
-                <CardFooter className="flex justify-end pt-6">
-                  <Button onClick={handleSave} disabled={saving} className="bg-primary text-white">
-                    {saving ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white ml-2"></div>
-                        جاري الحفظ...
-                      </>
-                    ) : (
-                      'حفظ الخطة المالية'
-                    )}
-                  </Button>
-                </CardFooter>
+              {/* رسم بياني جديد لتوقعات الأرباح */}
+              <Card className="bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-shadow">
+                <CardHeader>
+                  <div className="flex items-center space-x-2 space-x-reverse">
+                    <LineChart className="h-5 w-5 text-primary" />
+                    <CardTitle>توقعات الأرباح الشهرية</CardTitle>
+                  </div>
+                  <CardDescription className="text-base">
+                    تحليل توقعات الربح الشهري على مدار السنة
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-[350px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <RechartsLineChart data={profitTrendData} margin={{ top: 20, right: 30, left: 30, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="month" />
+                        <YAxis 
+                          label={{ value: 'الربح (ريال)', angle: -90, position: 'insideLeft' }} 
+                          tickFormatter={(value) => `${(value/1000).toFixed(0)}ك`} 
+                        />
+                        <Tooltip formatter={(value) => `${value.toLocaleString()} ريال`} />
+                        <Line 
+                          type="monotone" 
+                          dataKey="profit" 
+                          name="الربح" 
+                          stroke="#29e45c" 
+                          strokeWidth={3}
+                          activeDot={{ r: 8 }} 
+                        />
+                      </RechartsLineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </CardContent>
               </Card>
             </>
           )}
