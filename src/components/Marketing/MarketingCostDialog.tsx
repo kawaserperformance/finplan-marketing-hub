@@ -4,13 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-
-interface MarketingCost {
-  name: string;
-  category: string;
-  description: string;
-  cost: number;
-}
+import { MarketingCost } from "@/components/Marketing/MarketingCostsList";
 
 interface MarketingCostDialogProps {
   open: boolean;
@@ -78,7 +72,7 @@ const MarketingCostDialog = ({
             <Label htmlFor="description">الوصف</Label>
             <Input
               id="description"
-              value={costData.description}
+              value={costData.description || ''}
               onChange={(e) => onCostDataChange({ description: e.target.value })}
               placeholder="وصف التكلفة التسويقية"
             />

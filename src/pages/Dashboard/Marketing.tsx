@@ -20,14 +20,19 @@ const Marketing = () => {
   const { user } = useAuth();
   const { businesses, loading: loadingBusinesses, selectedBusinessId, setSelectedBusinessId } = useBusinesses();
   
-  const [costDialogOpen, setCostDialogOpen] = useState<boolean>(false);
-  const [isEditing, setIsEditing] = useState<boolean>(false);
-  const [currentCost, setCurrentCost] = useState<Partial<MarketingCost>>({
+  // Define an initial state that satisfies the MarketingCost type requirements
+  const initialCostState: MarketingCost = {
+    id: '',
+    business_id: '',
     name: '',
     category: 'اكتساب',
     description: '',
     cost: 0
-  });
+  };
+  
+  const [costDialogOpen, setCostDialogOpen] = useState<boolean>(false);
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [currentCost, setCurrentCost] = useState<MarketingCost>(initialCostState);
   
   const {
     loading,
@@ -50,12 +55,7 @@ const Marketing = () => {
 
   // فتح نافذة إضافة تكلفة تسويقية
   const handleOpenAddCostDialog = () => {
-    setCurrentCost({
-      name: '',
-      category: 'اكتساب',
-      description: '',
-      cost: 0,
-    });
+    setCurrentCost(initialCostState);
     setIsEditing(false);
     setCostDialogOpen(true);
   };
@@ -77,10 +77,10 @@ const Marketing = () => {
     if (!selectedBusinessId) return;
     
     const success = await handleAddCost({
-      name: currentCost.name || '',
-      category: currentCost.category || 'اكتساب',
+      name: currentCost.name,
+      category: currentCost.category,
       description: currentCost.description || '',
-      cost: currentCost.cost || 0,
+      cost: currentCost.cost,
     });
     
     if (success) {
@@ -93,10 +93,10 @@ const Marketing = () => {
     if (!currentCost.id) return;
     
     const success = await handleUpdateCost(currentCost.id, {
-      name: currentCost.name || '',
-      category: currentCost.category || 'اكتساب',
+      name: currentCost.name,
+      category: currentCost.category,
       description: currentCost.description || '',
-      cost: currentCost.cost || 0,
+      cost: currentCost.cost,
     });
     
     if (success) {
