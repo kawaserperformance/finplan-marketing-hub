@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -56,8 +57,6 @@ const Parameters = () => {
       <ParametersHeader />
       
       <FinancialBusinessSelector 
-        businesses={businesses} 
-        selectedBusinessId={selectedBusinessId} 
         onSelect={setSelectedBusinessId}
         titleText="اختر النشاط التجاري"
         descriptionText="اختر النشاط التجاري لعرض وإدارة المعلمات الحسابية"

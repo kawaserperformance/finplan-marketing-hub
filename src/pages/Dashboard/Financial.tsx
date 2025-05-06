@@ -250,8 +250,6 @@ const Financial = () => {
       ) : (
         <>
           <FinancialBusinessSelector 
-            businesses={businesses} 
-            selectedBusinessId={selectedBusinessId}
             onSelect={setSelectedBusinessId}
           />
 
