@@ -4,7 +4,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { LineChart, PieChart, BarChart2, Target, Users, Activity, Lightbulb, TrendingUp, Briefcase } from "lucide-react";
 import MarketingStrategySection from './MarketingStrategySection';
 import MarketingChannelPerformance from './MarketingChannelPerformance';
-import MarketingROIAnalysis from './MarketingROIAnalysis';
+// Update the import path to point to the new location
+import MarketingROIAnalysis from './ROIAnalysis/MarketROIAnalysis';
 import MarketingStrategyComparison from './MarketingStrategyComparison';
 import MarketingCostManager from './MarketingCostManager';
 import MarketingEducationalTips from './MarketingEducationalTips';

@@ -2,6 +2,8 @@
 import React, { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LineChart } from "lucide-react";
+
+// Fix import paths by removing the "./ROIAnalysis/" prefix since we're already in that folder
 import ROIChartSection from './ROIChartSection';
 import ROISummaryCards from './ROISummaryCards';
 import ROIAnalysisInsights from './ROIAnalysisInsights';
