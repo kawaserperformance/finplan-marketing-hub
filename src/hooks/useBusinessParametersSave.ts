@@ -2,32 +2,42 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from "sonner";
-import { BusinessParametersFormData, BusinessParameters } from './useBusinessParametersForm';
+import { BusinessParametersFormData, BusinessParameters, ValidationErrors } from './useBusinessParametersForm';
 
 export const useBusinessParametersSave = () => {
   const [saving, setSaving] = useState<boolean>(false);
-
-  const validateFormData = (formData: BusinessParametersFormData): boolean => {
-    // التحقق من أن مجموع نسب القمع التسويقي يساوي 100%
-    const funnelTotal = formData.tofu_percentage + formData.mofu_percentage + formData.bofu_percentage;
-    if (funnelTotal !== 100) {
-      toast.error(`مجموع نسب القمع التسويقي يجب أن يكون 100%، القيمة الحالية: ${funnelTotal}%`);
+  
+  const validateFormData = (
+    formData: BusinessParametersFormData,
+    errors: ValidationErrors,
+    validateAll: () => boolean
+  ): boolean => {
+    // التحقق من صحة البيانات
+    if (!validateAll()) {
+      // عرض رسائل الخطأ المناسبة
+      const errorMessages = Object.values(errors).filter(Boolean);
+      if (errorMessages.length > 0) {
+        toast.error(errorMessages[0]);
+      }
       return false;
     }
+    
     return true;
   };
 
   const saveParameters = async (
     selectedBusinessId: string,
     formData: BusinessParametersFormData,
-    businessParams: BusinessParameters | null
+    businessParams: BusinessParameters | null,
+    errors: ValidationErrors,
+    validateAll: () => boolean
   ): Promise<boolean> => {
     if (!selectedBusinessId) {
       toast.error('الرجاء اختيار نشاط تجاري أولاً');
       return false;
     }
 
-    if (!validateFormData(formData)) {
+    if (!validateFormData(formData, errors, validateAll)) {
       return false;
     }
 

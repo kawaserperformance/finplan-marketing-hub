@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from '@/contexts/AuthContext';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AlertTriangle } from "lucide-react";
 
 // Custom hooks
 import { useBusinessParameters } from '@/hooks/useBusinessParameters';
@@ -21,10 +22,15 @@ const Parameters = () => {
     businesses,
     selectedBusinessId,
     formData,
+    errors,
     setSelectedBusinessId,
     setFormData,
+    updateFormData,
     handleSave
   } = useBusinessParameters(user?.id);
+
+  // التحقق من وجود أخطاء
+  const hasErrors = Object.keys(errors).length > 0;
 
   if (loading && businesses.length === 0) {
     return (
@@ -92,18 +98,38 @@ const Parameters = () => {
                 </TabsList>
                 
                 <TabsContent value="basic">
-                  <BasicParameters formData={formData} setFormData={setFormData} />
+                  <BasicParameters 
+                    formData={formData} 
+                    errors={errors}
+                    setFormData={setFormData}
+                    updateFormData={updateFormData}
+                  />
                   <ParameterAnalysis formData={formData} />
                 </TabsContent>
                 
                 <TabsContent value="marketing">
-                  <MarketingFunnel formData={formData} setFormData={setFormData} />
+                  <MarketingFunnel 
+                    formData={formData} 
+                    errors={errors}
+                    setFormData={setFormData}
+                    updateFormData={updateFormData}
+                  />
                 </TabsContent>
               </Tabs>
 
               <Card className="mt-6">
-                <CardFooter className="flex justify-end pt-6">
-                  <Button onClick={handleSave} disabled={saving} className="bg-primary text-white">
+                <CardFooter className="flex justify-between pt-6">
+                  {hasErrors && (
+                    <div className="flex items-center text-amber-600">
+                      <AlertTriangle className="h-5 w-5 mr-1" />
+                      <span>الرجاء تصحيح الأخطاء قبل حفظ المعلمات</span>
+                    </div>
+                  )}
+                  <Button 
+                    onClick={handleSave} 
+                    disabled={saving || hasErrors} 
+                    className="bg-primary text-white"
+                  >
                     {saving ? (
                       <>
                         <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white ml-2"></div>

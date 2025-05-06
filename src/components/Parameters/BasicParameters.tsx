@@ -2,13 +2,14 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Calculator, Settings, HelpCircle } from "lucide-react";
+import { Calculator, Settings, HelpCircle, AlertCircle } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { ValidationErrors } from "@/hooks/useBusinessParametersForm";
 
 interface BusinessParametersFormData {
   monthly_units: number;
@@ -24,10 +25,20 @@ interface BusinessParametersFormData {
 
 interface BasicParametersProps {
   formData: BusinessParametersFormData;
+  errors: ValidationErrors;
   setFormData: React.Dispatch<React.SetStateAction<BusinessParametersFormData>>;
+  updateFormData?: (name: keyof BusinessParametersFormData, value: number) => void;
 }
 
-const BasicParameters = ({ formData, setFormData }: BasicParametersProps) => {
+const BasicParameters = ({ formData, errors, setFormData, updateFormData }: BasicParametersProps) => {
+  const handleInputChange = (field: keyof BusinessParametersFormData, value: number) => {
+    if (updateFormData) {
+      updateFormData(field, value);
+    } else {
+      setFormData({ ...formData, [field]: value });
+    }
+  };
+
   return (
     <div className="grid md:grid-cols-2 gap-6">
       <Card>
@@ -57,8 +68,15 @@ const BasicParameters = ({ formData, setFormData }: BasicParametersProps) => {
               id="monthly_units"
               type="number"
               value={formData.monthly_units}
-              onChange={(e) => setFormData({ ...formData, monthly_units: parseInt(e.target.value) || 0 })}
+              onChange={(e) => handleInputChange("monthly_units", parseInt(e.target.value) || 0)}
+              className={errors.monthly_units ? "border-red-500" : ""}
             />
+            {errors.monthly_units && (
+              <div className="flex items-center mt-1 text-red-500 text-sm">
+                <AlertCircle className="h-4 w-4 mr-1" />
+                <span>{errors.monthly_units}</span>
+              </div>
+            )}
           </div>
           
           <div className="space-y-2">
@@ -77,8 +95,15 @@ const BasicParameters = ({ formData, setFormData }: BasicParametersProps) => {
               id="unit_direct_cost"
               type="number"
               value={formData.unit_direct_cost}
-              onChange={(e) => setFormData({ ...formData, unit_direct_cost: parseFloat(e.target.value) || 0 })}
+              onChange={(e) => handleInputChange("unit_direct_cost", parseFloat(e.target.value) || 0)}
+              className={errors.unit_direct_cost ? "border-red-500" : ""}
             />
+            {errors.unit_direct_cost && (
+              <div className="flex items-center mt-1 text-red-500 text-sm">
+                <AlertCircle className="h-4 w-4 mr-1" />
+                <span>{errors.unit_direct_cost}</span>
+              </div>
+            )}
           </div>
           
           <div className="space-y-2">
@@ -97,8 +122,15 @@ const BasicParameters = ({ formData, setFormData }: BasicParametersProps) => {
               id="monthly_fixed_cost"
               type="number"
               value={formData.monthly_fixed_cost}
-              onChange={(e) => setFormData({ ...formData, monthly_fixed_cost: parseFloat(e.target.value) || 0 })}
+              onChange={(e) => handleInputChange("monthly_fixed_cost", parseFloat(e.target.value) || 0)}
+              className={errors.monthly_fixed_cost ? "border-red-500" : ""}
             />
+            {errors.monthly_fixed_cost && (
+              <div className="flex items-center mt-1 text-red-500 text-sm">
+                <AlertCircle className="h-4 w-4 mr-1" />
+                <span>{errors.monthly_fixed_cost}</span>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -134,12 +166,16 @@ const BasicParameters = ({ formData, setFormData }: BasicParametersProps) => {
               value={formData.profit_margin_percentage}
               onChange={(e) => {
                 const value = parseFloat(e.target.value);
-                setFormData({ 
-                  ...formData, 
-                  profit_margin_percentage: value > 100 ? 100 : value < 0 ? 0 : value || 0
-                });
+                handleInputChange("profit_margin_percentage", value);
               }}
+              className={errors.profit_margin_percentage ? "border-red-500" : ""}
             />
+            {errors.profit_margin_percentage && (
+              <div className="flex items-center mt-1 text-red-500 text-sm">
+                <AlertCircle className="h-4 w-4 mr-1" />
+                <span>{errors.profit_margin_percentage}</span>
+              </div>
+            )}
           </div>
           
           <div className="space-y-2">
@@ -162,12 +198,16 @@ const BasicParameters = ({ formData, setFormData }: BasicParametersProps) => {
               value={formData.variable_cost_percentage}
               onChange={(e) => {
                 const value = parseFloat(e.target.value);
-                setFormData({ 
-                  ...formData, 
-                  variable_cost_percentage: value > 100 ? 100 : value < 0 ? 0 : value || 0
-                });
+                handleInputChange("variable_cost_percentage", value);
               }}
+              className={errors.variable_cost_percentage ? "border-red-500" : ""}
             />
+            {errors.variable_cost_percentage && (
+              <div className="flex items-center mt-1 text-red-500 text-sm">
+                <AlertCircle className="h-4 w-4 mr-1" />
+                <span>{errors.variable_cost_percentage}</span>
+              </div>
+            )}
           </div>
           
           <div className="space-y-2">
@@ -186,8 +226,15 @@ const BasicParameters = ({ formData, setFormData }: BasicParametersProps) => {
               id="initial_investment"
               type="number"
               value={formData.initial_investment}
-              onChange={(e) => setFormData({ ...formData, initial_investment: parseFloat(e.target.value) || 0 })}
+              onChange={(e) => handleInputChange("initial_investment", parseFloat(e.target.value) || 0)}
+              className={errors.initial_investment ? "border-red-500" : ""}
             />
+            {errors.initial_investment && (
+              <div className="flex items-center mt-1 text-red-500 text-sm">
+                <AlertCircle className="h-4 w-4 mr-1" />
+                <span>{errors.initial_investment}</span>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>

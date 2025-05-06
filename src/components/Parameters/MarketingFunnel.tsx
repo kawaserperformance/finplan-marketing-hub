@@ -2,9 +2,9 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Settings } from "lucide-react";
-import MarketingFunnelDiagram from "@/components/Marketing/MarketingFunnelDiagram";
+import { Settings, AlertCircle } from "lucide-react";
 import { FunnelDistributionChart } from "@/components/Marketing/FunnelDistributionChart";
+import { ValidationErrors } from "@/hooks/useBusinessParametersForm";
 
 interface BusinessParametersFormData {
   monthly_units: number;
@@ -20,11 +20,19 @@ interface BusinessParametersFormData {
 
 interface MarketingFunnelProps {
   formData: BusinessParametersFormData;
+  errors: ValidationErrors;
   setFormData: React.Dispatch<React.SetStateAction<BusinessParametersFormData>>;
+  updateFormData?: (name: keyof BusinessParametersFormData, value: number) => void;
 }
 
-const MarketingFunnel = ({ formData, setFormData }: MarketingFunnelProps) => {
+const MarketingFunnel = ({ formData, errors, setFormData, updateFormData }: MarketingFunnelProps) => {
   const updateFunnelPercentage = (stage: string, value: number) => {
+    if (updateFormData) {
+      updateFormData(`${stage}_percentage` as keyof BusinessParametersFormData, value);
+      return;
+    }
+    
+    // الطريقة القديمة إذا لم يتم تمرير updateFormData
     // حساب المجموع الحالي بدون المرحلة المحددة
     const otherStages = ['tofu', 'mofu', 'bofu'].filter(s => s !== stage);
     const currentTotal = otherStages.reduce((acc, s) => acc + formData[`${s}_percentage` as keyof typeof formData] as number, 0);
@@ -52,6 +60,12 @@ const MarketingFunnel = ({ formData, setFormData }: MarketingFunnelProps) => {
     }
   };
   
+  // تحقق من وجود أخطاء في القمع التسويقي
+  const hasFunnelError = errors.tofu_percentage || errors.mofu_percentage || errors.bofu_percentage;
+  
+  // حساب المجموع الحالي لنسب القمع التسويقي
+  const funnelTotal = formData.tofu_percentage + formData.mofu_percentage + formData.bofu_percentage;
+  
   return (
     <div className="grid md:grid-cols-2 gap-6">
       <Card>
@@ -78,7 +92,7 @@ const MarketingFunnel = ({ formData, setFormData }: MarketingFunnelProps) => {
                   min="0"
                   max="100"
                   value={formData.tofu_percentage}
-                  className="h-2 cursor-pointer"
+                  className={`h-2 cursor-pointer ${errors.tofu_percentage ? "accent-red-500" : ""}`}
                   onChange={(e) => updateFunnelPercentage('tofu', parseInt(e.target.value))}
                 />
               </div>
@@ -94,7 +108,7 @@ const MarketingFunnel = ({ formData, setFormData }: MarketingFunnelProps) => {
                   min="0"
                   max="100"
                   value={formData.mofu_percentage}
-                  className="h-2 cursor-pointer"
+                  className={`h-2 cursor-pointer ${errors.mofu_percentage ? "accent-red-500" : ""}`}
                   onChange={(e) => updateFunnelPercentage('mofu', parseInt(e.target.value))}
                 />
               </div>
@@ -110,13 +124,22 @@ const MarketingFunnel = ({ formData, setFormData }: MarketingFunnelProps) => {
                   min="0"
                   max="100"
                   value={formData.bofu_percentage}
-                  className="h-2 cursor-pointer"
+                  className={`h-2 cursor-pointer ${errors.bofu_percentage ? "accent-red-500" : ""}`}
                   onChange={(e) => updateFunnelPercentage('bofu', parseInt(e.target.value))}
                 />
               </div>
             </div>
 
-            <div className="p-4 border rounded-md bg-muted/20">
+            <div className={`p-4 border rounded-md ${hasFunnelError ? "border-red-500 bg-red-50 dark:bg-red-900/10" : "bg-muted/20"}`}>
+              {hasFunnelError && (
+                <div className="flex items-center mb-2 text-red-500">
+                  <AlertCircle className="h-5 w-5 mr-1" />
+                  <p className="text-sm font-medium">
+                    مجموع النسب يجب أن يكون 100%. المجموع الحالي: {funnelTotal}%
+                  </p>
+                </div>
+              )}
+              
               <h3 className="font-semibold mb-2">توزيع القمع التسويقي</h3>
               <div className="space-y-1">
                 <div className="flex justify-between items-center">
@@ -167,6 +190,7 @@ const MarketingFunnel = ({ formData, setFormData }: MarketingFunnelProps) => {
         mofuPercentage={formData.mofu_percentage}
         bofuPercentage={formData.bofu_percentage}
         onFunnelPercentageChange={(stage, value) => updateFunnelPercentage(stage, value)}
+        hasError={!!hasFunnelError}
       />
     </div>
   );

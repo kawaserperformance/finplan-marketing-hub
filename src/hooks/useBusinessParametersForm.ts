@@ -29,6 +29,18 @@ export interface BusinessParametersFormData {
   bofu_percentage: number;
 }
 
+export interface ValidationErrors {
+  monthly_units?: string;
+  unit_direct_cost?: string;
+  monthly_fixed_cost?: string;
+  profit_margin_percentage?: string;
+  variable_cost_percentage?: string;
+  initial_investment?: string;
+  tofu_percentage?: string;
+  mofu_percentage?: string;
+  bofu_percentage?: string;
+}
+
 export const defaultFormData = {
   monthly_units: 0,
   unit_direct_cost: 0,
@@ -45,6 +57,53 @@ export const useBusinessParametersForm = (selectedBusinessId: string) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [businessParams, setBusinessParams] = useState<BusinessParameters | null>(null);
   const [formData, setFormData] = useState<BusinessParametersFormData>(defaultFormData);
+  const [errors, setErrors] = useState<ValidationErrors>({});
+
+  // تحقق من صحة القيم المدخلة
+  const validateField = (name: keyof BusinessParametersFormData, value: number): string | undefined => {
+    switch (name) {
+      case 'monthly_units':
+        if (value < 0) return 'يجب أن يكون عدد الوحدات أكبر من أو يساوي صفر';
+        break;
+      case 'unit_direct_cost':
+        if (value < 0) return 'يجب أن تكون تكلفة الوحدة أكبر من أو تساوي صفر';
+        break;
+      case 'monthly_fixed_cost':
+        if (value < 0) return 'يجب أن تكون التكلفة الثابتة أكبر من أو تساوي صفر';
+        break;
+      case 'profit_margin_percentage':
+        if (value < 0 || value > 100) return 'يجب أن تكون نسبة هامش الربح بين 0 و 100';
+        break;
+      case 'variable_cost_percentage':
+        if (value < 0 || value > 100) return 'يجب أن تكون نسبة التكاليف المتغيرة بين 0 و 100';
+        break;
+      case 'initial_investment':
+        if (value < 0) return 'يجب أن يكون الاستثمار الأولي أكبر من أو يساوي صفر';
+        break;
+      case 'tofu_percentage':
+      case 'mofu_percentage':
+      case 'bofu_percentage':
+        if (value < 0 || value > 100) return 'يجب أن تكون النسبة بين 0 و 100';
+        break;
+    }
+    
+    return undefined;
+  };
+
+  // تحديث البيانات مع التحقق من صحتها
+  const updateFormData = (name: keyof BusinessParametersFormData, value: number) => {
+    const error = validateField(name, value);
+    
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    
+    setErrors(prev => ({
+      ...prev,
+      [name]: error
+    }));
+  };
 
   // جلب معلمات النشاط التجاري عند اختيار نشاط تجاري
   useEffect(() => {
@@ -65,7 +124,7 @@ export const useBusinessParametersForm = (selectedBusinessId: string) => {
 
         setBusinessParams(data);
         if (data) {
-          setFormData({
+          const newFormData = {
             monthly_units: data.monthly_units || 0,
             unit_direct_cost: data.unit_direct_cost || 0,
             monthly_fixed_cost: data.monthly_fixed_cost || 0,
@@ -75,9 +134,23 @@ export const useBusinessParametersForm = (selectedBusinessId: string) => {
             tofu_percentage: data.tofu_percentage || 40,
             mofu_percentage: data.mofu_percentage || 30,
             bofu_percentage: data.bofu_percentage || 30,
+          };
+          
+          setFormData(newFormData);
+          
+          // Validate all fields during initial load
+          const newErrors: ValidationErrors = {};
+          (Object.keys(newFormData) as Array<keyof BusinessParametersFormData>).forEach((key) => {
+            const error = validateField(key, newFormData[key]);
+            if (error) {
+              newErrors[key] = error;
+            }
           });
+          
+          setErrors(newErrors);
         } else {
           setFormData(defaultFormData);
+          setErrors({});
         }
       } catch (error: any) {
         toast.error(`خطأ في جلب معلمات النشاط التجاري: ${error.message}`);
@@ -89,10 +162,37 @@ export const useBusinessParametersForm = (selectedBusinessId: string) => {
     fetchBusinessParameters();
   }, [selectedBusinessId]);
 
+  // التحقق من صحة كل البيانات
+  const validateAll = (): boolean => {
+    const newErrors: ValidationErrors = {};
+    let isValid = true;
+
+    (Object.keys(formData) as Array<keyof BusinessParametersFormData>).forEach((key) => {
+      const error = validateField(key, formData[key]);
+      if (error) {
+        newErrors[key] = error;
+        isValid = false;
+      }
+    });
+
+    // التحقق من أن مجموع نسب القمع التسويقي يساوي 100%
+    const funnelTotal = formData.tofu_percentage + formData.mofu_percentage + formData.bofu_percentage;
+    if (funnelTotal !== 100) {
+      newErrors.tofu_percentage = 'مجموع نسب القمع التسويقي يجب أن يكون 100%';
+      isValid = false;
+    }
+
+    setErrors(newErrors);
+    return isValid;
+  };
+
   return {
     businessParams,
     formData,
-    setFormData,
+    setFormData: (newData: BusinessParametersFormData) => setFormData(newData),
+    updateFormData,
     loading,
+    errors,
+    validateAll,
   };
 };

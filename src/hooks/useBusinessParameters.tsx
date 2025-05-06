@@ -1,6 +1,6 @@
 
 import { useBusiness } from './useBusiness';
-import { useBusinessParametersForm, BusinessParameters, BusinessParametersFormData } from './useBusinessParametersForm';
+import { useBusinessParametersForm, BusinessParameters, BusinessParametersFormData, ValidationErrors } from './useBusinessParametersForm';
 import { useBusinessParametersSave } from './useBusinessParametersSave';
 
 interface UseBusinessParametersResult {
@@ -10,18 +10,20 @@ interface UseBusinessParametersResult {
   selectedBusinessId: string;
   businessParams: BusinessParameters | null;
   formData: BusinessParametersFormData;
+  errors: ValidationErrors;
   setSelectedBusinessId: (id: string) => void;
   setFormData: React.Dispatch<React.SetStateAction<BusinessParametersFormData>>;
+  updateFormData: (name: keyof BusinessParametersFormData, value: number) => void;
   handleSave: () => Promise<void>;
 }
 
 export const useBusinessParameters = (userId: string | undefined): UseBusinessParametersResult => {
   const { businesses, selectedBusinessId, setSelectedBusinessId, loading: loadingBusinesses } = useBusiness(userId);
-  const { businessParams, formData, setFormData, loading: loadingParams } = useBusinessParametersForm(selectedBusinessId);
+  const { businessParams, formData, setFormData, updateFormData, errors, validateAll, loading: loadingParams } = useBusinessParametersForm(selectedBusinessId);
   const { saving, saveParameters } = useBusinessParametersSave();
 
   const handleSave = async () => {
-    await saveParameters(selectedBusinessId, formData, businessParams);
+    await saveParameters(selectedBusinessId, formData, businessParams, errors, validateAll);
   };
 
   return {
@@ -31,10 +33,12 @@ export const useBusinessParameters = (userId: string | undefined): UseBusinessPa
     selectedBusinessId,
     businessParams,
     formData,
+    errors,
     setSelectedBusinessId,
     setFormData,
+    updateFormData,
     handleSave
   };
 };
 
-export type { BusinessParameters, BusinessParametersFormData };
+export type { BusinessParameters, BusinessParametersFormData, ValidationErrors };
