@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { toast } from "sonner";
 import { supabase } from '@/integrations/supabase/client';
@@ -8,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/Financial/LoadingSpinner';
 import EmptyBusinessState from '@/components/Financial/EmptyBusinessState';
 import FinancialHeader from '@/components/Financial/FinancialHeader';
-import BusinessSelector from '@/components/Financial/BusinessSelector';
+import FinancialBusinessSelector from '@/components/Financial/FinancialBusinessSelector';
 import InitialInvestmentCard from '@/components/Financial/InitialInvestmentCard';
 import OperatingCostsCard from '@/components/Financial/OperatingCostsCard';
 import CostBreakdownChart from '@/components/Financial/CostBreakdownChart';
@@ -250,7 +249,7 @@ const Financial = () => {
         <EmptyBusinessState />
       ) : (
         <>
-          <BusinessSelector 
+          <FinancialBusinessSelector 
             businesses={businesses} 
             selectedBusinessId={selectedBusinessId}
             onSelect={setSelectedBusinessId}

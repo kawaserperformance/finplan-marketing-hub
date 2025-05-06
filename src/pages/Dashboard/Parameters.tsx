@@ -12,7 +12,7 @@ import { useBusinessParameters } from '@/hooks/useBusinessParameters';
 
 // Components
 import { BasicParameters, ParameterAnalysis, MarketingFunnel } from '@/components/Parameters';
-import BusinessSelector from "@/components/Financial/BusinessSelector";
+import FinancialBusinessSelector from "@/components/Financial/FinancialBusinessSelector";
 
 const Parameters = () => {
   const { user } = useAuth();
@@ -55,7 +55,7 @@ const Parameters = () => {
     <div className="space-y-6">
       <ParametersHeader />
       
-      <BusinessSelector 
+      <FinancialBusinessSelector 
         businesses={businesses} 
         selectedBusinessId={selectedBusinessId} 
         onSelect={setSelectedBusinessId}
