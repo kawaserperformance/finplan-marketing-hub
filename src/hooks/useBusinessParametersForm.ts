@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from "sonner";
+import { validateField, validateFunnelTotal, validateAllFields } from '@/utils/parameterValidation';
 
 export interface BusinessParameters {
   id: string;
@@ -59,46 +60,6 @@ export const useBusinessParametersForm = (selectedBusinessId: string) => {
   const [businessParams, setBusinessParams] = useState<BusinessParameters | null>(null);
   const [formData, setFormData] = useState<BusinessParametersFormData>(defaultFormData);
   const [errors, setErrors] = useState<ValidationErrors>({});
-
-  // تحقق من صحة القيم المدخلة
-  const validateField = (name: keyof BusinessParametersFormData, value: number): string | undefined => {
-    switch (name) {
-      case 'monthly_units':
-        if (value < 0) return 'يجب أن يكون عدد الوحدات أكبر من أو يساوي صفر';
-        break;
-      case 'unit_direct_cost':
-        if (value < 0) return 'يجب أن تكون تكلفة الوحدة أكبر من أو تساوي صفر';
-        break;
-      case 'monthly_fixed_cost':
-        if (value < 0) return 'يجب أن تكون التكلفة الثابتة أكبر من أو تساوي صفر';
-        break;
-      case 'profit_margin_percentage':
-        if (value < 0 || value > 100) return 'يجب أن تكون نسبة هامش الربح بين 0 و 100';
-        break;
-      case 'variable_cost_percentage':
-        if (value < 0 || value > 100) return 'يجب أن تكون نسبة التكاليف المتغيرة بين 0 و 100';
-        break;
-      case 'initial_investment':
-        if (value < 0) return 'يجب أن يكون الاستثمار الأولي أكبر من أو يساوي صفر';
-        break;
-      case 'tofu_percentage':
-      case 'mofu_percentage':
-      case 'bofu_percentage':
-        if (value < 0 || value > 100) return 'يجب أن تكون النسبة بين 0 و 100';
-        break;
-    }
-    
-    return undefined;
-  };
-
-  // التحقق من مجموع نسب القمع التسويقي
-  const validateFunnelTotal = (data: BusinessParametersFormData): string | undefined => {
-    const funnelTotal = data.tofu_percentage + data.mofu_percentage + data.bofu_percentage;
-    if (Math.abs(funnelTotal - 100) > 0.01) { // استخدام تقريب للتعامل مع أخطاء الفاصلة العائمة
-      return 'مجموع نسب القمع التسويقي يجب أن يكون 100%';
-    }
-    return undefined;
-  };
 
   // تحديث البيانات مع التحقق من صحتها
   const updateFormData = (name: keyof BusinessParametersFormData, value: number) => {
@@ -161,20 +122,7 @@ export const useBusinessParametersForm = (selectedBusinessId: string) => {
           setFormData(newFormData);
           
           // Validate all fields during initial load
-          const newErrors: ValidationErrors = {};
-          (Object.keys(newFormData) as Array<keyof BusinessParametersFormData>).forEach((key) => {
-            const error = validateField(key, newFormData[key]);
-            if (error) {
-              newErrors[key] = error;
-            }
-          });
-          
-          // التحقق من مجموع نسب القمع التسويقي
-          const funnelError = validateFunnelTotal(newFormData);
-          if (funnelError) {
-            newErrors.funnelTotal = funnelError;
-          }
-          
+          const newErrors = validateAllFields(newFormData);
           setErrors(newErrors);
         } else {
           setFormData(defaultFormData);
@@ -192,27 +140,9 @@ export const useBusinessParametersForm = (selectedBusinessId: string) => {
 
   // التحقق من صحة كل البيانات
   const validateAll = (): boolean => {
-    const newErrors: ValidationErrors = {};
-    let isValid = true;
-
-    // التحقق من كل حقل على حدة
-    (Object.keys(formData) as Array<keyof BusinessParametersFormData>).forEach((key) => {
-      const error = validateField(key, formData[key]);
-      if (error) {
-        newErrors[key] = error;
-        isValid = false;
-      }
-    });
-
-    // التحقق من مجموع نسب القمع التسويقي
-    const funnelError = validateFunnelTotal(formData);
-    if (funnelError) {
-      newErrors.funnelTotal = funnelError;
-      isValid = false;
-    }
-
+    const newErrors = validateAllFields(formData);
     setErrors(newErrors);
-    return isValid;
+    return Object.keys(newErrors).length === 0;
   };
 
   return {

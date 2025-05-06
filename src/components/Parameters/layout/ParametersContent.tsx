@@ -18,7 +18,7 @@ interface ParametersContentProps {
   saving: boolean;
   hasErrors: boolean;
   showSuccess: boolean;
-  onSave: () => void;
+  onSave: () => Promise<void>;
 }
 
 const ParametersContent: React.FC<ParametersContentProps> = ({

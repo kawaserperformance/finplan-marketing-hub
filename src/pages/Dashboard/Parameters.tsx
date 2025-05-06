@@ -79,7 +79,7 @@ const Parameters = () => {
   const hasErrors = Object.keys(errors).length > 0;
 
   // معالجة النقر على زر الحفظ
-  const handleSaveClick = async () => {
+  const handleSaveClick = async (): Promise<void> => {
     setIsSaving(true);
     try {
       await handleSave();
@@ -94,7 +94,7 @@ const Parameters = () => {
   };
   
   // معالجة الحفظ التلقائي
-  const handleAutoSave = async () => {
+  const handleAutoSave = async (): Promise<void> => {
     try {
       if (!hasErrors) {
         await handleSave();
