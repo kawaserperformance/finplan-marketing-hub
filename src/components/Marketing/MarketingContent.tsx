@@ -3,14 +3,9 @@ import { useState, useEffect } from 'react';
 import { useMarketingStrategy } from '@/hooks/useMarketingStrategy';
 import { useBusinesses } from '@/hooks/useBusinesses';
 import MarketingStats from '@/components/Marketing/MarketingStats';
-import MarketingStrategySection from '@/components/Marketing/MarketingStrategySection';
-import MarketingCostManager from '@/components/Marketing/MarketingCostManager';
 import MarketingLoading from '@/components/Marketing/MarketingLoading';
-import MarketingChannelPerformance from '@/components/Marketing/MarketingChannelPerformance';
-import MarketingStrategyComparison from '@/components/Marketing/MarketingStrategyComparison';
-import MarketingEducationalTips from '@/components/Marketing/MarketingEducationalTips';
-import MarketingROIAnalysis from '@/components/Marketing/MarketingROIAnalysis';
 import MarketingExportOptions from '@/components/Marketing/MarketingExportOptions';
+import MarketingTabs from '@/components/Marketing/MarketingTabs';
 
 interface MarketingContentProps {
   selectedBusinessId: string;
@@ -51,7 +46,7 @@ const MarketingContent = ({ selectedBusinessId }: MarketingContentProps) => {
   }
 
   return (
-    <>
+    <div className="space-y-6">
       {/* إحصائيات التسويق */}
       <MarketingStats 
         totalBudget={formData.budget}
@@ -60,44 +55,23 @@ const MarketingContent = ({ selectedBusinessId }: MarketingContentProps) => {
         expectedRevenue={calculateExpectedRevenue()}
       />
       
-      <MarketingStrategySection 
+      {/* علامات تبويب إدارة التسويق */}
+      <MarketingTabs 
         formData={formData}
         saving={saving}
+        marketingCosts={marketingCosts}
         updateFormData={updateFormData}
         handleChannelToggle={handleChannelToggle}
         updateFunnelPercentage={updateFunnelPercentage}
         handleSaveStrategy={handleSaveStrategy}
-      />
-      
-      {/* إضافة جديدة: أداء القنوات التسويقية */}
-      <MarketingChannelPerformance selectedChannels={formData.channels} />
-      
-      {/* إضافة جديدة: تحليل العائد على الاستثمار */}
-      <MarketingROIAnalysis 
-        budget={formData.budget} 
-        adCostPercentage={formData.ad_cost_percentage} 
-      />
-      
-      {/* إضافة جديدة: مقارنة استراتيجيات التسويق */}
-      <MarketingStrategyComparison currentStrategy={formData} />
-      
-      {/* مدير تكاليف التسويق */}
-      <MarketingCostManager 
-        marketingCosts={marketingCosts}
         handleAddCost={handleAddCost}
         handleUpdateCost={handleUpdateCost}
         handleDeleteCost={handleDeleteCost}
-        tofuPercentage={formData.tofu_percentage}
-        mofuPercentage={formData.mofu_percentage}
-        bofuPercentage={formData.bofu_percentage}
       />
       
-      {/* إضافة جديدة: نصائح تعليمية للتسويق */}
-      <MarketingEducationalTips />
-      
-      {/* إضافة جديدة: خيارات التصدير والطباعة */}
+      {/* خيارات التصدير والطباعة */}
       <MarketingExportOptions businessName={selectedBusiness?.name} />
-    </>
+    </div>
   );
 };
 
