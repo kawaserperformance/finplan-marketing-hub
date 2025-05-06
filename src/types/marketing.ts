@@ -26,7 +26,7 @@ export interface UseMarketingStrategyResult {
   marketingInfo: MarketingStrategyInfo | null;
   marketingCosts: MarketingCost[];
   formData: MarketingFormData;
-  handleSaveStrategy: () => Promise<void>;
+  handleSaveStrategy: () => Promise<boolean>;
   handleAddCost: (costData: Omit<MarketingCost, 'id' | 'business_id'>) => Promise<boolean>;
   handleUpdateCost: (id: string, costData: Omit<MarketingCost, 'id' | 'business_id'>) => Promise<boolean>;
   handleDeleteCost: (id: string) => Promise<void>;

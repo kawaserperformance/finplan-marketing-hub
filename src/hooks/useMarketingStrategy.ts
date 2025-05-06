@@ -51,10 +51,10 @@ export const useMarketingStrategy = (businessId: string): UseMarketingStrategyRe
     loadMarketingData();
   }, [businessId]);
 
-  const handleSaveStrategy = async () => {
+  const handleSaveStrategy = async (): Promise<boolean> => {
     if (!businessId) {
       toast.error('الرجاء اختيار نشاط تجاري أولاً');
-      return;
+      return false;
     }
 
     setSaving(true);
@@ -78,9 +78,10 @@ export const useMarketingStrategy = (businessId: string): UseMarketingStrategyRe
         setMarketingInfo(result);
       }
       
-      toast.success('تم حفظ استراتيجية التسويق بنجاح');
+      return true;
     } catch (error) {
       // Error is already handled in the service
+      return false;
     } finally {
       setSaving(false);
     }
