@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import ProfileTab from '@/components/Settings/ProfileTab';
 import PasswordTab from '@/components/Settings/PasswordTab';
 import NotificationsTab from '@/components/Settings/NotificationsTab';
-import LoadingSpinner from '@/components/Financial/LoadingSpinner';
+import LoadingSpinner from '@/components/shared/LoadingSpinner';
 
 const Settings = () => {
   const { user } = useAuth();
@@ -55,7 +55,7 @@ const Settings = () => {
   if (loading && !fullName) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LoadingSpinner />
+        <LoadingSpinner size="large" />
       </div>
     );
   }

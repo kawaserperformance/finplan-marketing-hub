@@ -1,6 +1,6 @@
 
 import React from 'react';
-import LoadingSpinner from '@/components/Financial/LoadingSpinner';
+import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import EmptyBusinessState from '@/components/Financial/EmptyBusinessState';
 import FinancialBusinessSelector from '@/components/Financial/FinancialBusinessSelector';
 import InitialInvestmentCard from '@/components/Financial/InitialInvestmentCard';
@@ -62,7 +62,7 @@ const FinancialContent: React.FC<FinancialContentProps> = ({
 
       {loading ? (
         <div className="flex justify-center py-6">
-          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
+          <LoadingSpinner size="medium" />
         </div>
       ) : (
         <>

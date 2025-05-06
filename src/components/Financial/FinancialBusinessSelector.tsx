@@ -1,6 +1,7 @@
 
 import { useBusinessSelector } from '@/hooks/useBusinessSelector';
 import BusinessSelector from '@/components/shared/BusinessSelector';
+import LoadingSpinner from '@/components/shared/LoadingSpinner';
 
 interface FinancialBusinessSelectorProps {
   onSelect: (businessId: string) => void;
@@ -23,7 +24,7 @@ const FinancialBusinessSelector = ({
   if (loading) {
     return (
       <div className="flex items-center justify-center p-4 h-32 border rounded-md bg-muted/30">
-        <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-primary"></div>
+        <LoadingSpinner size="small" />
       </div>
     );
   }
