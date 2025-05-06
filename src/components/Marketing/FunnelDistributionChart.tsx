@@ -12,6 +12,7 @@ interface FunnelDistributionChartProps {
   bofuPercentage: number;
   onFunnelPercentageChange?: (stage: string, value: number) => void;
   readOnly?: boolean;
+  hasError?: boolean;
 }
 
 export const FunnelDistributionChart = ({ 
@@ -19,7 +20,8 @@ export const FunnelDistributionChart = ({
   mofuPercentage, 
   bofuPercentage,
   onFunnelPercentageChange,
-  readOnly = false
+  readOnly = false,
+  hasError = false
 }: FunnelDistributionChartProps) => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   
@@ -74,7 +76,7 @@ export const FunnelDistributionChart = ({
   };
 
   return (
-    <Card>
+    <Card className={hasError ? "border-red-500" : ""}>
       <CardContent className="pt-6">
         <div className="h-64 mb-6">
           <ChartContainer
@@ -103,7 +105,7 @@ export const FunnelDistributionChart = ({
                     <Cell 
                       key={`cell-${index}`} 
                       fill={entry.color}
-                      stroke="#fff"
+                      stroke={hasError ? "#ef4444" : "#fff"}
                       strokeWidth={activeIndex === index ? 2 : 1}
                     />
                   ))}
