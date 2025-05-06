@@ -1,11 +1,11 @@
 
 import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from 'sonner';
+import { Button } from "@/components/ui/button";
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from "sonner";
 
 interface ProfileTabProps {
   userId: string;
@@ -17,70 +17,68 @@ const ProfileTab = ({ userId, initialFullName, email }: ProfileTabProps) => {
   const [fullName, setFullName] = useState(initialFullName);
   const [loading, setLoading] = useState(false);
 
-  const updateProfile = async () => {
+  const handleUpdateProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!userId) {
+      toast.error('معرف المستخدم غير متوفر');
+      return;
+    }
+    
+    setLoading(true);
+    
     try {
-      setLoading(true);
-      
-      if (!userId) {
-        toast.error('يجب تسجيل الدخول لتحديث الملف الشخصي');
-        return;
-      }
-
       const { error } = await supabase
         .from('profiles')
-        .update({
-          full_name: fullName
-        })
+        .update({ full_name: fullName })
         .eq('id', userId);
-
-      if (error) throw error;
+        
+      if (error) {
+        throw error;
+      }
       
       toast.success('تم تحديث الملف الشخصي بنجاح');
     } catch (error: any) {
+      console.error('Error updating profile:', error);
       toast.error(`خطأ في تحديث الملف الشخصي: ${error.message}`);
     } finally {
       setLoading(false);
     }
   };
-
+  
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>الملف الشخصي</CardTitle>
-        <CardDescription>إدارة معلومات ملفك الشخصي</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="name">الاسم الكامل</Label>
-          <Input 
-            id="name" 
-            value={fullName} 
-            onChange={(e) => setFullName(e.target.value)} 
-            placeholder="الاسم الكامل"
-          />
-        </div>
+    <form onSubmit={handleUpdateProfile}>
+      <Card>
+        <CardContent className="space-y-4 p-6">
+          <div className="space-y-2">
+            <Label htmlFor="fullName">الاسم الكامل</Label>
+            <Input 
+              id="fullName" 
+              value={fullName} 
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="أدخل اسمك الكامل" 
+            />
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="email">البريد الإلكتروني</Label>
+            <Input 
+              id="email" 
+              value={email} 
+              disabled 
+              className="bg-muted"
+            />
+            <p className="text-xs text-muted-foreground">لا يمكن تغيير البريد الإلكتروني</p>
+          </div>
+        </CardContent>
         
-        <div className="space-y-2">
-          <Label htmlFor="email">البريد الإلكتروني</Label>
-          <Input 
-            id="email" 
-            type="email" 
-            value={email} 
-            readOnly 
-            disabled 
-            placeholder="البريد الإلكتروني"
-          />
-          <p className="text-sm text-muted-foreground">لا يمكن تغيير البريد الإلكتروني</p>
-        </div>
-        
-        <Button 
-          onClick={updateProfile} 
-          disabled={loading}
-        >
-          {loading ? 'جاري الحفظ...' : 'حفظ التغييرات'}
-        </Button>
-      </CardContent>
-    </Card>
+        <CardFooter className="border-t p-6">
+          <Button type="submit" disabled={loading || !fullName.trim()}>
+            {loading ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+          </Button>
+        </CardFooter>
+      </Card>
+    </form>
   );
 };
 

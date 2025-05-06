@@ -1,11 +1,11 @@
 
 import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from 'sonner';
+import { Button } from "@/components/ui/button";
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from "sonner";
 
 interface PasswordTabProps {
   userId: string;
@@ -17,85 +17,79 @@ const PasswordTab = ({ userId }: PasswordTabProps) => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const updatePassword = async () => {
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (newPassword !== confirmPassword) {
+      toast.error('كلمات المرور الجديدة غير متطابقة');
+      return;
+    }
+    
+    if (newPassword.length < 6) {
+      toast.error('يجب أن تكون كلمة المرور 6 أحرف على الأقل');
+      return;
+    }
+    
+    setLoading(true);
+    
     try {
-      setLoading(true);
-      
-      if (!userId) {
-        toast.error('يجب تسجيل الدخول لتغيير كلمة المرور');
-        return;
-      }
-
-      if (newPassword !== confirmPassword) {
-        toast.error('كلمات المرور الجديدة غير متطابقة');
-        return;
-      }
-
       const { error } = await supabase.auth.updateUser({
         password: newPassword
       });
       
-      if (error) throw error;
+      if (error) {
+        throw error;
+      }
       
+      toast.success('تم تغيير كلمة المرور بنجاح');
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      toast.success('تم تحديث كلمة المرور بنجاح');
     } catch (error: any) {
-      toast.error(`خطأ في تحديث كلمة المرور: ${error.message}`);
+      console.error('Error updating password:', error);
+      toast.error(`خطأ في تغيير كلمة المرور: ${error.message}`);
     } finally {
       setLoading(false);
     }
   };
-
+  
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>تغيير كلمة المرور</CardTitle>
-        <CardDescription>تحديث كلمة المرور الخاصة بك</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="current-password">كلمة المرور الحالية</Label>
-          <Input 
-            id="current-password" 
-            type="password" 
-            value={currentPassword} 
-            onChange={(e) => setCurrentPassword(e.target.value)} 
-            placeholder="كلمة المرور الحالية"
-          />
-        </div>
+    <form onSubmit={handleChangePassword}>
+      <Card>
+        <CardContent className="space-y-4 p-6">
+          <div className="space-y-2">
+            <Label htmlFor="newPassword">كلمة المرور الجديدة</Label>
+            <Input 
+              id="newPassword" 
+              type="password"
+              value={newPassword} 
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="كلمة المرور الجديدة" 
+            />
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="confirmPassword">تأكيد كلمة المرور</Label>
+            <Input 
+              id="confirmPassword" 
+              type="password"
+              value={confirmPassword} 
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="تأكيد كلمة المرور الجديدة" 
+            />
+          </div>
+        </CardContent>
         
-        <div className="space-y-2">
-          <Label htmlFor="new-password">كلمة المرور الجديدة</Label>
-          <Input 
-            id="new-password" 
-            type="password" 
-            value={newPassword} 
-            onChange={(e) => setNewPassword(e.target.value)} 
-            placeholder="كلمة المرور الجديدة"
-          />
-        </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="confirm-password">تأكيد كلمة المرور</Label>
-          <Input 
-            id="confirm-password" 
-            type="password" 
-            value={confirmPassword} 
-            onChange={(e) => setConfirmPassword(e.target.value)} 
-            placeholder="تأكيد كلمة المرور"
-          />
-        </div>
-        
-        <Button 
-          onClick={updatePassword} 
-          disabled={loading || !currentPassword || !newPassword || !confirmPassword}
-        >
-          {loading ? 'جاري التحديث...' : 'تحديث كلمة المرور'}
-        </Button>
-      </CardContent>
-    </Card>
+        <CardFooter className="border-t p-6">
+          <Button 
+            type="submit" 
+            disabled={loading || !newPassword || !confirmPassword || newPassword !== confirmPassword}
+          >
+            {loading ? 'جاري التغيير...' : 'تغيير كلمة المرور'}
+          </Button>
+        </CardFooter>
+      </Card>
+    </form>
   );
 };
 
