@@ -12,6 +12,7 @@ import { useBusinessParameters } from '@/hooks/useBusinessParameters';
 import FinancialBusinessSelector from "@/components/Financial/FinancialBusinessSelector";
 import BasicParametersTab from "@/components/Parameters/tabs/BasicParametersTab";
 import MarketingParametersTab from "@/components/Parameters/tabs/MarketingParametersTab";
+import ParameterAnalysis from "@/components/Parameters/ParameterAnalysis"; // Fix: Direct import of ParameterAnalysis
 
 // Layout components
 import ParametersHeader from "@/components/Parameters/layout/ParametersHeader";
