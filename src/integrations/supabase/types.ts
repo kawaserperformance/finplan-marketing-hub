@@ -9,16 +9,345 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      business_info: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          establishment_date: string | null
+          id: string
+          legal_structure: Database["public"]["Enums"]["legal_structure"] | null
+          name: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          establishment_date?: string | null
+          id?: string
+          legal_structure?:
+            | Database["public"]["Enums"]["legal_structure"]
+            | null
+          name: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          establishment_date?: string | null
+          id?: string
+          legal_structure?:
+            | Database["public"]["Enums"]["legal_structure"]
+            | null
+          name?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_info_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_parameters: {
+        Row: {
+          bofu_percentage: number | null
+          business_id: string
+          created_at: string | null
+          id: string
+          initial_investment: number | null
+          mofu_percentage: number | null
+          monthly_fixed_cost: number | null
+          monthly_units: number | null
+          profit_margin_percentage: number | null
+          tofu_percentage: number | null
+          unit_direct_cost: number | null
+          updated_at: string | null
+          variable_cost_percentage: number | null
+        }
+        Insert: {
+          bofu_percentage?: number | null
+          business_id: string
+          created_at?: string | null
+          id?: string
+          initial_investment?: number | null
+          mofu_percentage?: number | null
+          monthly_fixed_cost?: number | null
+          monthly_units?: number | null
+          profit_margin_percentage?: number | null
+          tofu_percentage?: number | null
+          unit_direct_cost?: number | null
+          updated_at?: string | null
+          variable_cost_percentage?: number | null
+        }
+        Update: {
+          bofu_percentage?: number | null
+          business_id?: string
+          created_at?: string | null
+          id?: string
+          initial_investment?: number | null
+          mofu_percentage?: number | null
+          monthly_fixed_cost?: number | null
+          monthly_units?: number | null
+          profit_margin_percentage?: number | null
+          tofu_percentage?: number | null
+          unit_direct_cost?: number | null
+          updated_at?: string | null
+          variable_cost_percentage?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_parameters_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      financial_plan: {
+        Row: {
+          breakeven_point: string | null
+          business_id: string
+          created_at: string | null
+          id: string
+          initial_investment: number | null
+          monthly_operating_costs: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          breakeven_point?: string | null
+          business_id: string
+          created_at?: string | null
+          id?: string
+          initial_investment?: number | null
+          monthly_operating_costs?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          breakeven_point?: string | null
+          business_id?: string
+          created_at?: string | null
+          id?: string
+          initial_investment?: number | null
+          monthly_operating_costs?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financial_plan_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      market_info: {
+        Row: {
+          business_id: string
+          competitors: string | null
+          created_at: string | null
+          id: string
+          market_share: number | null
+          market_size: number | null
+          target_market: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          business_id: string
+          competitors?: string | null
+          created_at?: string | null
+          id?: string
+          market_share?: number | null
+          market_size?: number | null
+          target_market?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          business_id?: string
+          competitors?: string | null
+          created_at?: string | null
+          id?: string
+          market_share?: number | null
+          market_size?: number | null
+          target_market?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_info_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketing_costs: {
+        Row: {
+          business_id: string
+          category: string
+          cost: number
+          created_at: string | null
+          description: string | null
+          id: string
+          name: string
+          updated_at: string | null
+        }
+        Insert: {
+          business_id: string
+          category: string
+          cost: number
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          updated_at?: string | null
+        }
+        Update: {
+          business_id?: string
+          category?: string
+          cost?: number
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_costs_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketing_strategy: {
+        Row: {
+          ad_cost_percentage: number | null
+          budget: number | null
+          business_id: string
+          channels: string[] | null
+          created_at: string | null
+          id: string
+          updated_at: string | null
+        }
+        Insert: {
+          ad_cost_percentage?: number | null
+          budget?: number | null
+          business_id: string
+          channels?: string[] | null
+          created_at?: string | null
+          id?: string
+          updated_at?: string | null
+        }
+        Update: {
+          ad_cost_percentage?: number | null
+          budget?: number | null
+          business_id?: string
+          channels?: string[] | null
+          created_at?: string | null
+          id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_strategy_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products_services: {
+        Row: {
+          business_id: string
+          cost: number
+          created_at: string | null
+          description: string | null
+          id: string
+          name: string
+          price: number
+          type: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          business_id: string
+          cost: number
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          price: number
+          type?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          business_id?: string
+          cost?: number
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          price?: number
+          type?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_services_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          full_name: string | null
+          id: string
+          updated_at: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          full_name?: string | null
+          id: string
+          updated_at?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_business_owner: {
+        Args: { business_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      legal_structure: "فردية" | "تضامنية" | "ذات مسؤولية محدودة" | "مساهمة"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -133,6 +462,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      legal_structure: ["فردية", "تضامنية", "ذات مسؤولية محدودة", "مساهمة"],
+    },
   },
 } as const

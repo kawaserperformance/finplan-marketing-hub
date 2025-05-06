@@ -1,17 +1,31 @@
 
 import { CalendarIcon, ChartBar, FileText, Settings, TrendingUp } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Layout/Navbar";
 import HeroSection from "@/components/Dashboard/HeroSection";
 import FeatureCard from "@/components/Dashboard/FeatureCard";
 import StatCard from "@/components/Dashboard/StatCard";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Index = () => {
+  const { user } = useAuth();
+  
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
       
       <main>
         <HeroSection />
+        
+        {/* زر التوجيه لبدء استخدام النظام */}
+        <div className="container mx-auto px-4 py-8 text-center">
+          <Button size="lg" asChild>
+            <Link to={user ? "/dashboard" : "/auth"}>
+              {user ? "الذهاب إلى لوحة التحكم" : "تسجيل الدخول لبدء الاستخدام"}
+            </Link>
+          </Button>
+        </div>
         
         {/* Stats Section */}
         <div className="bg-muted/50 py-12">
