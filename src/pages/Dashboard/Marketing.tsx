@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -400,7 +399,7 @@ const Marketing = () => {
     // حساب المجموع الحالي بدون المرحلة المحددة
     const currentTotal = funnelStages
       .filter(s => s.id !== stage)
-      .reduce((acc, s) => acc + formData[`${s.id}_percentage` as keyof typeof formData] as number, 0);
+      .reduce((acc, s) => acc + (formData[`${s.id}_percentage` as keyof typeof formData] as number), 0);
     
     // التأكد من أن المجموع لا يتجاوز 100%
     const maxAllowed = 100 - currentTotal;
@@ -827,22 +826,3 @@ const Marketing = () => {
                 <CardFooter className="flex justify-end pt-6">
                   <Button onClick={handleSaveStrategy} disabled={saving} className="bg-primary text-white">
                     {saving ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white ml-2"></div>
-                        جاري الحفظ...
-                      </>
-                    ) : (
-                      'حفظ استراتيجية التسويق'
-                    )}
-                  </Button>
-                </CardFooter>
-              </Card>
-            </>
-          )}
-        </>
-      )}
-    </div>
-  );
-};
-
-export default Marketing;
