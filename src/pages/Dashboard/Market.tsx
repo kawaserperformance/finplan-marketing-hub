@@ -2,12 +2,18 @@
 import { useState } from 'react';
 import { Card, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMarketInfo } from '@/hooks/useMarketInfo';
 import MarketBusinessSelector from '@/components/Market/MarketBusinessSelector';
 import MarketTargetInfo from '@/components/Market/MarketTargetInfo';
 import CompetitorsInfo from '@/components/Market/CompetitorsInfo';
 import MarketSizeShare from '@/components/Market/MarketSizeShare';
 import MarketShareChart from '@/components/Market/MarketShareChart';
+import MarketTrendChart from '@/components/Market/MarketTrendChart';
+import CompetitorsMatrix from '@/components/Market/CompetitorsMatrix';
+import MarketSegmentation from '@/components/Market/MarketSegmentation';
+import MarketAnalysisTips from '@/components/Market/MarketAnalysisTips';
+import MarketExportOptions from '@/components/Market/MarketExportOptions';
 
 const Market = () => {
   const [selectedBusinessId, setSelectedBusinessId] = useState<string>('');
@@ -31,7 +37,7 @@ const Market = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">السوق المستهدف</h1>
-        <p className="text-muted-foreground mt-2">تحليل السوق المستهدف والمنافسين</p>
+        <p className="text-muted-foreground mt-2">تحليل السوق المستهدف والمنافسين والاتجاهات</p>
       </div>
 
       <MarketBusinessSelector
@@ -48,28 +54,62 @@ const Market = () => {
             </div>
           ) : (
             <>
-              <div className="grid md:grid-cols-2 gap-6">
-                <MarketTargetInfo
-                  targetMarket={formData.target_market}
-                  onChange={(value) => updateFormField('target_market', value)}
-                />
+              <Tabs defaultValue="overview" className="w-full">
+                <TabsList className="grid grid-cols-3 mb-6">
+                  <TabsTrigger value="overview">نظرة عامة</TabsTrigger>
+                  <TabsTrigger value="analysis">تحليل متقدم</TabsTrigger>
+                  <TabsTrigger value="trends">الاتجاهات والتنبؤات</TabsTrigger>
+                </TabsList>
+                
+                {/* Tab 1: Overview */}
+                <TabsContent value="overview" className="space-y-6">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <MarketTargetInfo
+                      targetMarket={formData.target_market}
+                      onChange={(value) => updateFormField('target_market', value)}
+                    />
 
-                <CompetitorsInfo
-                  competitors={formData.competitors}
-                  onChange={(value) => updateFormField('competitors', value)}
-                />
-              </div>
+                    <CompetitorsInfo
+                      competitors={formData.competitors}
+                      onChange={(value) => updateFormField('competitors', value)}
+                    />
+                  </div>
 
-              <div className="grid md:grid-cols-2 gap-6">
-                <MarketSizeShare
-                  marketSize={formData.market_size}
-                  marketShare={formData.market_share}
-                  onMarketSizeChange={(value) => updateFormField('market_size', value)}
-                  onMarketShareChange={(value) => updateFormField('market_share', value)}
-                />
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <MarketSizeShare
+                      marketSize={formData.market_size}
+                      marketShare={formData.market_share}
+                      onMarketSizeChange={(value) => updateFormField('market_size', value)}
+                      onMarketShareChange={(value) => updateFormField('market_share', value)}
+                    />
 
-                <MarketShareChart marketShare={formData.market_share} />
-              </div>
+                    <MarketShareChart 
+                      marketShare={formData.market_share}
+                      id="market-share-chart"  // Add an ID for export functionality
+                    />
+                  </div>
+                </TabsContent>
+                
+                {/* Tab 2: Advanced Analysis */}
+                <TabsContent value="analysis" className="space-y-6">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <CompetitorsMatrix competitors={[]} />
+                    <MarketSegmentation />
+                  </div>
+                  
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <MarketAnalysisTips />
+                    <MarketExportOptions businessName="نشاطي التجاري" />
+                  </div>
+                </TabsContent>
+                
+                {/* Tab 3: Trends */}
+                <TabsContent value="trends" className="space-y-6">
+                  <div className="grid gap-6">
+                    <MarketTrendChart />
+                  </div>
+                </TabsContent>
+              </Tabs>
 
               <Card>
                 <CardFooter className="flex justify-end pt-6">
