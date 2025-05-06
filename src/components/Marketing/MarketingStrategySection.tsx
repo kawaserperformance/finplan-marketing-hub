@@ -6,6 +6,7 @@ import { MarketingFormData } from '@/types/marketing';
 import MarketingBudget from '@/components/Marketing/MarketingBudget';
 import MarketingChannels from '@/components/Marketing/MarketingChannels';
 import { FunnelDistributionChart } from '@/components/Marketing/FunnelDistributionChart';
+import MarketingFunnelDiagram from './MarketingFunnelDiagram';
 
 interface MarketingStrategyProps {
   formData: MarketingFormData;
@@ -55,12 +56,20 @@ const MarketingStrategySection = ({
         />
       </div>
       
-      <FunnelDistributionChart 
-        tofuPercentage={formData.tofu_percentage} 
-        mofuPercentage={formData.mofu_percentage} 
-        bofuPercentage={formData.bofu_percentage}
-        onFunnelPercentageChange={updateFunnelPercentage}
-      />
+      <div className="grid md:grid-cols-2 gap-6">
+        <FunnelDistributionChart 
+          tofuPercentage={formData.tofu_percentage} 
+          mofuPercentage={formData.mofu_percentage} 
+          bofuPercentage={formData.bofu_percentage}
+          onFunnelPercentageChange={updateFunnelPercentage}
+        />
+        
+        <MarketingFunnelDiagram
+          tofuPercentage={formData.tofu_percentage} 
+          mofuPercentage={formData.mofu_percentage} 
+          bofuPercentage={formData.bofu_percentage}
+        />
+      </div>
       
       <Card>
         <CardFooter className="flex justify-end pt-6">
