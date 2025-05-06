@@ -1,10 +1,14 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { ChartContainer } from "@/components/ui/chart";
 import { ResponsiveContainer } from 'recharts';
+import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
+import { exportChartAsImage } from "@/utils/chartExport";
+import { toast } from "sonner";
 
-// Import the new chart components
+// Import the chart components
 import BarChartComponent from './Charts/ChartTypes/BarChartComponent';
 import LineChartComponent from './Charts/ChartTypes/LineChartComponent';
 import AreaChartComponent from './Charts/ChartTypes/AreaChartComponent';
@@ -42,6 +46,9 @@ const FinancialReportsChart = ({
 }: FinancialReportsChartProps) => {
   const [chartData, setChartData] = useState<DataPoint[]>(data);
   const [period, setPeriod] = useState<'monthly' | 'quarterly' | 'yearly'>('monthly');
+  const [isAnimating, setIsAnimating] = useState<boolean>(true);
+  const chartRef = useRef<HTMLDivElement>(null);
+  const chartId = `chart-${title.replace(/\s+/g, '-').toLowerCase()}`;
   
   // محاكاة تغيير البيانات عند تغيير الفترة الزمنية
   useEffect(() => {
@@ -77,8 +84,22 @@ const FinancialReportsChart = ({
       ];
     }
     
+    // تطبيق التغييرات مع تأثير الانتقال
+    setIsAnimating(true);
     setChartData(newData);
+    
+    // إعادة تعيين حالة الرسوم المتحركة بعد فترة
+    const timer = setTimeout(() => {
+      setIsAnimating(false);
+    }, 1000);
+    
+    return () => clearTimeout(timer);
   }, [period, allowPeriodToggle]);
+
+  const handleExportChart = () => {
+    exportChartAsImage(chartId, `${title}-${period}`);
+    toast.success('تم تصدير الرسم البياني بنجاح');
+  };
   
   const renderChart = () => {
     switch (type) {
@@ -89,6 +110,7 @@ const FinancialReportsChart = ({
             dataKeys={dataKeys}
             colors={colors}
             yAxisLabel={yAxisLabel}
+            isAnimating={isAnimating}
           />
         );
         
@@ -99,6 +121,7 @@ const FinancialReportsChart = ({
             dataKeys={dataKeys}
             colors={colors}
             yAxisLabel={yAxisLabel}
+            isAnimating={isAnimating}
           />
         );
         
@@ -109,6 +132,7 @@ const FinancialReportsChart = ({
             dataKeys={dataKeys}
             colors={colors}
             yAxisLabel={yAxisLabel}
+            isAnimating={isAnimating}
           />
         );
     }
@@ -116,7 +140,7 @@ const FinancialReportsChart = ({
   
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="flex flex-row justify-between items-start">
         <ChartHeader
           title={title}
           description={description}
@@ -125,10 +149,19 @@ const FinancialReportsChart = ({
           period={period}
           onPeriodChange={setPeriod}
         />
+        <Button 
+          variant="outline" 
+          size="sm" 
+          className="text-xs flex items-center gap-1"
+          onClick={handleExportChart}
+        >
+          <Download className="h-3.5 w-3.5" />
+          تصدير
+        </Button>
       </CardHeader>
       
       <CardContent>
-        <div className="h-[300px]">
+        <div className="h-[300px]" id={chartId} ref={chartRef}>
           <ChartContainer
             config={{
               income: { theme: { light: "#29e45c", dark: "#29e45c" } },
