@@ -1,5 +1,4 @@
-
-import { CalendarIcon, ChartBar, FileText, Settings, TrendingUp } from "lucide-react";
+import { CalendarIcon, ChartBar, FileText, Settings, TrendingUp, ArrowRight, Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Layout/Navbar";
@@ -16,15 +15,46 @@ const Index = () => {
       <Navbar />
       
       <main>
-        <HeroSection />
+        <HeroSection user={user} />
         
         {/* زر التوجيه لبدء استخدام النظام */}
         <div className="container mx-auto px-4 py-8 text-center">
-          <Button size="lg" asChild>
-            <Link to={user ? "/dashboard" : "/auth"}>
-              {user ? "الذهاب إلى لوحة التحكم" : "تسجيل الدخول لبدء الاستخدام"}
-            </Link>
-          </Button>
+          {user ? (
+            <div className="flex flex-col items-center gap-3">
+              <div className="inline-flex items-center justify-center gap-2 bg-primary/10 text-primary py-2 px-4 rounded-full mb-2">
+                <Check size={16} />
+                <span>مرحباً بك {user.user_metadata?.full_name || 'مستخدم'}</span>
+              </div>
+              <div className="flex gap-3 flex-wrap justify-center">
+                <Button size="lg" asChild className="group">
+                  <Link to="/dashboard">
+                    الذهاب إلى لوحة التحكم
+                    <ArrowRight className="ms-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </Button>
+                <Button size="lg" variant="outline" asChild>
+                  <Link to="/dashboard/new-business">إنشاء نشاط تجاري جديد</Link>
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-3">
+              <div className="max-w-xl mb-4 text-lg text-muted-foreground">
+                قم بإنشاء حساب أو تسجيل الدخول لبدء استخدام نظام تحليل الأعمال
+              </div>
+              <div className="flex gap-3 flex-wrap justify-center">
+                <Button size="lg" className="group" asChild>
+                  <Link to="/auth">
+                    تسجيل الدخول
+                    <ArrowRight className="ms-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </Button>
+                <Button size="lg" variant="outline" asChild>
+                  <Link to="/auth?tab=register">إنشاء حساب جديد</Link>
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
         
         {/* Stats Section */}
@@ -155,6 +185,7 @@ const Index = () => {
             </div>
           </div>
         </div>
+        
       </main>
       
       {/* Footer */}

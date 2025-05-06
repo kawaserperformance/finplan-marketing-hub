@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useLocation, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu } from "lucide-react";
+import { Menu, LogOut, UserCircle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import ThemeToggle from "@/components/Theme/ThemeToggle";
 import {
@@ -19,10 +19,18 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 const Navbar = () => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   
@@ -30,11 +38,19 @@ const Navbar = () => {
     return location.pathname === path;
   };
 
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+    } catch (error) {
+      console.error("Error signing out:", error);
+    }
+  };
+
   return (
     <header className="bg-card border-b py-4 sticky top-0 z-30 w-full">
       <div className="container mx-auto px-4 flex justify-between items-center">
         <div className="flex items-center">
-          <div className="text-2xl font-bold text-gradient-primary">محلل الأعمال</div>
+          <Link to="/" className="text-2xl font-bold text-gradient-primary">محلل الأعمال</Link>
         </div>
 
         {/* القائمة المتجاوبة للشاشات المتوسطة والكبيرة */}
@@ -72,18 +88,38 @@ const Navbar = () => {
         <div className="flex items-center gap-2">
           <ThemeToggle />
 
-          {/* زر تسجيل الدخول أو اسم المستخدم */}
+          {/* زر تسجيل الدخول أو قائمة المستخدم */}
           {user ? (
-            <Button variant="outline" asChild>
-              <Link to="/dashboard">لوحة التحكم</Link>
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="flex items-center gap-2">
+                  <UserCircle className="h-5 w-5" />
+                  <span className="hidden sm:inline">{user.user_metadata?.full_name || 'مستخدم'}</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>حسابك</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/dashboard" className="w-full">لوحة التحكم</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/dashboard/settings" className="w-full">الإعدادات</Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleSignOut} className="text-red-500 hover:text-red-600 focus:text-red-600">
+                  <LogOut className="h-4 w-4 ml-2" />
+                  <span>تسجيل الخروج</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <div className="flex items-center gap-2">
               <Button asChild>
-                <Link to="/login">تسجيل الدخول</Link>
+                <Link to="/auth">تسجيل الدخول</Link>
               </Button>
               <Button variant="outline" className="hidden sm:flex" asChild>
-                <Link to="/register">إنشاء حساب</Link>
+                <Link to="/auth?tab=register">إنشاء حساب</Link>
               </Button>
             </div>
           )}
@@ -110,10 +146,33 @@ const Navbar = () => {
                   <Link to="/#about" className="px-4 py-2 hover:bg-muted" onClick={() => setIsMenuOpen(false)}>
                     حول النظام
                   </Link>
-                  {!user && (
-                    <Link to="/register" className="px-4 py-2 hover:bg-muted sm:hidden" onClick={() => setIsMenuOpen(false)}>
-                      إنشاء حساب
-                    </Link>
+                  {user ? (
+                    <>
+                      <Link to="/dashboard" className="px-4 py-2 hover:bg-muted" onClick={() => setIsMenuOpen(false)}>
+                        لوحة التحكم
+                      </Link>
+                      <Link to="/dashboard/settings" className="px-4 py-2 hover:bg-muted" onClick={() => setIsMenuOpen(false)}>
+                        الإعدادات
+                      </Link>
+                      <button 
+                        onClick={() => {
+                          handleSignOut();
+                          setIsMenuOpen(false);
+                        }}
+                        className="px-4 py-2 text-right w-full hover:bg-muted text-red-500 hover:text-red-600"
+                      >
+                        تسجيل الخروج
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link to="/auth" className="px-4 py-2 hover:bg-muted" onClick={() => setIsMenuOpen(false)}>
+                        تسجيل الدخول
+                      </Link>
+                      <Link to="/auth?tab=register" className="px-4 py-2 hover:bg-muted" onClick={() => setIsMenuOpen(false)}>
+                        إنشاء حساب
+                      </Link>
+                    </>
                   )}
                 </div>
               </SheetContent>

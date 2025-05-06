@@ -1,7 +1,7 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 const Auth = () => {
   const { signIn, signUp } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [loading, setLoading] = useState(false);
   
   // بيانات تسجيل الدخول
@@ -19,6 +20,18 @@ const Auth = () => {
   
   // بيانات إضافية للتسجيل
   const [fullName, setFullName] = useState('');
+
+  // تحديد التبويب الافتراضي من عنوان URL
+  const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
+  
+  // تحقق من وجود معلمة tab في عنوان URL
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const tabParam = searchParams.get('tab');
+    if (tabParam === 'register') {
+      setActiveTab('register');
+    }
+  }, [location.search]);
   
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,6 +55,8 @@ const Auth = () => {
       setEmail('');
       setPassword('');
       setFullName('');
+      // التبديل إلى تبويب تسجيل الدخول بعد التسجيل الناجح
+      setActiveTab('login');
     } catch (error) {
       // معالجة الخطأ تتم في سياق المصادقة
     } finally {
@@ -52,12 +67,12 @@ const Auth = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted/30">
       <div className="w-full max-w-md p-4">
-        <Card className="w-full">
+        <Card className="w-full shadow-lg border-accent/10">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">نظام تحليل الأعمال</CardTitle>
             <CardDescription>قم بتسجيل الدخول أو إنشاء حساب جديد</CardDescription>
           </CardHeader>
-          <Tabs defaultValue="login">
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'login' | 'register')}>
             <TabsList className="grid w-full grid-cols-2 mb-4">
               <TabsTrigger value="login">تسجيل الدخول</TabsTrigger>
               <TabsTrigger value="register">إنشاء حساب</TabsTrigger>
