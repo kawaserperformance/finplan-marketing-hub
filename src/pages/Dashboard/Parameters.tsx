@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,7 @@ import { useBusinessParameters } from '@/hooks/useBusinessParameters';
 
 // Components
 import { BasicParameters, ParameterAnalysis, MarketingFunnel } from '@/components/Parameters';
-import { BusinessSelector } from "@/components/Financial/BusinessSelector";
+import BusinessSelector from "@/components/Financial/BusinessSelector";
 
 const Parameters = () => {
   const { user } = useAuth();
@@ -59,7 +58,7 @@ const Parameters = () => {
       <BusinessSelector 
         businesses={businesses} 
         selectedBusinessId={selectedBusinessId} 
-        onBusinessChange={setSelectedBusinessId}
+        onSelect={setSelectedBusinessId}
         titleText="اختر النشاط التجاري"
         descriptionText="اختر النشاط التجاري لعرض وإدارة المعلمات الحسابية"
       />
