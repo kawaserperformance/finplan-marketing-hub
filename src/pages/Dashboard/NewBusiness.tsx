@@ -11,6 +11,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { ArrowRight } from 'lucide-react';
+import { Database } from '@/integrations/supabase/types';
+
+type LegalStructureType = Database['public']['Enums']['legal_structure'];
 
 const NewBusiness = () => {
   const { user } = useAuth();
@@ -20,7 +23,7 @@ const NewBusiness = () => {
   // بيانات النشاط التجاري
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [legalStructure, setLegalStructure] = useState<string>('');
+  const [legalStructure, setLegalStructure] = useState<LegalStructureType | null>(null);
   const [establishmentDate, setEstablishmentDate] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -34,16 +37,16 @@ const NewBusiness = () => {
     try {
       setLoading(true);
       
-      // إنشاء نشاط تجاري جديد
+      // إنشاء نشاط تجاري جديد - تم تصحيح أخطاء الإدخال هنا
       const { data, error } = await supabase
         .from('business_info')
-        .insert([{
+        .insert({
           user_id: user.id,
           name,
           description,
-          legal_structure: legalStructure || null,
+          legal_structure: legalStructure,
           establishment_date: establishmentDate || null
-        }])
+        })
         .select()
         .single();
       
@@ -98,7 +101,17 @@ const NewBusiness = () => {
 
             <div className="space-y-2">
               <Label htmlFor="legal-structure">الهيكل القانوني</Label>
-              <Select value={legalStructure} onValueChange={setLegalStructure}>
+              <Select 
+                value={legalStructure || ""} 
+                onValueChange={(value: string) => {
+                  // التحقق من أن القيمة هي واحدة من القيم المقبولة
+                  if (value === 'فردية' || value === 'تضامنية' || value === 'ذات مسؤولية محدودة' || value === 'مساهمة') {
+                    setLegalStructure(value as LegalStructureType);
+                  } else if (value === "") {
+                    setLegalStructure(null);
+                  }
+                }}
+              >
                 <SelectTrigger id="legal-structure">
                   <SelectValue placeholder="اختر الهيكل القانوني" />
                 </SelectTrigger>
