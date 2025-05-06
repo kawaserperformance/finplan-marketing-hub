@@ -11,9 +11,11 @@ import {
   Users,
   PieChart,
   TrendingUp,
-  LogOut
+  LogOut,
+  PlusCircle
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import ThemeToggle from '../Theme/ThemeToggle';
 
 const DashboardSidebar = () => {
   const { pathname } = useLocation();
@@ -30,40 +32,61 @@ const DashboardSidebar = () => {
   ];
 
   return (
-    <div className="w-64 h-full border-l bg-background">
-      <div className="px-4 py-6">
-        <Link to="/" className="flex items-center mb-8">
-          <BarChart3 className="h-6 w-6 text-primary mr-2" />
-          <h1 className="text-xl font-semibold">نظام تحليل الأعمال</h1>
-        </Link>
+    <div className="w-64 h-full border-l bg-sidebar-background text-sidebar-foreground">
+      <div className="flex flex-col h-full">
+        <div className="px-4 py-6">
+          <Link to="/" className="flex items-center mb-8">
+            <BarChart3 className="h-6 w-6 text-primary mr-2" />
+            <h1 className="text-xl font-semibold">نظام تحليل الأعمال</h1>
+          </Link>
 
-        <nav className="space-y-2">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Button
-                key={item.href}
-                asChild
-                variant={pathname === item.href ? "secondary" : "ghost"}
-                className={cn("w-full justify-start", pathname === item.href && "bg-muted")}
-              >
-                <Link to={item.href}>
-                  <Icon className="ml-2 h-4 w-4" />
-                  {item.label}
-                </Link>
-              </Button>
-            );
-          })}
+          <Link to="/dashboard/new-business">
+            <Button className="w-full mb-6 bg-primary text-white hover:bg-primary/90 flex items-center justify-center gap-2">
+              <PlusCircle className="h-4 w-4" />
+              إنشاء نشاط جديد
+            </Button>
+          </Link>
+
+          <nav className="space-y-1.5">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = pathname === item.href;
+              
+              return (
+                <Button
+                  key={item.href}
+                  asChild
+                  variant={isActive ? "secondary" : "ghost"}
+                  className={cn(
+                    "w-full justify-start transition-colors",
+                    isActive ? "bg-sidebar-accent text-sidebar-primary font-medium" : "text-sidebar-foreground hover:bg-sidebar-accent/50"
+                  )}
+                >
+                  <Link to={item.href}>
+                    <Icon className="ml-2 h-4 w-4" />
+                    {item.label}
+                  </Link>
+                </Button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="mt-auto px-4 py-6 border-t border-sidebar-border">
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-sm font-medium">الوضع المظلم</span>
+            <ThemeToggle />
+          </div>
           
           <Button
             variant="ghost"
-            className="w-full justify-start text-destructive hover:text-destructive"
+            className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
             onClick={() => signOut()}
           >
             <LogOut className="ml-2 h-4 w-4" />
             تسجيل الخروج
           </Button>
-        </nav>
+        </div>
       </div>
     </div>
   );
