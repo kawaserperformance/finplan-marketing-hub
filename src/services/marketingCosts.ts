@@ -1,0 +1,76 @@
+
+import { supabase } from '@/integrations/supabase/client';
+import { MarketingCost } from "@/components/Marketing/MarketingCostsList";
+import { toast } from "sonner";
+
+/**
+ * Adds a new marketing cost
+ */
+export const addMarketingCost = async (
+  businessId: string,
+  costData: Omit<MarketingCost, 'id' | 'business_id'>
+): Promise<MarketingCost> => {
+  try {
+    const { data, error } = await supabase
+      .from('marketing_costs')
+      .insert({
+        business_id: businessId,
+        ...costData
+      })
+      .select();
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data || data.length === 0) {
+      throw new Error('لم يتم إضافة تكلفة التسويق');
+    }
+    
+    return data[0];
+  } catch (error: any) {
+    toast.error(`خطأ في إضافة تكلفة التسويق: ${error.message}`);
+    throw error;
+  }
+};
+
+/**
+ * Updates an existing marketing cost
+ */
+export const updateMarketingCost = async (
+  id: string,
+  costData: Omit<MarketingCost, 'id' | 'business_id'>
+): Promise<void> => {
+  try {
+    const { error } = await supabase
+      .from('marketing_costs')
+      .update(costData)
+      .eq('id', id);
+
+    if (error) {
+      throw error;
+    }
+  } catch (error: any) {
+    toast.error(`خطأ في تحديث تكلفة التسويق: ${error.message}`);
+    throw error;
+  }
+};
+
+/**
+ * Deletes a marketing cost
+ */
+export const deleteMarketingCost = async (id: string): Promise<void> => {
+  try {
+    const { error } = await supabase
+      .from('marketing_costs')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      throw error;
+    }
+  } catch (error: any) {
+    toast.error(`خطأ في حذف تكلفة التسويق: ${error.message}`);
+    throw error;
+  }
+};
