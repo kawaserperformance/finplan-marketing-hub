@@ -1,15 +1,19 @@
 
-import * as React from "react"
+import { LucideIcon } from "lucide-react"
 
-// Format: { THEME_NAME: CSS_SELECTOR }
-export const THEMES = { light: "", dark: ".dark" } as const
+export interface ChartConfig {
+  [key: string]: {
+    label?: string
+    color?: string
+    icon?: LucideIcon
+    theme?: {
+      light?: string
+      dark?: string
+    }
+  }
+}
 
-export type ChartConfig = {
-  [k in string]: {
-    label?: React.ReactNode
-    icon?: React.ComponentType
-  } & (
-    | { color?: string; theme?: never }
-    | { color?: never; theme: Record<keyof typeof THEMES, string> }
-  )
+export const THEMES = {
+  light: "",
+  dark: ".dark",
 }

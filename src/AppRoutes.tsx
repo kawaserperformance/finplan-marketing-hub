@@ -18,6 +18,7 @@ import Parameters from "@/pages/Dashboard/Parameters";
 import Settings from "@/pages/Dashboard/Settings";
 import NewBusiness from "@/pages/Dashboard/NewBusiness";
 import Reports from "@/pages/Dashboard/Reports";
+import Analytics from "@/pages/Dashboard/Analytics"; // استيراد صفحة التحليلات الجديدة
 import NotFound from "@/pages/NotFound";
 import Auth from "@/pages/Auth";
 
@@ -45,6 +46,7 @@ const AppRoutes = () => {
             <Route path="marketing" element={<Marketing />} />
             <Route path="parameters" element={<Parameters />} />
             <Route path="reports" element={<Reports />} />
+            <Route path="analytics" element={<Analytics />} />
             <Route path="settings" element={<Settings />} />
             <Route path="new-business" element={<NewBusiness />} />
           </Route>

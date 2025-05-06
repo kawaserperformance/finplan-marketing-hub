@@ -7,10 +7,11 @@ import { useBusinesses } from '@/contexts/BusinessesContext';
 import HeroSection from '@/components/Dashboard/HeroSection';
 import StatCard from '@/components/Dashboard/StatCard';
 import FeatureCard from '@/components/Dashboard/FeatureCard';
+import AnalyticsOverviewCard from '@/components/Dashboard/AnalyticsOverviewCard';
 import { 
   Activity, BarChart3, Target, Percent, 
   LineChart, PieChart, Users, BarChart2, 
-  ClipboardList, FileBarChart
+  ClipboardList, FileBarChart, ChartArea
 } from 'lucide-react';
 
 const Dashboard = () => {
@@ -21,6 +22,16 @@ const Dashboard = () => {
     avgMarketShare: 0,
     avgROI: 0
   });
+
+  // بيانات النظرة العامة للتحليلات (بيانات تجريبية)
+  const overviewData = [
+    { month: 'يناير', إيرادات: 18000, مصروفات: 12000, أرباح: 6000 },
+    { month: 'فبراير', إيرادات: 22000, مصروفات: 14000, أرباح: 8000 },
+    { month: 'مارس', إيرادات: 25000, مصروفات: 15000, أرباح: 10000 },
+    { month: 'أبريل', إيرادات: 27000, مصروفات: 16000, أرباح: 11000 },
+    { month: 'مايو', إيرادات: 30000, مصروفات: 17000, أرباح: 13000 },
+    { month: 'يونيو', إيرادات: 35000, مصروفات: 19000, أرباح: 16000 },
+  ];
 
   useEffect(() => {
     if (businesses.length > 0) {
@@ -96,6 +107,15 @@ const Dashboard = () => {
             />
           </div>
 
+          {/* إضافة مكون نظرة عامة على الأداء */}
+          <div className="mb-6">
+            <AnalyticsOverviewCard 
+              title="نظرة عامة على الأداء"
+              description="مؤشرات الأداء المالي على مدار الأشهر الستة الماضية"
+              data={overviewData}
+            />
+          </div>
+
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <FeatureCard
               title="تحليل التكاليف"
@@ -130,11 +150,11 @@ const Dashboard = () => {
             />
             
             <FeatureCard
-              title="معلمات النشاط"
-              description="تعديل معلمات النشاط التجاري وحساباته"
-              icon={<ClipboardList className="h-5 w-5" />}
-              linkText="المعلمات"
-              linkHref="/dashboard/parameters"
+              title="التحليلات المتقدمة"
+              description="تحليلات متقدمة ومؤشرات الأداء الرئيسية للنشاط التجاري"
+              icon={<ChartArea className="h-5 w-5" />}
+              linkText="التحليلات"
+              linkHref="/dashboard/analytics"
             />
             
             <FeatureCard

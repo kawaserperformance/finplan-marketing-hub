@@ -1,96 +1,163 @@
 
-import { Link, useLocation } from 'react-router-dom';
-import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { NavLink } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { useMobile } from "@/hooks/use-mobile";
 import {
-  BarChart3,
-  Home,
-  LayoutDashboard,
+  BarChart2,
+  FileBarChart,
+  LineChart,
+  ChartPie,
+  ChartArea,
+  Menu,
+  X,
+  PanelLeft,
   Settings,
-  Package,
   Users,
-  PieChart,
-  TrendingUp,
-  LogOut,
+  Database,
   PlusCircle,
-  FileText
-} from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
-import ThemeToggle from '../Theme/ThemeToggle';
+} from "lucide-react";
 
 const DashboardSidebar = () => {
-  const { pathname } = useLocation();
+  const [isOpen, setIsOpen] = useState(false);
+  const isMobile = useMobile();
   const { signOut } = useAuth();
 
-  const navItems = [
-    { icon: LayoutDashboard, label: 'لوحة التحكم', href: '/dashboard' },
-    { icon: Package, label: 'المنتجات والخدمات', href: '/dashboard/products' },
-    { icon: Users, label: 'السوق المستهدف', href: '/dashboard/market' },
-    { icon: PieChart, label: 'الخطة المالية', href: '/dashboard/financial' },
-    { icon: TrendingUp, label: 'استراتيجية التسويق', href: '/dashboard/marketing' },
-    { icon: FileText, label: 'التقارير والتحليلات', href: '/dashboard/reports' }, // إضافة رابط لصفحة التقارير
-    { icon: BarChart3, label: 'المعلمات الحسابية', href: '/dashboard/parameters' },
-    { icon: Settings, label: 'الإعدادات', href: '/dashboard/settings' },
+  const toggleSidebar = () => {
+    setIsOpen(!isOpen);
+  };
+
+  // القائمة الرئيسية
+  const mainNavItems = [
+    { path: "/dashboard", label: "لوحة المعلومات", icon: <BarChart2 className="h-5 w-5" /> },
+    { path: "/dashboard/products", label: "المنتجات", icon: <Database className="h-5 w-5" /> },
+    { path: "/dashboard/market", label: "معلومات السوق", icon: <Users className="h-5 w-5" /> },
+    { path: "/dashboard/financial", label: "التحليل المالي", icon: <LineChart className="h-5 w-5" /> },
   ];
 
+  // قائمة التحليلات
+  const analyticsNavItems = [
+    { path: "/dashboard/marketing", label: "استراتيجية التسويق", icon: <ChartPie className="h-5 w-5" /> },
+    { path: "/dashboard/parameters", label: "معلمات النشاط", icon: <Database className="h-5 w-5" /> },
+    { path: "/dashboard/reports", label: "التقارير", icon: <FileBarChart className="h-5 w-5" /> },
+    { path: "/dashboard/analytics", label: "التحليلات المتقدمة", icon: <ChartArea className="h-5 w-5" /> }, // إضافة صفحة التحليلات الجديدة
+  ];
+
+  // عناصر القائمة السفلية
+  const bottomNavItems = [
+    { path: "/dashboard/settings", label: "الإعدادات", icon: <Settings className="h-5 w-5" /> },
+    { path: "/dashboard/new-business", label: "إضافة نشاط جديد", icon: <PlusCircle className="h-5 w-5" /> },
+  ];
+
+  // تطبيق الإعدادات الموحدة ل NavLink
+  const NavItem = ({ item }: { item: { path: string; label: string; icon: JSX.Element } }) => (
+    <NavLink
+      to={item.path}
+      className={({ isActive }) =>
+        `flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${
+          isActive
+            ? "bg-primary/10 text-primary"
+            : "text-foreground/70 hover:bg-muted hover:text-foreground"
+        }`
+      }
+      onClick={isMobile ? toggleSidebar : undefined}
+    >
+      {item.icon}
+      <span>{item.label}</span>
+    </NavLink>
+  );
+
   return (
-    <div className="w-64 h-full border-l bg-sidebar-background text-sidebar-foreground">
-      <div className="flex flex-col h-full">
-        <div className="px-4 py-6">
-          <Link to="/" className="flex items-center mb-8">
-            <BarChart3 className="h-6 w-6 text-primary mr-2" />
-            <h1 className="text-xl font-semibold">نظام تحليل الأعمال</h1>
-          </Link>
+    <>
+      {/* زر القائمة للشاشات الصغيرة */}
+      {isMobile && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="fixed top-4 right-4 z-50 md:hidden"
+          onClick={toggleSidebar}
+        >
+          {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </Button>
+      )}
 
-          <Link to="/dashboard/new-business">
-            <Button className="w-full mb-6 bg-primary text-white hover:bg-primary/90 flex items-center justify-center gap-2">
-              <PlusCircle className="h-4 w-4" />
-              إنشاء نشاط جديد
+      {/* الشريط الجانبي */}
+      <aside
+        className={`${
+          isMobile
+            ? isOpen
+              ? "fixed inset-0 z-40 w-72 translate-x-0 shadow-xl transition-transform"
+              : "fixed inset-0 z-40 w-72 -translate-x-full transition-transform"
+            : "w-64"
+        } h-screen bg-card border-l border-border flex flex-col overflow-y-auto pb-10`}
+      >
+        {/* زر إغلاق القائمة الجانبية على الشاشات الكبيرة */}
+        {!isMobile && (
+          <div className="p-4 flex justify-end">
+            <Button variant="ghost" size="icon" onClick={toggleSidebar}>
+              <PanelLeft className="h-5 w-5" />
             </Button>
-          </Link>
-
-          <nav className="space-y-1.5">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = pathname === item.href;
-              
-              return (
-                <Button
-                  key={item.href}
-                  asChild
-                  variant={isActive ? "secondary" : "ghost"}
-                  className={cn(
-                    "w-full justify-start transition-colors",
-                    isActive ? "bg-sidebar-accent text-sidebar-primary font-medium" : "text-sidebar-foreground hover:bg-sidebar-accent/50"
-                  )}
-                >
-                  <Link to={item.href}>
-                    <Icon className="ml-2 h-4 w-4" />
-                    {item.label}
-                  </Link>
-                </Button>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="mt-auto px-4 py-6 border-t border-sidebar-border">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-medium">الوضع المظلم</span>
-            <ThemeToggle />
           </div>
-          
-          <Button
-            variant="ghost"
-            className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
-            onClick={() => signOut()}
-          >
-            <LogOut className="ml-2 h-4 w-4" />
-            تسجيل الخروج
-          </Button>
+        )}
+
+        {/* العنوان */}
+        <div className="p-6">
+          <h2 className="text-2xl font-bold tracking-tight">نظام تحليل الأعمال</h2>
         </div>
-      </div>
-    </div>
+
+        {/* قسم القائمة الرئيسية */}
+        <div className="px-4 py-2">
+          <h3 className="mb-2 px-3 text-sm font-medium text-muted-foreground">القائمة الرئيسية</h3>
+          <div className="space-y-1">
+            {mainNavItems.map((item) => (
+              <NavItem key={item.path} item={item} />
+            ))}
+          </div>
+        </div>
+
+        {/* قسم التحليلات */}
+        <div className="px-4 py-2 mt-6">
+          <h3 className="mb-2 px-3 text-sm font-medium text-muted-foreground">التحليلات والمؤشرات</h3>
+          <div className="space-y-1">
+            {analyticsNavItems.map((item) => (
+              <NavItem key={item.path} item={item} />
+            ))}
+          </div>
+        </div>
+
+        {/* القسم السفلي - يظهر دائماً في أسفل الشريط الجانبي */}
+        <div className="px-4 py-2 mt-auto">
+          <div className="space-y-1">
+            {bottomNavItems.map((item) => (
+              <NavItem key={item.path} item={item} />
+            ))}
+            
+            <Button
+              variant="ghost"
+              className="w-full flex items-center justify-start gap-3 px-3 py-2"
+              onClick={() => signOut()}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              <span>تسجيل الخروج</span>
+            </Button>
+          </div>
+        </div>
+      </aside>
+    </>
   );
 };
 
