@@ -1,5 +1,4 @@
 
-import { useState } from 'react';
 import { Card, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -14,8 +13,8 @@ import CompetitorsMatrix from '@/components/Market/CompetitorsMatrix';
 import MarketSegmentation from '@/components/Market/MarketSegmentation';
 import MarketAnalysisTips from '@/components/Market/MarketAnalysisTips';
 import MarketExportOptions from '@/components/Market/MarketExportOptions';
-import { fetchMarketReportData } from '@/services/marketingReports';
-import { useEffect, useState } from 'react';
+import { fetchMarketReportData, ReportType, ReportPeriod } from '@/services/marketingReports';
+import { useState, useEffect } from 'react';
 
 const Market = () => {
   const [selectedBusinessId, setSelectedBusinessId] = useState<string>('');
@@ -38,8 +37,8 @@ const Market = () => {
       try {
         const result = await fetchMarketReportData('trends', {
           businessId: selectedBusinessId,
-          reportType: 'basic',
-          period: 'yearly'
+          reportType: ReportType.BASIC,
+          period: ReportPeriod.YEARLY
         });
         
         setMarketTrendData(result.trends || []);
