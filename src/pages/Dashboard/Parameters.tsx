@@ -10,7 +10,6 @@ import { useBusinessParameters } from '@/hooks/useBusinessParameters';
 
 // Components
 import FinancialBusinessSelector from "@/components/Financial/FinancialBusinessSelector";
-import { ParameterAnalysis } from '@/components/Parameters';
 import BasicParametersTab from "@/components/Parameters/tabs/BasicParametersTab";
 import MarketingParametersTab from "@/components/Parameters/tabs/MarketingParametersTab";
 

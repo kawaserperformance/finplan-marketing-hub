@@ -5,7 +5,7 @@ import ParameterProgress from "@/components/Parameters/ParameterProgress";
 import ParameterPresets from "@/components/Parameters/tools/ParameterPresets";
 import MarketingFunnelDiagram from "@/components/Marketing/MarketingFunnelDiagram";
 import ParameterTips from "@/components/Parameters/tips/ParameterTips";
-import { BusinessParametersFormData, ValidationErrors } from "@/components/Parameters/types";
+import { BusinessParametersFormData, ValidationErrors } from "@/hooks/useBusinessParametersForm";
 
 interface MarketingParametersTabProps {
   formData: BusinessParametersFormData;

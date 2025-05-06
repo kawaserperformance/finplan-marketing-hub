@@ -7,7 +7,7 @@ import BreakEvenChart from "@/components/Parameters/analysis/BreakEvenChart";
 import CostDistributionChart from "@/components/Parameters/analysis/CostDistributionChart";
 import InvestmentReturnChart from "@/components/Parameters/analysis/InvestmentReturnChart";
 import ParameterTips from "@/components/Parameters/tips/ParameterTips";
-import { BusinessParametersFormData, ValidationErrors } from "@/components/Parameters/types";
+import { BusinessParametersFormData, ValidationErrors } from "@/hooks/useBusinessParametersForm";
 import { calculateSellingPrice, calculateBreakEvenPoint, calculateMonthlyProfit } from "@/utils/parameterCalculations";
 
 interface BasicParametersTabProps {

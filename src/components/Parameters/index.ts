@@ -25,4 +25,3 @@ export * from './tools/ParameterPresets';
 
 // Type definitions
 export * from './types';
-

@@ -2,7 +2,7 @@
 import React from "react";
 import CostParametersCard from "./CostParametersCard";
 import ProfitabilityParametersCard from "./ProfitabilityParametersCard";
-import { BusinessParametersFormData, ValidationErrors } from "./types";
+import { BusinessParametersFormData, ValidationErrors } from "@/hooks/useBusinessParametersForm";
 
 interface BasicParametersProps {
   formData: BusinessParametersFormData;
