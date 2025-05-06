@@ -14,9 +14,13 @@ import CompetitorsMatrix from '@/components/Market/CompetitorsMatrix';
 import MarketSegmentation from '@/components/Market/MarketSegmentation';
 import MarketAnalysisTips from '@/components/Market/MarketAnalysisTips';
 import MarketExportOptions from '@/components/Market/MarketExportOptions';
+import { fetchMarketReportData } from '@/services/marketingReports';
+import { useEffect, useState } from 'react';
 
 const Market = () => {
   const [selectedBusinessId, setSelectedBusinessId] = useState<string>('');
+  const [marketTrendData, setMarketTrendData] = useState<any[]>([]);
+  const [trendLoading, setTrendLoading] = useState<boolean>(false);
   const { 
     loading, 
     saving, 
@@ -24,6 +28,37 @@ const Market = () => {
     updateFormField, 
     handleSave 
   } = useMarketInfo({ businessId: selectedBusinessId });
+
+  // جلب بيانات اتجاهات السوق عند تغيير النشاط التجاري المحدد
+  useEffect(() => {
+    const getMarketTrends = async () => {
+      if (!selectedBusinessId) return;
+      
+      setTrendLoading(true);
+      try {
+        const result = await fetchMarketReportData('trends', {
+          businessId: selectedBusinessId,
+          reportType: 'basic',
+          period: 'yearly'
+        });
+        
+        setMarketTrendData(result.trends || []);
+      } catch (error) {
+        console.error('خطأ في جلب بيانات اتجاهات السوق:', error);
+        // استخدام بيانات افتراضية في حالة الخطأ
+        setMarketTrendData([
+          { name: '2022', marketSize: 1000000, yourShare: 150000 },
+          { name: '2023', marketSize: 1200000, yourShare: 240000 },
+          { name: '2024', marketSize: 1500000, yourShare: 375000 },
+          { name: '2025', marketSize: 1800000, yourShare: 540000 }
+        ]);
+      } finally {
+        setTrendLoading(false);
+      }
+    };
+
+    getMarketTrends();
+  }, [selectedBusinessId]);
 
   if (loading && !selectedBusinessId) {
     return (
@@ -106,7 +141,10 @@ const Market = () => {
                 {/* Tab 3: Trends */}
                 <TabsContent value="trends" className="space-y-6">
                   <div className="grid gap-6">
-                    <MarketTrendChart />
+                    <MarketTrendChart 
+                      data={marketTrendData}
+                      isLoading={trendLoading}
+                    />
                   </div>
                 </TabsContent>
               </Tabs>
