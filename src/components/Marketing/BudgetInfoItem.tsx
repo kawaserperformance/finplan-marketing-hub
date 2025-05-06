@@ -13,13 +13,15 @@ interface BudgetInfoItemProps {
   value: string;
   tooltip?: string;
   highlighted?: boolean;
+  icon?: React.ReactNode;
 }
 
-const BudgetInfoItem = ({ label, value, tooltip, highlighted = false }: BudgetInfoItemProps) => {
+const BudgetInfoItem = ({ label, value, tooltip, highlighted = false, icon }: BudgetInfoItemProps) => {
   return (
-    <div className={`flex justify-between text-sm ${highlighted ? 'font-medium' : ''}`}>
-      <div className="flex items-center gap-1">
-        <span className="text-muted-foreground">{label}</span>
+    <div className={`flex justify-between text-sm ${highlighted ? 'font-medium' : ''} group hover:bg-muted/30 p-1.5 rounded transition-colors`}>
+      <div className="flex items-center gap-1.5">
+        {icon && <span className="group-hover:text-primary transition-colors">{icon}</span>}
+        <span className={`text-muted-foreground ${highlighted ? 'group-hover:text-foreground' : ''} transition-colors`}>{label}</span>
         {tooltip && (
           <TooltipProvider>
             <Tooltip>
@@ -35,7 +37,7 @@ const BudgetInfoItem = ({ label, value, tooltip, highlighted = false }: BudgetIn
           </TooltipProvider>
         )}
       </div>
-      <span className={highlighted ? 'text-primary font-bold' : 'font-medium'}>
+      <span className={`transition-all ${highlighted ? 'text-primary font-bold' : 'font-medium group-hover:scale-105'}`}>
         {value}
       </span>
     </div>

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,12 +14,16 @@ import MarketingPageHeader from '@/components/Marketing/MarketingPageHeader';
 import MarketingEmptyState from '@/components/Marketing/MarketingEmptyState';
 import MarketingLoading from '@/components/Marketing/MarketingLoading';
 import { MarketingCost } from '@/components/Marketing/MarketingCostsList';
+import MarketingStats from '@/components/Marketing/MarketingStats';
+import { SaveButton } from '@/components/Marketing/MarketingActionButton';
+import { toast } from 'sonner';
+import { Save } from 'lucide-react';
 
 const Marketing = () => {
   const { user } = useAuth();
   const { businesses, loading: loadingBusinesses, selectedBusinessId, setSelectedBusinessId } = useBusinesses();
   
-  // Define an initial state that satisfies the MarketingCost type requirements
+  // تعريف حالة أولية تستوفي متطلبات نوع MarketingCost
   const initialCostState: MarketingCost = {
     id: '',
     business_id: '',
@@ -72,6 +75,18 @@ const Marketing = () => {
     setCurrentCost(prev => ({ ...prev, ...data }));
   };
 
+  // حساب إجمالي التكاليف التسويقية
+  const calculateTotalMarketingCosts = () => {
+    return marketingCosts.reduce((acc, cost) => acc + cost.cost, 0);
+  };
+  
+  // حساب الإيرادات المتوقعة
+  const calculateExpectedRevenue = () => {
+    return formData.ad_cost_percentage > 0 
+      ? (formData.budget * 100) / formData.ad_cost_percentage 
+      : 0;
+  };
+
   // حفظ تكلفة تسويقية جديدة
   const handleAddCostSubmit = async () => {
     if (!selectedBusinessId) return;
@@ -85,6 +100,7 @@ const Marketing = () => {
     
     if (success) {
       setCostDialogOpen(false);
+      toast.success('تمت إضافة التكلفة التسويقية بنجاح');
     }
   };
 
@@ -101,6 +117,21 @@ const Marketing = () => {
     
     if (success) {
       setCostDialogOpen(false);
+      toast.success('تم تحديث التكلفة التسويقية بنجاح');
+    }
+  };
+
+  // حفظ الاستراتيجية مع رسالة نجاح
+  const handleSaveStrategyWithToast = async () => {
+    const success = await handleSaveStrategy();
+    if (success) {
+      toast.success('تم حفظ استراتيجية التسويق بنجاح', {
+        description: 'تم حفظ التغييرات بنجاح في قاعدة البيانات',
+        action: {
+          label: 'حسناً',
+          onClick: () => console.log('تم إغلاق التنبيه')
+        }
+      });
     }
   };
 
@@ -125,19 +156,29 @@ const Marketing = () => {
           {loading ? (
             <MarketingLoading />
           ) : (
-            <div className="grid md:grid-cols-2 gap-6">
-              <MarketingBudget
-                budget={formData.budget}
+            <>
+              {/* إحصائيات التسويق */}
+              <MarketingStats 
+                totalBudget={formData.budget}
+                costsTotal={calculateTotalMarketingCosts()}
                 adCostPercentage={formData.ad_cost_percentage}
-                onBudgetChange={(value) => updateFormData('budget', value)}
-                onAdCostPercentageChange={(value) => updateFormData('ad_cost_percentage', value)}
+                expectedRevenue={calculateExpectedRevenue()}
               />
+              
+              <div className="grid md:grid-cols-2 gap-6">
+                <MarketingBudget
+                  budget={formData.budget}
+                  adCostPercentage={formData.ad_cost_percentage}
+                  onBudgetChange={(value) => updateFormData('budget', value)}
+                  onAdCostPercentageChange={(value) => updateFormData('ad_cost_percentage', value)}
+                />
 
-              <MarketingChannels
-                selectedChannels={formData.channels}
-                onChannelToggle={handleChannelToggle}
-              />
-            </div>
+                <MarketingChannels
+                  selectedChannels={formData.channels}
+                  onChannelToggle={handleChannelToggle}
+                />
+              </div>
+            </>
           )}
           
           <FunnelDistributionChart 
@@ -169,16 +210,13 @@ const Marketing = () => {
 
           <Card>
             <CardFooter className="flex justify-end pt-6">
-              <Button onClick={handleSaveStrategy} disabled={saving} className="bg-primary text-white">
-                {saving ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white ml-2"></div>
-                    جاري الحفظ...
-                  </>
-                ) : (
-                  'حفظ استراتيجية التسويق'
-                )}
-              </Button>
+              <SaveButton 
+                onClick={handleSaveStrategyWithToast} 
+                isLoading={saving} 
+                className="bg-primary text-white hover:bg-primary/90"
+              >
+                حفظ استراتيجية التسويق
+              </SaveButton>
             </CardFooter>
           </Card>
         </>
