@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo } from 'react';
 import { Card, CardHeader, CardContent, CardFooter } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,7 +11,7 @@ import {
 } from '.';
 import { MarketTrendData, GrowthStatistics, TimeFrame, GrowthScenario, MarketTrendChartProps } from './types';
 
-const MarketTrendChart = ({ data = [], isLoading = false }: MarketTrendChartProps) => {
+export const MarketTrendChart = ({ data = [], isLoading = false }: MarketTrendChartProps) => {
   const [showAnimation, setShowAnimation] = useState(true);
   const [zoomed, setZoomed] = useState(false);
   const [showProjections, setShowProjections] = useState(false);
