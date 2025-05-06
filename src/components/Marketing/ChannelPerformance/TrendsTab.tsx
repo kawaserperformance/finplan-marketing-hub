@@ -1,0 +1,99 @@
+
+import React from 'react';
+import { BarChart2, TrendingUp } from "lucide-react";
+import { Bar, ComposedChart, CartesianGrid, Legend, ResponsiveContainer, XAxis, YAxis, Line } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { TrendDataItem } from './types';
+
+interface TrendsTabProps {
+  trendsData: TrendDataItem[];
+}
+
+const TrendsTab = ({ trendsData }: TrendsTabProps) => {
+  return (
+    <>
+      <div className="h-80 pt-4">
+        <ChartContainer
+          config={{
+            impressions: { label: "المشاهدات", color: "#29e45c" },
+            clicks: { label: "النقرات", color: "#03062f" },
+            conversions: { label: "التحويلات", color: "#ffde59" },
+          }}
+        >
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart
+              data={trendsData}
+              margin={{ top: 10, right: 10, left: 10, bottom: 10 }}
+            >
+              <XAxis dataKey="month" tick={{ fill: "#3e3f5f" }} />
+              <YAxis tick={{ fill: "#3e3f5f" }} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <ChartTooltip
+                content={
+                  <ChartTooltipContent formatter={(value, name) => [
+                    `${value.toLocaleString()}`,
+                    name === "impressions" ? "مشاهدات" : name === "clicks" ? "نقرات" : "تحويلات"
+                  ]}/>
+                }
+              />
+              <Bar dataKey="impressions" name="المشاهدات" fill="var(--color-impressions)" radius={[4, 4, 0, 0]} />
+              <Line type="monotone" dataKey="clicks" name="النقرات" stroke="var(--color-clicks)" strokeWidth={2} />
+              <Line type="monotone" dataKey="conversions" name="التحويلات" stroke="var(--color-conversions)" strokeWidth={2} />
+              <Legend formatter={(value) => <span>{value}</span>} />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </ChartContainer>
+      </div>
+      
+      <div className="mt-6 p-4 border rounded-md bg-muted/20">
+        <div className="flex items-center mb-3">
+          <BarChart2 className="h-5 w-5 text-primary ml-2" />
+          <h3 className="font-semibold">تحليل الاتجاهات</h3>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="p-3 border rounded-md bg-green-50/50">
+            <h4 className="text-sm font-medium text-green-800">المشاهدات</h4>
+            <p className="text-2xl font-bold text-green-800">+162.5%</p>
+            <div className="flex items-center mt-1 text-xs text-green-700">
+              <TrendingUp className="h-3 w-3 ml-1" />
+              <span>نمو ممتاز خلال 6 أشهر</span>
+            </div>
+          </div>
+          <div className="p-3 border rounded-md bg-indigo-50/50">
+            <h4 className="text-sm font-medium text-indigo-800">النقرات</h4>
+            <p className="text-2xl font-bold text-indigo-800">+150%</p>
+            <div className="flex items-center mt-1 text-xs text-indigo-700">
+              <TrendingUp className="h-3 w-3 ml-1" />
+              <span>زيادة مستمرة</span>
+            </div>
+          </div>
+          <div className="p-3 border rounded-md bg-amber-50/50">
+            <h4 className="text-sm font-medium text-amber-800">التحويلات</h4>
+            <p className="text-2xl font-bold text-amber-800">+177.8%</p>
+            <div className="flex items-center mt-1 text-xs text-amber-700">
+              <TrendingUp className="h-3 w-3 ml-1" />
+              <span>معدل نمو أعلى من النقرات</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div className="mt-4 p-4 border rounded-md bg-blue-50">
+        <h3 className="font-semibold mb-2">تحليل وتوصيات</h3>
+        <p className="text-sm text-muted-foreground mb-2">
+          تظهر البيانات نمواً مطرداً في جميع المؤشرات الرئيسية، مع ملاحظة أن معدل نمو التحويلات أعلى من معدل نمو النقرات، مما يشير إلى تحسن في جودة الزيارات والفعالية العامة للحملات.
+        </p>
+        <div className="mt-3 border-t pt-3">
+          <h4 className="text-sm font-medium mb-2">الخطوات القادمة:</h4>
+          <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+            <li>الاستمرار في تحسين استهداف الجمهور لمواصلة رفع معدلات التحويل</li>
+            <li>زيادة الاستثمار في القنوات الأكثر نمواً خلال الفترة الأخيرة</li>
+            <li>تجربة استراتيجيات محتوى جديدة لتعزيز مشاركة الجمهور</li>
+          </ul>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default TrendsTab;
