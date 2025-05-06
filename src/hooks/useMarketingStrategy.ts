@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { toast } from "sonner";
 import { MarketingCost } from "@/components/Marketing/MarketingCostsList";
@@ -12,7 +13,6 @@ import {
 import { updateFormDataField, toggleChannelInArray, updateFunnelStagePercentage } from "@/utils/marketingUtils";
 
 export const useMarketingStrategy = (businessId: string): UseMarketingStrategyResult => {
-  // ... keep existing code (state definitions and other variables)
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [marketingInfo, setMarketingInfo] = useState<MarketingStrategyInfo | null>(null);

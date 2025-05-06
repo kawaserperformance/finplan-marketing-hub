@@ -4,6 +4,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Activity, TrendingUp, MousePointerClick, Users } from "lucide-react";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { InfoIcon } from "lucide-react";
 
 interface ChannelPerformanceData {
   name: string;
@@ -14,9 +16,10 @@ interface ChannelPerformanceData {
 
 interface MarketingChannelPerformanceProps {
   selectedChannels: string[];
+  marketData?: any;
 }
 
-const MarketingChannelPerformance = ({ selectedChannels }: MarketingChannelPerformanceProps) => {
+const MarketingChannelPerformance = ({ selectedChannels, marketData }: MarketingChannelPerformanceProps) => {
   // بيانات تجريبية لأداء القنوات التسويقية
   const getChannelData = (channelId: string): ChannelPerformanceData => {
     switch (channelId) {
@@ -80,6 +83,20 @@ const MarketingChannelPerformance = ({ selectedChannels }: MarketingChannelPerfo
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {marketData && (
+          <Alert className="mb-4 bg-blue-50">
+            <InfoIcon className="h-4 w-4" />
+            <AlertTitle>تكامل مع بيانات السوق</AlertTitle>
+            <AlertDescription className="text-sm">
+              يستهدف التسويق سوق بحجم {marketData.market_size?.toLocaleString() || 'غير محدد'} ريال، 
+              مع حصة سوقية حالية {marketData.market_share || 0}%. 
+              {marketData.target_market && (
+                <span> السوق المستهدف: {marketData.target_market}</span>
+              )}
+            </AlertDescription>
+          </Alert>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div className="flex items-center p-4 border rounded-lg bg-muted/20">
             <Users className="h-8 w-8 text-primary ml-3" />
@@ -159,6 +176,18 @@ const MarketingChannelPerformance = ({ selectedChannels }: MarketingChannelPerfo
             ))}
           </div>
         </div>
+        
+        {marketData?.competitors && (
+          <div className="mt-6 p-4 border rounded-md bg-blue-50">
+            <h3 className="font-semibold mb-2">استراتيجيات المنافسين</h3>
+            <p className="text-sm text-gray-600 mb-2">
+              المنافسين الرئيسيين: {marketData.competitors}
+            </p>
+            <p className="text-sm">
+              قد تحتاج إلى تعديل استراتيجيات القنوات التسويقية بناءً على تحركات المنافسين في السوق.
+            </p>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

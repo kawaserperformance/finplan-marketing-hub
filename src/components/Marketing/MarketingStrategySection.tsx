@@ -7,6 +7,7 @@ import MarketingBudget from '@/components/Marketing/MarketingBudget';
 import MarketingChannels from '@/components/Marketing/MarketingChannels';
 import { FunnelDistributionChart } from '@/components/Marketing/FunnelDistributionChart';
 import MarketingFunnelDiagram from './MarketingFunnelDiagram';
+import MarketDataSummary from './MarketDataSummary';
 
 interface MarketingStrategyProps {
   formData: MarketingFormData;
@@ -15,6 +16,7 @@ interface MarketingStrategyProps {
   handleChannelToggle: (channelId: string) => void;
   updateFunnelPercentage: (stage: string, value: number) => void;
   handleSaveStrategy: () => Promise<boolean>;
+  marketData: any;
 }
 
 const MarketingStrategySection = ({
@@ -23,7 +25,8 @@ const MarketingStrategySection = ({
   updateFormData,
   handleChannelToggle,
   updateFunnelPercentage,
-  handleSaveStrategy
+  handleSaveStrategy,
+  marketData
 }: MarketingStrategyProps) => {
   
   // حفظ الاستراتيجية مع رسالة نجاح
@@ -42,6 +45,9 @@ const MarketingStrategySection = ({
   
   return (
     <>
+      {/* ملخص بيانات السوق */}
+      <MarketDataSummary marketData={marketData} />
+      
       <div className="grid md:grid-cols-2 gap-6">
         <MarketingBudget
           budget={formData.budget}
