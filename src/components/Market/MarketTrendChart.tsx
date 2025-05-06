@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from 'react';
 import { CardDescription, CardHeader, CardTitle, Card, CardContent, CardFooter } from "@/components/ui/card";
 import { LineChartIcon, ZoomIn, ZoomOut, RefreshCw, Filter, Calendar } from "lucide-react";
@@ -259,14 +260,14 @@ const MarketTrendChart = ({ data = [], isLoading = false }: MarketTrendChartProp
         <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="p-3 border rounded-md bg-muted/10">
             <h4 className="text-sm font-medium mb-1">معدل نمو السوق</h4>
-            <p className={`text-xl font-bold ${parseFloat(growthStats.market) > 15 ? 'text-green-600' : parseFloat(growthStats.market) > 5 ? 'text-primary' : 'text-amber-600'}`}>
+            <p className={`text-xl font-bold ${Number(growthStats.market) > 15 ? 'text-green-600' : Number(growthStats.market) > 5 ? 'text-primary' : 'text-amber-600'}`}>
               {growthStats.market}% سنوياً
             </p>
           </div>
           
           <div className="p-3 border rounded-md bg-muted/10">
             <h4 className="text-sm font-medium mb-1">معدل نمو حصتك السوقية</h4>
-            <p className={`text-xl font-bold ${parseFloat(growthStats.share) > 20 ? 'text-green-600' : parseFloat(growthStats.share) > 10 ? 'text-primary' : 'text-amber-600'}`}>
+            <p className={`text-xl font-bold ${Number(growthStats.share) > 20 ? 'text-green-600' : Number(growthStats.share) > 10 ? 'text-primary' : 'text-amber-600'}`}>
               {growthStats.share}% سنوياً
             </p>
           </div>
