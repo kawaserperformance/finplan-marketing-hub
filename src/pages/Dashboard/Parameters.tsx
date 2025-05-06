@@ -1,31 +1,24 @@
 
 import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { useAuth } from '@/contexts/AuthContext';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AlertTriangle, Save, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 
 // Custom hooks
 import { useBusinessParameters } from '@/hooks/useBusinessParameters';
 
 // Components
-import { BasicParameters, ParameterAnalysis, MarketingFunnel } from '@/components/Parameters';
 import FinancialBusinessSelector from "@/components/Financial/FinancialBusinessSelector";
-import ParameterProgress from "@/components/Parameters/ParameterProgress";
-import ParameterTips from "@/components/Parameters/tips/ParameterTips";
-import BreakEvenChart from "@/components/Parameters/analysis/BreakEvenChart";
-import CostDistributionChart from "@/components/Parameters/analysis/CostDistributionChart";
-import InvestmentReturnChart from "@/components/Parameters/analysis/InvestmentReturnChart";
-import MarketingFunnelDiagram from "@/components/Marketing/MarketingFunnelDiagram";
-import ParameterPresets from "@/components/Parameters/tools/ParameterPresets";
-import { 
-  calculateSellingPrice, 
-  calculateBreakEvenPoint, 
-  calculateMonthlyProfit 
-} from "@/utils/parameterCalculations";
+import { ParameterAnalysis } from '@/components/Parameters';
+import BasicParametersTab from "@/components/Parameters/tabs/BasicParametersTab";
+import MarketingParametersTab from "@/components/Parameters/tabs/MarketingParametersTab";
+
+// Layout components
+import ParametersHeader from "@/components/Parameters/layout/ParametersHeader";
+import ParametersLoadingState from "@/components/Parameters/layout/ParametersLoadingState";
+import NoBusinessesState from "@/components/Parameters/layout/NoBusinessesState";
+import SaveParametersCard from "@/components/Parameters/layout/SaveParametersCard";
 
 const Parameters = () => {
   const { user } = useAuth();
@@ -48,33 +41,14 @@ const Parameters = () => {
     handleSave
   } = useBusinessParameters(user?.id);
 
-  // Calculated values for charts
-  const sellingPrice = calculateSellingPrice(formData.unit_direct_cost, formData.profit_margin_percentage);
-  const breakEvenPoint = calculateBreakEvenPoint(
-    formData.monthly_fixed_cost,
-    formData.unit_direct_cost,
-    formData.profit_margin_percentage,
-    formData.variable_cost_percentage
-  );
-  const monthlyProfit = calculateMonthlyProfit(
-    formData.monthly_units,
-    formData.unit_direct_cost,
-    formData.monthly_fixed_cost,
-    formData.profit_margin_percentage,
-    formData.variable_cost_percentage
-  );
-
-  // Setup auto-save when form data changes
+  // تكوين الحفظ التلقائي عند تغيير بيانات النموذج
   useEffect(() => {
-    // Clear previous timer
     if (autoSaveTimer) {
       clearTimeout(autoSaveTimer);
     }
     
-    // If there are no errors and we have data, set auto-save timer
     if (Object.keys(errors).length === 0 && selectedBusinessId) {
       const timer = setTimeout(() => {
-        // Don't auto-save if nothing has changed
         if (businessParams && 
             businessParams.monthly_units === formData.monthly_units &&
             businessParams.unit_direct_cost === formData.unit_direct_cost &&
@@ -89,7 +63,7 @@ const Parameters = () => {
         }
         
         handleAutoSave();
-      }, 5000); // Auto-save after 5 seconds of no changes
+      }, 5000);
       
       setAutoSaveTimer(timer);
     }
@@ -127,10 +101,10 @@ const Parameters = () => {
       }
     } catch (error) {
       console.error("Failed to auto-save parameters:", error);
-      // Silent fail for auto-save
     }
   };
 
+  // حالات عرض مختلفة للصفحة
   if (loading && businesses.length === 0) {
     return <ParametersLoadingState />;
   }
@@ -162,106 +136,23 @@ const Parameters = () => {
                 </TabsList>
                 
                 <TabsContent value="basic" className="space-y-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-2">
-                      <BasicParameters 
-                        formData={formData} 
-                        errors={errors}
-                        setFormData={setFormData}
-                        updateFormData={updateFormData}
-                      />
-                    </div>
-                    <div>
-                      <div className="space-y-6">
-                        <ParameterProgress 
-                          formData={formData}
-                          errors={errors}
-                          activeTab={activeTab}
-                        />
-                        
-                        <ParameterPresets
-                          formData={formData}
-                          setFormData={setFormData}
-                          activeTab={activeTab}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-2">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <BreakEvenChart 
-                          breakEvenPoint={breakEvenPoint}
-                          monthlyUnits={formData.monthly_units}
-                          sellingPrice={sellingPrice}
-                          unitDirectCost={formData.unit_direct_cost}
-                          fixedCost={formData.monthly_fixed_cost}
-                        />
-                        
-                        <CostDistributionChart 
-                          monthlyUnits={formData.monthly_units}
-                          unitDirectCost={formData.unit_direct_cost}
-                          monthlyFixedCost={formData.monthly_fixed_cost}
-                          variableCostPercentage={formData.variable_cost_percentage}
-                          sellingPrice={sellingPrice}
-                        />
-                      </div>
-                      
-                      <div className="mt-6">
-                        <InvestmentReturnChart 
-                          initialInvestment={formData.initial_investment}
-                          monthlyProfit={monthlyProfit}
-                          investmentReturn={formData.initial_investment > 0 && monthlyProfit > 0 
-                            ? formData.initial_investment / (monthlyProfit * 12) 
-                            : 0}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="lg:col-span-1">
-                      <ParameterTips activeTab={activeTab} />
-                    </div>
-                  </div>
+                  <BasicParametersTab
+                    formData={formData}
+                    errors={errors}
+                    setFormData={setFormData}
+                    updateFormData={updateFormData}
+                    activeTab={activeTab}
+                  />
                 </TabsContent>
                 
                 <TabsContent value="marketing" className="space-y-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-2">
-                      <MarketingFunnel 
-                        formData={formData} 
-                        errors={errors}
-                        setFormData={setFormData}
-                        updateFormData={updateFormData}
-                      />
-                    </div>
-                    <div>
-                      <div className="space-y-6">
-                        <ParameterProgress 
-                          formData={formData}
-                          errors={errors}
-                          activeTab={activeTab}
-                        />
-                        
-                        <ParameterPresets
-                          formData={formData}
-                          setFormData={setFormData}
-                          activeTab={activeTab}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <MarketingFunnelDiagram 
-                      tofuPercentage={formData.tofu_percentage}
-                      mofuPercentage={formData.mofu_percentage}
-                      bofuPercentage={formData.bofu_percentage}
-                    />
-                    <div className="md:col-span-1 lg:col-span-1">
-                      <ParameterTips activeTab={activeTab} />
-                    </div>
-                  </div>
+                  <MarketingParametersTab
+                    formData={formData}
+                    errors={errors}
+                    setFormData={setFormData}
+                    updateFormData={updateFormData}
+                    activeTab={activeTab}
+                  />
                 </TabsContent>
               </Tabs>
             </TooltipProvider>
@@ -282,84 +173,5 @@ const Parameters = () => {
     </div>
   );
 };
-
-// Component for the header section
-const ParametersHeader = () => (
-  <div>
-    <h1 className="text-3xl font-bold">المعلمات الحسابية</h1>
-    <p className="text-muted-foreground mt-2">إدارة المعلمات الحسابية للنشاط التجاري</p>
-  </div>
-);
-
-// Component for the loading state
-const ParametersLoadingState = () => (
-  <div className="flex items-center justify-center h-64">
-    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-  </div>
-);
-
-// Component for when no businesses exist
-const NoBusinessesState = () => (
-  <Card>
-    <CardHeader>
-      <CardTitle>لا يوجد أعمال تجارية</CardTitle>
-      <CardDescription>
-        لا يمكنك إضافة معلمات حسابية حتى تقوم بإنشاء نشاط تجاري أولاً
-      </CardDescription>
-    </CardHeader>
-    <CardContent>
-      <Button asChild>
-        <a href="/dashboard/new-business">إنشاء نشاط تجاري</a>
-      </Button>
-    </CardContent>
-  </Card>
-);
-
-// Component for save parameters card
-const SaveParametersCard = ({ saving, hasErrors, showSuccess, onSave }: { 
-  saving: boolean; 
-  hasErrors: boolean; 
-  showSuccess: boolean;
-  onSave: () => Promise<void>;
-}) => (
-  <Card className="mt-6">
-    <CardFooter className="flex justify-between pt-6">
-      <div className="flex items-center">
-        {hasErrors ? (
-          <div className="flex items-center text-amber-600">
-            <AlertTriangle className="h-5 w-5 mr-1" />
-            <span>الرجاء تصحيح الأخطاء قبل حفظ المعلمات</span>
-          </div>
-        ) : showSuccess ? (
-          <div className="flex items-center text-green-600">
-            <CheckCircle className="h-5 w-5 mr-1" />
-            <span>تم حفظ المعلمات بنجاح</span>
-          </div>
-        ) : (
-          <span className="text-sm text-muted-foreground">
-            يتم حفظ التغييرات تلقائيًا بعد 5 ثوانٍ من التوقف عن الكتابة
-          </span>
-        )}
-      </div>
-      <Button 
-        onClick={onSave} 
-        disabled={saving || hasErrors} 
-        className="bg-primary text-white"
-      >
-        {saving ? (
-          <>
-            <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white ml-2"></div>
-            جاري الحفظ...
-          </>
-        ) : (
-          <>
-            <Save className="h-4 w-4 ml-2" />
-            حفظ المعلمات
-          </>
-        )}
-      </Button>
-    </CardFooter>
-  </Card>
-);
 
 export default Parameters;

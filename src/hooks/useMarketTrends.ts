@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { fetchMarketReportData, ReportType, ReportPeriod } from '@/services/marketingReports';
 import { toast } from 'sonner';
 import { MarketTrendData } from '@/components/Market/MarketTrends/types';
@@ -20,7 +20,7 @@ export const useMarketTrends = ({ businessId }: UseMarketTrendsProps): MarketTre
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Default fallback data
+  // بيانات افتراضية في حالة عدم وجود بيانات فعلية
   const fallbackData: MarketTrendData[] = [
     { name: '2022', marketSize: 1000000, yourShare: 150000 },
     { name: '2023', marketSize: 1200000, yourShare: 240000 },
@@ -28,7 +28,8 @@ export const useMarketTrends = ({ businessId }: UseMarketTrendsProps): MarketTre
     { name: '2025', marketSize: 1800000, yourShare: 540000 }
   ];
 
-  const fetchTrendData = async () => {
+  // تحسين وظيفة جلب البيانات باستخدام useCallback
+  const fetchTrendData = useCallback(async () => {
     if (!businessId) return;
     
     setIsLoading(true);
@@ -52,14 +53,18 @@ export const useMarketTrends = ({ businessId }: UseMarketTrendsProps): MarketTre
       setError('حدث خطأ أثناء جلب بيانات السوق');
       // استخدام بيانات افتراضية في حالة الخطأ
       setMarketTrendData(fallbackData);
+      // إظهار إشعار للمستخدم
+      toast.error('تعذر جلب بيانات اتجاهات السوق، يتم عرض بيانات تقريبية');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [businessId]);
 
   useEffect(() => {
-    fetchTrendData();
-  }, [businessId]);
+    if (businessId) {
+      fetchTrendData();
+    }
+  }, [businessId, fetchTrendData]);
 
   return {
     marketTrendData,
