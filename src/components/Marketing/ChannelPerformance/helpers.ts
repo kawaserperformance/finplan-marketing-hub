@@ -1,5 +1,5 @@
 
-import { ChannelPerformanceData } from './types';
+import { ChannelPerformanceData, ConversionRateItem } from './types';
 
 // Helper to safely convert values to fixed decimal format
 export const safeToFixed = (value: any, decimals: number = 2): string => {
