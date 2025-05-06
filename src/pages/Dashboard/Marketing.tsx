@@ -1,7 +1,7 @@
+
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { 
   PieChart as PieChartIcon, 
   BarChart, 
@@ -826,3 +826,22 @@ const Marketing = () => {
                 <CardFooter className="flex justify-end pt-6">
                   <Button onClick={handleSaveStrategy} disabled={saving} className="bg-primary text-white">
                     {saving ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white ml-2"></div>
+                        جاري الحفظ...
+                      </>
+                    ) : (
+                      'حفظ استراتيجية التسويق'
+                    )}
+                  </Button>
+                </CardFooter>
+              </Card>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
+export default Marketing;
