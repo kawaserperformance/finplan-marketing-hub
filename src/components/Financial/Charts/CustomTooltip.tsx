@@ -1,42 +1,35 @@
 
 import React from 'react';
+import { translateKey } from './chartUtils';
 
 interface CustomTooltipProps {
   active?: boolean;
   payload?: any[];
   label?: string;
+  formatter?: (value: any) => string;
 }
 
-const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
+const CustomTooltip = ({ active, payload, label, formatter }: CustomTooltipProps) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-background border border-border/50 rounded-md p-2.5 shadow-md text-right animate-scale-in">
-        <p className="font-bold text-foreground mb-1">{label}</p>
-        <div className="space-y-1">
-          {payload.map((entry: any, index: number) => (
-            <div key={index} className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-1.5">
-                <div 
-                  className="w-2.5 h-2.5 rounded-full" 
-                  style={{ backgroundColor: entry.color }}
-                />
-                <span className="text-sm">{entry.name}:</span>
-              </div>
-              <span className="font-medium" style={{ color: entry.color }}>
-                {formatCurrency(entry.value)}
-              </span>
-            </div>
-          ))}
-        </div>
+      <div className="bg-white p-4 rounded-md shadow-md border border-gray-200">
+        <p className="font-medium text-gray-700 mb-2">{`${label}`}</p>
+        {payload.map((entry, index) => {
+          const value = formatter ? formatter(entry.value) : entry.value.toLocaleString();
+          return (
+            <p 
+              key={`item-${index}`} 
+              style={{ color: entry.color }}
+              className="text-sm"
+            >
+              {`${translateKey(entry.name)}: ${value}`}
+            </p>
+          );
+        })}
       </div>
     );
   }
   return null;
-};
-
-// تنسيق العملة
-const formatCurrency = (value: number): string => {
-  return `${value.toLocaleString()} ريال`;
 };
 
 export default CustomTooltip;
