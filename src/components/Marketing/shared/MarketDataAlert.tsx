@@ -3,18 +3,26 @@ import React from 'react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { InfoIcon } from "lucide-react";
 
-interface MarketDataAlertProps {
-  marketData: any;
+export interface MarketDataAlertProps {
+  marketData: {
+    market_size?: number;
+    market_share?: number;
+    target_market?: string;
+    competitors?: string;
+  };
+  title?: string;
   className?: string;
 }
 
-const MarketDataAlert = ({ marketData, className }: MarketDataAlertProps) => {
-  if (!marketData) return null;
+const MarketDataAlert = ({ marketData, title = "معلومات السوق", className }: MarketDataAlertProps) => {
+  if (!marketData || (!marketData.market_size && !marketData.market_share)) {
+    return null;
+  }
   
   return (
     <Alert className={`mb-4 bg-blue-50 ${className || ''}`}>
       <InfoIcon className="h-4 w-4" />
-      <AlertTitle>تكامل مع بيانات السوق</AlertTitle>
+      <AlertTitle>{title}</AlertTitle>
       <AlertDescription className="text-sm">
         يستهدف التسويق سوق بحجم {marketData.market_size?.toLocaleString() || 'غير محدد'} ريال، 
         مع حصة سوقية حالية {marketData.market_share || 0}%. 

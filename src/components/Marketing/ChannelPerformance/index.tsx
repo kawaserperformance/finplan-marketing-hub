@@ -6,12 +6,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { MarketingChannelPerformanceProps } from './types';
 import { getChannelData, getTrendsData, calculateConversionRates, calculateTotalMetrics } from './helpers';
-import MarketDataAlert from './MarketDataAlert';
+import MarketDataAlert from '../shared/MarketDataAlert';
+import CompetitorInfo from '../shared/CompetitorInfo';
 import MetricsCards from './MetricsCards';
 import PerformanceTab from './PerformanceTab';
 import CostsTab from './CostsTab';
 import TrendsTab from './TrendsTab';
-import CompetitorInfo from './CompetitorInfo';
 
 const MarketingChannelPerformance = ({ selectedChannels, marketData }: MarketingChannelPerformanceProps) => {
   // Prepare chart data
@@ -63,7 +63,7 @@ const MarketingChannelPerformance = ({ selectedChannels, marketData }: Marketing
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6">
-        {marketData && <MarketDataAlert marketData={marketData} className="mb-6" />}
+        {marketData && <MarketDataAlert marketData={marketData} title="تكامل مع بيانات السوق" className="mb-6" />}
         
         <MetricsCards 
           totalImpressions={totalImpressions}
