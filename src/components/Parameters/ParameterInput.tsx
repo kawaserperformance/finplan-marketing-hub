@@ -19,15 +19,15 @@ const ParameterInput: React.FC<ParameterInputProps> = ({
   onChange 
 }) => {
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 group">
       <div className="flex items-center">
-        <Label htmlFor={id} className="ml-1">{label}</Label>
+        <Label htmlFor={id} className="ml-1 text-foreground/80 group-hover:text-foreground transition-colors">{label}</Label>
         <Tooltip>
           <TooltipTrigger asChild>
-            <HelpCircle className="h-4 w-4 text-muted-foreground" />
+            <HelpCircle className="h-4 w-4 text-muted-foreground hover:text-primary/70 transition-colors cursor-help" />
           </TooltipTrigger>
-          <TooltipContent>
-            <p className="w-[200px]">{tooltip}</p>
+          <TooltipContent className="bg-card border-primary/20 shadow-md">
+            <p className="w-[200px] text-sm">{tooltip}</p>
           </TooltipContent>
         </Tooltip>
       </div>
@@ -36,10 +36,10 @@ const ParameterInput: React.FC<ParameterInputProps> = ({
         type="number"
         value={value}
         onChange={(e) => onChange(id as keyof BusinessParametersFormData, parseFloat(e.target.value) || 0)}
-        className={error ? "border-red-500" : ""}
+        className={`transition-all ${error ? "border-red-500 bg-red-50/50 dark:bg-red-900/10" : "hover:border-primary/50 focus-visible:border-primary focus:border-primary"}`}
       />
       {error && (
-        <div className="flex items-center mt-1 text-red-500 text-sm">
+        <div className="flex items-center mt-1 text-red-500 text-sm animate-fade-in">
           <AlertCircle className="h-4 w-4 mr-1" />
           <span>{error}</span>
         </div>

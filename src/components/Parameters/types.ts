@@ -21,6 +21,7 @@ export interface ValidationErrors {
   tofu_percentage?: string;
   mofu_percentage?: string;
   bofu_percentage?: string;
+  funnelTotal?: string;
 }
 
 export interface ParameterInputProps {

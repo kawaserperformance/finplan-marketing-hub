@@ -23,7 +23,7 @@ const ParametersContent: React.FC = () => {
     <div className="animate-fade-in space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div className="lg:col-span-3 space-y-6">
-          <Suspense fallback={<Card className="p-6 h-64 flex items-center justify-center"><LoadingSpinner size="medium" /></Card>}>
+          <Suspense fallback={<Card className="p-6 h-64 flex items-center justify-center bg-muted/20"><LoadingSpinner size="medium" /></Card>}>
             <ParametersTabs />
           </Suspense>
           
@@ -43,7 +43,7 @@ const ParametersContent: React.FC = () => {
         
         <div className="lg:col-span-1">
           <div className="sticky top-4">
-            <Suspense fallback={<Card className="p-6 h-full min-h-[400px] flex items-center justify-center"><LoadingSpinner size="medium" /></Card>}>
+            <Suspense fallback={<Card className="p-6 h-full min-h-[400px] flex items-center justify-center bg-muted/20"><LoadingSpinner size="medium" /></Card>}>
               <ParameterAnalysis />
             </Suspense>
           </div>

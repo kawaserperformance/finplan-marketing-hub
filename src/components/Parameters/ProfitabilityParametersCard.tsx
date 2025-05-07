@@ -17,7 +17,7 @@ const ProfitabilityParametersCard: React.FC<ProfitabilityParametersCardProps> = 
   updateFormData
 }) => {
   return (
-    <Card>
+    <Card className="shadow-sm hover:shadow-md transition-all bg-gradient-to-br from-card to-muted/10">
       <CardHeader>
         <div className="flex items-center space-x-2 space-x-reverse">
           <Settings className="h-5 w-5 text-primary" />
@@ -27,7 +27,7 @@ const ProfitabilityParametersCard: React.FC<ProfitabilityParametersCardProps> = 
           تحديد معلمات الربحية والاستثمار والتكاليف المتغيرة
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-6">
         <ParameterInput
           id="profit_margin_percentage"
           label="نسبة هامش الربح (%)"

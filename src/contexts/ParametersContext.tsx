@@ -77,6 +77,7 @@ export const ParametersProvider = ({ children }: { children: ReactNode }) => {
     try {
       await saveParameters();
       setShowSuccess(true);
+      toast.success("تم حفظ المعلمات بنجاح");
       setTimeout(() => setShowSuccess(false), 3000);
     } catch (error) {
       console.error("Failed to save parameters:", error);

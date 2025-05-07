@@ -1,5 +1,5 @@
 
-import React, { lazy, Suspense } from "react";
+import React from "react";
 import { ParametersProvider } from "@/contexts/ParametersContext";
 import { useAuth } from '@/contexts/AuthContext';
 import { useParameters } from "@/contexts/ParametersContext";
@@ -41,7 +41,7 @@ const ParametersPageContent = () => {
           <ParametersContent />
         </>
       ) : businesses.length > 0 ? (
-        <div className="space-y-4 py-8 px-4 bg-muted/20 rounded-lg border border-muted animate-fade-in">
+        <div className="space-y-4 py-8 px-4 bg-muted/30 rounded-lg border border-muted shadow-sm animate-fade-in">
           <p className="text-xl text-center font-medium">الرجاء اختيار نشاط تجاري للبدء.</p>
           <ParametersBusinessSelector />
         </div>

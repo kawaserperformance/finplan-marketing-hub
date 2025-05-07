@@ -1,6 +1,6 @@
 
 import React from "react";
-import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, CheckCircle, Save } from "lucide-react";
 
@@ -17,14 +17,14 @@ const SaveParametersCard: React.FC<SaveParametersCardProps> = ({
   showSuccess, 
   onSave 
 }) => (
-  <Card className="border-2 border-dashed border-primary/20 bg-muted/10 shadow-md hover:shadow-lg transition-all">
+  <Card className="border-2 border-dashed border-primary/30 bg-muted/10 shadow-md hover:shadow-lg transition-all">
     <CardHeader className="pb-0">
-      <CardTitle className="text-lg flex items-center">
+      <CardTitle className="text-lg font-semibold flex items-center">
         <Save className="h-5 w-5 mr-2 text-primary" />
         حفظ المعلمات الحسابية
       </CardTitle>
     </CardHeader>
-    <CardFooter className="flex flex-col sm:flex-row sm:justify-between gap-4 pt-4">
+    <CardContent className="flex flex-col sm:flex-row sm:justify-between gap-4 pt-4">
       <div className="flex items-center">
         {hasErrors ? (
           <div className="flex items-center text-amber-600 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 rounded-md">
@@ -59,7 +59,7 @@ const SaveParametersCard: React.FC<SaveParametersCardProps> = ({
           </>
         )}
       </Button>
-    </CardFooter>
+    </CardContent>
   </Card>
 );
 

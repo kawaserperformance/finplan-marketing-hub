@@ -53,7 +53,7 @@ const ParameterAnalysis = () => {
   };
   
   return (
-    <Card className="h-full shadow-lg bg-gradient-to-br from-background to-muted/30 border-none">
+    <Card className="h-full shadow-lg bg-gradient-to-br from-background to-muted/30 border-none hover:shadow-xl transition-all">
       <CardHeader className="pb-2 bg-muted/20 rounded-t-lg">
         <div className="flex items-center space-x-2 space-x-reverse">
           <TrendingUp className="h-5 w-5 text-primary" />
