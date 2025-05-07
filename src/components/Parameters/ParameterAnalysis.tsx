@@ -1,5 +1,5 @@
 
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, lazy, Suspense, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart3, TrendingUp, PieChart } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
@@ -14,22 +14,24 @@ const DerivedParameters = lazy(() => import('./analysis/DerivedParameters').then
 
 const ParameterAnalysis = () => {
   const { formData } = useParameters();
-  const [sellingPrice, setSellingPrice] = useState(0);
-  const [breakEvenPoint, setBreakEvenPoint] = useState(0);
-  const [monthlyProfit, setMonthlyProfit] = useState(0);
-  const [investmentReturn, setInvestmentReturn] = useState(0);
-  
-  // Recalculate values when form data changes
-  useEffect(() => {
+  const [showAnalysis, setShowAnalysis] = useState(false);
+
+  // استخدام useMemo لحساب القيم المشتقة لتجنب إعادة الحساب عند إعادة الرندر
+  const {
+    sellingPrice,
+    breakEvenPoint,
+    monthlyProfit,
+    investmentReturn,
+    derivedMetrics
+  } = useMemo(() => {
     const price = calculateSellingPrice(formData.unit_direct_cost, formData.profit_margin_percentage);
-    setSellingPrice(price);
     
-    setBreakEvenPoint(calculateBreakEvenPoint(
+    const bePoint = calculateBreakEvenPoint(
       formData.monthly_fixed_cost,
       formData.unit_direct_cost,
       formData.profit_margin_percentage,
       formData.variable_cost_percentage
-    ));
+    );
     
     const profit = calculateMonthlyProfit(
       formData.monthly_units,
@@ -38,19 +40,29 @@ const ParameterAnalysis = () => {
       formData.profit_margin_percentage,
       formData.variable_cost_percentage
     );
-    setMonthlyProfit(profit);
     
-    setInvestmentReturn(calculateInvestmentReturn(formData.initial_investment, profit));
+    const invReturn = calculateInvestmentReturn(formData.initial_investment, profit);
+
+    // Calculate the derived metrics for the component
+    const metrics = {
+      monthlySales: price * formData.monthly_units,
+      monthlyDirectCosts: formData.unit_direct_cost * formData.monthly_units,
+      profitMarginPercentage: calculateProfitMarginPercentage(profit, price * formData.monthly_units)
+    };
+
+    return {
+      sellingPrice: price,
+      breakEvenPoint: bePoint,
+      monthlyProfit: profit,
+      investmentReturn: invReturn,
+      derivedMetrics: metrics
+    };
   }, [formData]);
   
-  const showAnalysis = formData.unit_direct_cost !== 0 || formData.profit_margin_percentage !== 0;
-
-  // Calculate the derived metrics for the component
-  const derivedMetrics = {
-    monthlySales: sellingPrice * formData.monthly_units,
-    monthlyDirectCosts: formData.unit_direct_cost * formData.monthly_units,
-    profitMarginPercentage: calculateProfitMarginPercentage(monthlyProfit, sellingPrice * formData.monthly_units)
-  };
+  // تحديد ما إذا كان سيتم عرض التحليل بناءً على البيانات المدخلة
+  useEffect(() => {
+    setShowAnalysis(formData.unit_direct_cost !== 0 || formData.profit_margin_percentage !== 0);
+  }, [formData.unit_direct_cost, formData.profit_margin_percentage]);
   
   return (
     <Card className="h-full shadow-lg bg-gradient-to-br from-background to-muted/30 border-none hover:shadow-xl transition-all">

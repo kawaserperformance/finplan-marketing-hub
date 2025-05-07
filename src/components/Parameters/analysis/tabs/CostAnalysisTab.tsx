@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useParameters } from '@/contexts/ParametersContext';
 import { CostDistributionChart } from '@/components/Parameters/analysis/CostDistributionChart';
 import { Card } from '@/components/ui/card';
@@ -7,12 +7,36 @@ import { Card } from '@/components/ui/card';
 export const CostAnalysisTab = () => {
   const { formData } = useParameters();
   
-  // حساب التكاليف
-  const unitPrice = formData.unit_direct_cost * (1 + formData.profit_margin_percentage / 100);
-  const totalDirectCost = formData.monthly_units * formData.unit_direct_cost;
-  const totalRevenue = formData.monthly_units * unitPrice;
-  const totalProfit = totalRevenue - totalDirectCost - formData.monthly_fixed_cost;
-  const profitPercentage = (totalProfit / totalRevenue) * 100;
+  // استخدام useMemo لحساب التكاليف والقيم المشتقة لتجنب إعادة الحساب عند إعادة الرندر
+  const {
+    unitPrice,
+    totalDirectCost,
+    totalRevenue,
+    totalProfit,
+    profitPercentage,
+    directCostPercentage,
+    fixedCostPercentage,
+  } = useMemo(() => {
+    const unitPrice = formData.unit_direct_cost * (1 + formData.profit_margin_percentage / 100);
+    const totalDirectCost = formData.monthly_units * formData.unit_direct_cost;
+    const totalRevenue = formData.monthly_units * unitPrice;
+    const totalProfit = totalRevenue - totalDirectCost - formData.monthly_fixed_cost;
+    const profitPercentage = (totalProfit / totalRevenue) * 100;
+    
+    const totalCosts = totalDirectCost + formData.monthly_fixed_cost;
+    const directCostPercentage = totalCosts > 0 ? (totalDirectCost / totalCosts) * 100 : 0;
+    const fixedCostPercentage = totalCosts > 0 ? (formData.monthly_fixed_cost / totalCosts) * 100 : 0;
+    
+    return {
+      unitPrice,
+      totalDirectCost,
+      totalRevenue,
+      totalProfit,
+      profitPercentage,
+      directCostPercentage,
+      fixedCostPercentage,
+    };
+  }, [formData]);
   
   return (
     <div className="space-y-6">
@@ -21,7 +45,7 @@ export const CostAnalysisTab = () => {
           <h3 className="text-md font-medium mb-2">التكاليف المباشرة</h3>
           <p className="text-2xl font-bold text-primary">{totalDirectCost.toFixed(2)} ريال</p>
           <p className="text-xs text-muted-foreground mt-1">
-            ({((totalDirectCost / (totalDirectCost + formData.monthly_fixed_cost)) * 100).toFixed(1)}% من إجمالي التكاليف)
+            ({directCostPercentage.toFixed(1)}% من إجمالي التكاليف)
           </p>
         </Card>
         
@@ -29,7 +53,7 @@ export const CostAnalysisTab = () => {
           <h3 className="text-md font-medium mb-2">التكاليف الثابتة</h3>
           <p className="text-2xl font-bold text-primary">{formData.monthly_fixed_cost.toFixed(2)} ريال</p>
           <p className="text-xs text-muted-foreground mt-1">
-            ({((formData.monthly_fixed_cost / (totalDirectCost + formData.monthly_fixed_cost)) * 100).toFixed(1)}% من إجمالي التكاليف)
+            ({fixedCostPercentage.toFixed(1)}% من إجمالي التكاليف)
           </p>
         </Card>
         

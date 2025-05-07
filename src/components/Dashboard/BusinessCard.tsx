@@ -3,7 +3,7 @@ import React from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from 'react-router-dom';
-import { Business } from '@/contexts/BusinessesContext';
+import { Business } from '@/services/businessesService';
 
 interface BusinessCardProps {
   business: Business;

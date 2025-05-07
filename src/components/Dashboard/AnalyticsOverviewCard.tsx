@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart } from "lucide-react";
 import { 
@@ -24,10 +24,14 @@ const AnalyticsOverviewCard: React.FC<AnalyticsOverviewCardProps> = ({
   description, 
   data 
 }) => {
-  // حساب إجمالي الإيرادات والمصروفات والأرباح
-  const totalRevenue = data.reduce((sum, item) => sum + item.إيرادات, 0);
-  const totalExpenses = data.reduce((sum, item) => sum + item.مصروفات, 0);
-  const totalProfit = data.reduce((sum, item) => sum + item.أرباح, 0);
+  // استخدام useMemo لحساب إجمالي الإيرادات والمصروفات والأرباح لتجنب إعادة الحساب عند إعادة الرندر
+  const { totalRevenue, totalExpenses, totalProfit } = useMemo(() => {
+    return {
+      totalRevenue: data.reduce((sum, item) => sum + item.إيرادات, 0),
+      totalExpenses: data.reduce((sum, item) => sum + item.مصروفات, 0),
+      totalProfit: data.reduce((sum, item) => sum + item.أرباح, 0)
+    };
+  }, [data]);
 
   return (
     <Card>

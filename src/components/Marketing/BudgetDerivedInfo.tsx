@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import BudgetInfoItem from './BudgetInfoItem';
 import { ExternalLink, Info, TrendingUp, Calendar, DollarSign } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -16,17 +16,27 @@ const BudgetDerivedInfo = ({
   adCostPercentage,
   expectedRevenue
 }: BudgetDerivedInfoProps) => {
-  // حساب القيم المشتقة
-  const annualBudget = budget * 12;
-  const dailyBudget = budget / 30;
-  
-  // Use provided expectedRevenue or calculate it
-  const calculatedExpectedRevenue = expectedRevenue !== undefined ? 
-    expectedRevenue : 
-    (adCostPercentage && adCostPercentage > 0) ? budget * 100 / adCostPercentage : 0;
+  // استخدام useMemo لحساب القيم المشتقة لتجنب إعادة الحساب عند إعادة الرندر
+  const { annualBudget, dailyBudget, calculatedExpectedRevenue, estimatedProfit } = useMemo(() => {
+    // حساب القيم المشتقة
+    const annualBudget = budget * 12;
+    const dailyBudget = budget / 30;
+    
+    // Use provided expectedRevenue or calculate it
+    const calculatedExpectedRevenue = expectedRevenue !== undefined ? 
+      expectedRevenue : 
+      (adCostPercentage && adCostPercentage > 0) ? budget * 100 / adCostPercentage : 0;
 
-  // الربح المتوقع (تقديري بناءً على متوسط هامش الربح في الصناعة 20%)
-  const estimatedProfit = calculatedExpectedRevenue * 0.2;
+    // الربح المتوقع (تقديري بناءً على متوسط هامش الربح في الصناعة 20%)
+    const estimatedProfit = calculatedExpectedRevenue * 0.2;
+    
+    return {
+      annualBudget,
+      dailyBudget,
+      calculatedExpectedRevenue,
+      estimatedProfit
+    };
+  }, [budget, adCostPercentage, expectedRevenue]);
   
   return (
     <Card className="shadow-sm hover:shadow-md transition-all border-border animate-fade-in">

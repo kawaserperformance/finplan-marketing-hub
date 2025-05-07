@@ -18,39 +18,39 @@ const MarketingROIAnalysis: React.FC<MarketingROIAnalysisProps> = ({
   adCostPercentage,
   marketData
 }) => {
-  // حساب الإيرادات المتوقعة باستخدام نسبة تكلفة الإعلان
-  const expectedRevenue = adCostPercentage > 0 
-    ? (budget * 100) / adCostPercentage 
-    : 0;
+  // استخدام useMemo لحساب القيم المشتقة وبيانات المخطط لتجنب إعادة الحساب عند إعادة الرندر
+  const { 
+    expectedRevenue, 
+    estimatedROI, 
+    estimatedMonthlyProfit,
+    annualSummary,
+    chartData 
+  } = useMemo(() => {
+    // حساب الإيرادات المتوقعة باستخدام نسبة تكلفة الإعلان
+    const expectedRevenue = adCostPercentage > 0 
+      ? (budget * 100) / adCostPercentage 
+      : 0;
+      
+    // حساب العائد على الاستثمار
+    const estimatedROI = budget > 0 
+      ? ((expectedRevenue - budget) / budget) * 100 
+      : 0;
+      
+    // حساب الأرباح المتوقعة
+    const estimatedMonthlyProfit = expectedRevenue - budget;
     
-  // حساب العائد على الاستثمار
-  const estimatedROI = budget > 0 
-    ? ((expectedRevenue - budget) / budget) * 100 
-    : 0;
-    
-  const conversionRate = 0.025; // مثال: نسبة تحويل بقيمة 2.5%
-  const averageOrderValue = expectedRevenue > 0 && conversionRate > 0 
-    ? expectedRevenue / (budget * conversionRate * 10) 
-    : 0;
-  
-  // حساب الأرباح المتوقعة
-  const estimatedMonthlyProfit = expectedRevenue - budget;
-  
-  // إعداد بيانات الملخص السنوي
-  const annualSummary = useMemo(() => {
-    return {
+    // إعداد بيانات الملخص السنوي
+    const annualSummary = {
       totalBudget: budget * 12,
       totalRevenue: expectedRevenue * 12,
       totalProfit: estimatedMonthlyProfit * 12,
       annualROI: estimatedROI
     };
-  }, [budget, expectedRevenue, estimatedMonthlyProfit, estimatedROI]);
 
-  // إنشاء بيانات المخطط البياني
-  const chartData = useMemo(() => {
-    const data = [];
+    // إنشاء بيانات المخطط البياني
+    const chartData = [];
     for (let i = 1; i <= 12; i++) {
-      data.push({
+      chartData.push({
         month: `شهر ${i}`,
         budget: budget,
         revenue: expectedRevenue,
@@ -58,8 +58,20 @@ const MarketingROIAnalysis: React.FC<MarketingROIAnalysisProps> = ({
         roi: estimatedROI
       });
     }
-    return data;
-  }, [budget, expectedRevenue, estimatedMonthlyProfit, estimatedROI]);
+    
+    return {
+      expectedRevenue,
+      estimatedROI,
+      estimatedMonthlyProfit,
+      annualSummary,
+      chartData
+    };
+  }, [budget, adCostPercentage]);
+    
+  const conversionRate = 0.025; // مثال: نسبة تحويل بقيمة 2.5%
+  const averageOrderValue = expectedRevenue > 0 && conversionRate > 0 
+    ? expectedRevenue / (budget * conversionRate * 10) 
+    : 0;
 
   return (
     <Card className="mb-6">

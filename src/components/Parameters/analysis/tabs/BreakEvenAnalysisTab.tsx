@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useParameters } from '@/contexts/ParametersContext';
 import { BreakEvenChart } from '@/components/Parameters/analysis/BreakEvenChart';
 import { Card } from '@/components/ui/card';
@@ -9,21 +9,41 @@ import { DerivedParameters } from '@/components/Parameters/analysis/DerivedParam
 export const BreakEvenAnalysisTab = () => {
   const { formData } = useParameters();
   
-  // حساب المقاييس المشتقة
-  const unitPrice = formData.unit_direct_cost * (1 + formData.profit_margin_percentage / 100);
-  const breakEvenUnits = formData.monthly_fixed_cost / (unitPrice - formData.unit_direct_cost);
-  const breakEvenRevenue = breakEvenUnits * unitPrice;
-  
-  // حساب المقاييس الإضافية للعرض
-  const monthlySales = formData.monthly_units * unitPrice;
-  const monthlyDirectCosts = formData.monthly_units * formData.unit_direct_cost;
-  const profitMarginPercentage = formData.profit_margin_percentage.toFixed(1);
-  
-  const derivedMetrics = {
+  // استخدام useMemo لحساب المقاييس المشتقة لتجنب إعادة الحساب عند إعادة الرندر
+  const {
+    unitPrice,
+    breakEvenUnits,
+    breakEvenRevenue,
     monthlySales,
     monthlyDirectCosts,
-    profitMarginPercentage
-  };
+    profitMarginPercentage,
+    derivedMetrics
+  } = useMemo(() => {
+    const unitPrice = formData.unit_direct_cost * (1 + formData.profit_margin_percentage / 100);
+    const breakEvenUnits = formData.monthly_fixed_cost / (unitPrice - formData.unit_direct_cost);
+    const breakEvenRevenue = breakEvenUnits * unitPrice;
+    
+    // حساب المقاييس الإضافية للعرض
+    const monthlySales = formData.monthly_units * unitPrice;
+    const monthlyDirectCosts = formData.monthly_units * formData.unit_direct_cost;
+    const profitMarginPercentage = formData.profit_margin_percentage.toFixed(1);
+    
+    const derivedMetrics = {
+      monthlySales,
+      monthlyDirectCosts,
+      profitMarginPercentage
+    };
+
+    return {
+      unitPrice,
+      breakEvenUnits,
+      breakEvenRevenue,
+      monthlySales,
+      monthlyDirectCosts,
+      profitMarginPercentage,
+      derivedMetrics
+    };
+  }, [formData]);
   
   return (
     <div className="space-y-6">

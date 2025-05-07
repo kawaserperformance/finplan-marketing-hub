@@ -1,5 +1,5 @@
 
-import React, { lazy, Suspense } from "react";
+import React, { lazy, Suspense, useMemo } from "react";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { calculateSellingPrice, calculateBreakEvenPoint } from "@/utils/parameterCalculations";
 
@@ -22,14 +22,18 @@ const BasicParametersCharts: React.FC<BasicParametersChartsProps> = ({
   profitMarginPercentage,
   variableCostPercentage
 }) => {
-  // الحسابات المشتقة
-  const sellingPrice = calculateSellingPrice(unitDirectCost, profitMarginPercentage);
-  const breakEvenPoint = calculateBreakEvenPoint(
-    monthlyFixedCost,
-    unitDirectCost,
-    profitMarginPercentage,
-    variableCostPercentage
-  );
+  // استخدام useMemo لحساب القيم المشتقة لتجنب إعادة الحساب عند إعادة الرندر
+  const { sellingPrice, breakEvenPoint } = useMemo(() => {
+    return {
+      sellingPrice: calculateSellingPrice(unitDirectCost, profitMarginPercentage),
+      breakEvenPoint: calculateBreakEvenPoint(
+        monthlyFixedCost,
+        unitDirectCost,
+        profitMarginPercentage,
+        variableCostPercentage
+      )
+    };
+  }, [unitDirectCost, profitMarginPercentage, monthlyFixedCost, variableCostPercentage]);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
