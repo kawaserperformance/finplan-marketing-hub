@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { BarChart, Calculator, LineChart } from 'lucide-react';
-import CompetitorAnalyzer from '@/components/Tools/CompetitorAnalyzer';
+import CompetitorAnalyzer from '@/components/Tools/CompetitorAnalysis';
 import MarketingBudgetPlanner from '@/components/Tools/MarketingBudgetPlanner';
 import BreakevenCalculator from '@/components/Tools/BreakevenCalculator';
 import BusinessAdvisor from '@/components/Tools/BusinessAdvisor';
