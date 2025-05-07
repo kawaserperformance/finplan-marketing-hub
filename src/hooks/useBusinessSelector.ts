@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 export interface UseBusinessSelectorProps {
   onBusinessChange?: (businessId: string) => void;
+  initialBusinessId?: string;
 }
 
 export interface UseBusinessSelectorResult {
@@ -16,15 +17,23 @@ export interface UseBusinessSelectorResult {
 }
 
 export const useBusinessSelector = ({ 
-  onBusinessChange 
+  onBusinessChange,
+  initialBusinessId
 }: UseBusinessSelectorProps = {}): UseBusinessSelectorResult => {
   const { 
     businesses, 
     loading, 
-    selectedBusinessId, 
+    selectedBusinessId: contextSelectedBusinessId, 
     setSelectedBusinessId 
   } = useBusinesses();
   const [error, setError] = useState<string | null>(null);
+  
+  // Use initialBusinessId if provided
+  useEffect(() => {
+    if (initialBusinessId && initialBusinessId !== contextSelectedBusinessId) {
+      setSelectedBusinessId(initialBusinessId);
+    }
+  }, [initialBusinessId, contextSelectedBusinessId, setSelectedBusinessId]);
   
   // Handle business change
   const handleBusinessChange = (businessId: string) => {
@@ -45,11 +54,11 @@ export const useBusinessSelector = ({
     if (error && businesses.length > 0) {
       setError(null);
     }
-  }, [businesses, selectedBusinessId, error]);
+  }, [businesses, contextSelectedBusinessId, error]);
 
   return {
     businesses,
-    selectedBusinessId,
+    selectedBusinessId: contextSelectedBusinessId,
     handleBusinessChange,
     loading,
     error

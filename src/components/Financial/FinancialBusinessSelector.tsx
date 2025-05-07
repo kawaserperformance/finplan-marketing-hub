@@ -5,21 +5,29 @@ import LoadingSpinner from '@/components/shared/LoadingSpinner';
 
 interface FinancialBusinessSelectorProps {
   onSelect: (businessId: string) => void;
+  selectedBusinessId?: string;
   titleText?: string;
   descriptionText?: string;
 }
 
 const FinancialBusinessSelector = ({ 
   onSelect,
+  selectedBusinessId,
   titleText = "اختر النشاط التجاري",
   descriptionText = "اختر النشاط التجاري لعرض وإدارة بيانات الخطة المالية"
 }: FinancialBusinessSelectorProps) => {
   const { 
     businesses,
-    selectedBusinessId,
+    selectedBusinessId: hookSelectedBusinessId,
     handleBusinessChange,
     loading
-  } = useBusinessSelector({ onBusinessChange: onSelect });
+  } = useBusinessSelector({ 
+    onBusinessChange: onSelect,
+    initialBusinessId: selectedBusinessId
+  });
+  
+  // Use the prop value if provided, otherwise use the value from the hook
+  const effectiveBusinessId = selectedBusinessId || hookSelectedBusinessId;
   
   if (loading) {
     return (
@@ -32,7 +40,7 @@ const FinancialBusinessSelector = ({
   return (
     <BusinessSelector
       businesses={businesses} 
-      selectedBusinessId={selectedBusinessId}
+      selectedBusinessId={effectiveBusinessId}
       onBusinessChange={handleBusinessChange}
       titleText={titleText}
       descriptionText={descriptionText}
