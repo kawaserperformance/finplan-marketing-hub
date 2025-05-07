@@ -8,11 +8,6 @@ import { toast } from "sonner";
  */
 export const fetchMarketingInfo = async (businessId: string): Promise<{
   marketingInfo: MarketingStrategyInfo | null,
-  funnelParams: {
-    tofu_percentage: number,
-    mofu_percentage: number,
-    bofu_percentage: number
-  },
   marketingCosts: any[]
 }> => {
   try {
@@ -27,17 +22,6 @@ export const fetchMarketingInfo = async (businessId: string): Promise<{
       throw error;
     }
 
-    // Get funnel distribution params
-    const { data: paramsData, error: paramsError } = await supabase
-      .from('business_parameters')
-      .select('tofu_percentage, mofu_percentage, bofu_percentage')
-      .eq('business_id', businessId)
-      .maybeSingle();
-    
-    if (paramsError) {
-      throw paramsError;
-    }
-    
     // Get marketing costs
     const { data: costsData, error: costsError } = await supabase
       .from('marketing_costs')
@@ -50,11 +34,6 @@ export const fetchMarketingInfo = async (businessId: string): Promise<{
     
     return {
       marketingInfo: data,
-      funnelParams: {
-        tofu_percentage: paramsData?.tofu_percentage || 40,
-        mofu_percentage: paramsData?.mofu_percentage || 30,
-        bofu_percentage: paramsData?.bofu_percentage || 30,
-      },
       marketingCosts: costsData || []
     };
   } catch (error: any) {
@@ -73,11 +52,6 @@ export const saveMarketingStrategy = async (
     channels: string[],
     budget: number,
     ad_cost_percentage: number,
-  },
-  funnelData: {
-    tofu_percentage: number,
-    mofu_percentage: number,
-    bofu_percentage: number,
   }
 ): Promise<MarketingStrategyInfo | null> => {
   try {
@@ -117,20 +91,6 @@ export const saveMarketingStrategy = async (
       }
 
       result = data?.[0] || null;
-    }
-    
-    // Save funnel distribution parameters
-    const { error: paramsError } = await supabase
-      .from('business_parameters')
-      .upsert({
-        business_id: businessId,
-        ...funnelData
-      }, {
-        onConflict: 'business_id'
-      });
-    
-    if (paramsError) {
-      throw paramsError;
     }
 
     return result;

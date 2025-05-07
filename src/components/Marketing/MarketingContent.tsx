@@ -1,100 +1,83 @@
 
-import { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { MarketingForm } from './MarketingForm';
+import { Card, CardContent } from "@/components/ui/card";
 import { useMarketingStrategy } from '@/hooks/useMarketingStrategy';
-import { useBusinesses } from '@/hooks/useBusinesses';
 import { useMarketInfo } from '@/hooks/useMarketInfo';
-import MarketingStats from '@/components/Marketing/MarketingStats';
-import MarketingLoading from '@/components/Marketing/MarketingLoading';
-import MarketingExportOptions from '@/components/Marketing/MarketingExportOptions';
-import MarketingTabs from '@/components/Marketing/MarketingTabs';
-import { toast } from 'sonner';
+import LoadingSpinner from '@/components/shared/LoadingSpinner';
+import { MarketingChannelsSection } from './MarketingChannelsSection';
+import MarketingROIAnalysis from './ROIAnalysis/MarketROIAnalysis';
+import MarketingChannelPerformance from './ChannelPerformance';
 
 interface MarketingContentProps {
   selectedBusinessId: string;
 }
 
 const MarketingContent = ({ selectedBusinessId }: MarketingContentProps) => {
-  const { businesses } = useBusinesses();
-  const selectedBusiness = businesses.find(b => b.id === selectedBusinessId);
-  
-  // استدعاء معلومات السوق لربطها مع استراتيجيات التسويق
-  const { loading: loadingMarketInfo, formData: marketData } = useMarketInfo({ businessId: selectedBusinessId });
-  
   const {
-    loading: loadingMarketing,
+    loading,
     saving,
-    marketingCosts,
     formData,
+    marketingCosts,
     handleSaveStrategy,
     handleAddCost,
     handleUpdateCost,
     handleDeleteCost,
     updateFormData,
     handleChannelToggle,
-    updateFunnelPercentage,
   } = useMarketingStrategy(selectedBusinessId);
-
-  // إظهار تحميل الصفحة إذا كان أي من البيانات قيد التحميل
-  if (loadingMarketing || loadingMarketInfo) {
-    return <MarketingLoading />;
-  }
-
-  // حساب إجمالي التكاليف التسويقية
-  const calculateTotalMarketingCosts = () => {
-    return marketingCosts.reduce((acc, cost) => acc + cost.cost, 0);
+  
+  const { formData: marketData } = useMarketInfo({ businessId: selectedBusinessId });
+  
+  const [showSuccess, setShowSuccess] = useState(false);
+  
+  const handleSave = async () => {
+    const success = await handleSaveStrategy();
+    if (success) {
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 3000);
+    }
   };
   
-  // حساب الإيرادات المتوقعة
-  const calculateExpectedRevenue = () => {
-    return formData.ad_cost_percentage > 0 
-      ? (formData.budget * 100) / formData.ad_cost_percentage 
-      : 0;
-  };
-
-  // حساب الحصة السوقية المتوقعة بناءً على نفقات التسويق
-  const calculateMarketShareImpact = () => {
-    const currentMarketShare = marketData.market_share || 0;
-    const marketSize = marketData.market_size || 1;
-    
-    // حساب التأثير المتوقع على الحصة السوقية (تقدير تقريبي)
-    const marketingIntensity = formData.budget / (marketSize * 0.01); // نسبة كثافة التسويق
-    const expectedGrowth = marketingIntensity * 0.05; // نمو متوقع بنسبة 5% لكل زيادة بنسبة 1% في كثافة التسويق
-    
-    return {
-      current: currentMarketShare,
-      expected: Math.min(currentMarketShare * (1 + expectedGrowth), 100),
-      competitors: 100 - currentMarketShare
-    };
-  };
-
+  if (loading) {
+    return (
+      <Card>
+        <CardContent className="flex justify-center items-center h-36 p-6">
+          <LoadingSpinner size="medium" />
+        </CardContent>
+      </Card>
+    );
+  }
+  
   return (
     <div className="space-y-6">
-      {/* إحصائيات التسويق */}
-      <MarketingStats 
-        totalBudget={formData.budget}
-        costsTotal={calculateTotalMarketingCosts()}
+      <MarketingForm
+        budget={formData.budget}
         adCostPercentage={formData.ad_cost_percentage}
-        expectedRevenue={calculateExpectedRevenue()}
-      />
-      
-      {/* علامات تبويب إدارة التسويق */}
-      <MarketingTabs 
-        formData={formData}
+        onBudgetChange={(value) => updateFormData('budget', value)}
+        onAdCostPercentageChange={(value) => updateFormData('ad_cost_percentage', value)}
+        onSave={handleSave}
         saving={saving}
-        marketingCosts={marketingCosts}
-        updateFormData={updateFormData}
-        handleChannelToggle={handleChannelToggle}
-        updateFunnelPercentage={updateFunnelPercentage}
-        handleSaveStrategy={handleSaveStrategy}
-        handleAddCost={handleAddCost}
-        handleUpdateCost={handleUpdateCost}
-        handleDeleteCost={handleDeleteCost}
-        marketData={marketData}
-        calculateMarketShareImpact={calculateMarketShareImpact}
+        showSuccess={showSuccess}
       />
       
-      {/* خيارات التصدير والطباعة */}
-      <MarketingExportOptions businessName={selectedBusiness?.name} />
+      <MarketingChannelsSection
+        selectedChannels={formData.channels}
+        onChannelToggle={handleChannelToggle}
+      />
+      
+      <div className="grid grid-cols-1 gap-6">
+        <MarketingChannelPerformance 
+          selectedChannels={formData.channels}
+          marketData={marketData}
+        />
+        
+        <MarketingROIAnalysis 
+          budget={formData.budget} 
+          adCostPercentage={formData.ad_cost_percentage}
+          marketData={marketData}
+        />
+      </div>
     </div>
   );
 };

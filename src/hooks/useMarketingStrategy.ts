@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { toast } from "sonner";
 import { MarketingStrategyInfo, MarketingFormData, UseMarketingStrategyResult, MarketingCost } from "@/types/marketing";
@@ -8,7 +9,7 @@ import {
   updateMarketingCost, 
   deleteMarketingCost 
 } from "@/services/marketingService";
-import { updateFormDataField, toggleChannelInArray, updateFunnelStagePercentage } from "@/utils/marketingUtils";
+import { updateFormDataField, toggleChannelInArray } from "@/utils/marketingUtils";
 
 export const useMarketingStrategy = (businessId: string): UseMarketingStrategyResult => {
   const [loading, setLoading] = useState(true);
@@ -20,9 +21,6 @@ export const useMarketingStrategy = (businessId: string): UseMarketingStrategyRe
     budget: 0,
     ad_cost_percentage: 0,
     channels: [],
-    tofu_percentage: 40,
-    mofu_percentage: 30,
-    bofu_percentage: 30,
   });
 
   // Fetch marketing strategy data when businessId changes
@@ -32,7 +30,7 @@ export const useMarketingStrategy = (businessId: string): UseMarketingStrategyRe
       
       setLoading(true);
       try {
-        const { marketingInfo, funnelParams, marketingCosts } = await fetchMarketingInfo(businessId);
+        const { marketingInfo, marketingCosts } = await fetchMarketingInfo(businessId);
         
         setMarketingInfo(marketingInfo);
         setMarketingCosts(marketingCosts);
@@ -41,9 +39,6 @@ export const useMarketingStrategy = (businessId: string): UseMarketingStrategyRe
           budget: marketingInfo?.budget || 0,
           ad_cost_percentage: marketingInfo?.ad_cost_percentage || 0,
           channels: marketingInfo?.channels || [],
-          tofu_percentage: funnelParams.tofu_percentage,
-          mofu_percentage: funnelParams.mofu_percentage,
-          bofu_percentage: funnelParams.bofu_percentage,
         });
       } catch (error) {
         // Error is already handled in the service
@@ -70,11 +65,6 @@ export const useMarketingStrategy = (businessId: string): UseMarketingStrategyRe
           channels: formData.channels,
           budget: formData.budget,
           ad_cost_percentage: formData.ad_cost_percentage,
-        },
-        {
-          tofu_percentage: formData.tofu_percentage,
-          mofu_percentage: formData.mofu_percentage,
-          bofu_percentage: formData.bofu_percentage,
         }
       );
       
@@ -154,10 +144,6 @@ export const useMarketingStrategy = (businessId: string): UseMarketingStrategyRe
       channels: toggleChannelInArray(prev.channels, channelId)
     }));
   };
-
-  const updateFunnelPercentage = (stage: string, value: number) => {
-    setFormData(prev => updateFunnelStagePercentage(prev, stage, value));
-  };
   
   return {
     loading,
@@ -171,7 +157,6 @@ export const useMarketingStrategy = (businessId: string): UseMarketingStrategyRe
     handleDeleteCost,
     updateFormData,
     handleChannelToggle,
-    updateFunnelPercentage,
   };
 };
 

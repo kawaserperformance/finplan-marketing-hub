@@ -29,15 +29,8 @@ export interface MarketingStrategyInfo {
   updated_at: string;
 }
 
-// معلومات القمع التسويقي
-export interface MarketingFunnelParams {
-  tofu_percentage: number;
-  mofu_percentage: number;
-  bofu_percentage: number;
-}
-
 // بيانات نموذج استراتيجية التسويق
-export interface MarketingFormData extends MarketingFunnelParams {
+export interface MarketingFormData {
   budget: number;
   ad_cost_percentage: number;
   channels: string[];
@@ -68,7 +61,6 @@ export interface UseMarketingStrategyResult {
   handleDeleteCost: (id: string) => Promise<void>;
   updateFormData: (field: keyof MarketingFormData, value: any) => void;
   handleChannelToggle: (channelId: string) => void;
-  updateFunnelPercentage: (stage: string, value: number) => void;
 }
 
 // بيانات تكامل السوق
