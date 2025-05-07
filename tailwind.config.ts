@@ -58,6 +58,16 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // إضافة ألوان العلامة التجارية بشكل مباشر
+        brand: {
+          green: "#29e45c",
+          navy: "#03062f",
+          white: "#fdfdfd",
+          purple: "#3e3f5f",
+          gray: "#c1c1cb",
+          yellow: "#ffde59",
+          red: "#c60c0c"
+        }
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -74,3 +84,4 @@ export default {
   },
   plugins: [require("tailwindcss-animate")],
 } satisfies Config;
+
