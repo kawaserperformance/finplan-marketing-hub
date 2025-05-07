@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import MarketingPageHeader from '@/components/Marketing/MarketingPageHeader';
 import MarketingBusinessSelector from '@/components/Marketing/MarketingBusinessSelector';
 import MarketingContent from '@/components/Marketing/MarketingContent';
