@@ -73,7 +73,7 @@ const Dashboard = () => {
 
   return (
     <TooltipProvider>
-      <div className="space-y-6 animate-fade-in px-2 md:px-0">
+      <div className="space-y-6 animate-fade-in px-2 md:px-0 w-full">
         <DashboardHeader userName={userName} />
         
         <BusinessSection businessList={businesses} loading={false} />

@@ -1,4 +1,3 @@
-
 import React, { Suspense, lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -15,7 +14,7 @@ import Register from "@/pages/Register";
 import NotFound from "@/pages/NotFound";
 
 // Lazily loaded pages
-const Dashboard = lazy(() => import("@/pages/Dashboard"));
+const Dashboard = lazy(() => import("@/pages/Dashboard/Dashboard"));
 const Products = lazy(() => import("@/pages/Dashboard/Products"));
 const Market = lazy(() => import("@/pages/Dashboard/Market"));
 const Financial = lazy(() => import("@/pages/Dashboard/Financial"));
