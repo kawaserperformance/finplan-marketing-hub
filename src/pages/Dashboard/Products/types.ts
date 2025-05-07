@@ -19,6 +19,11 @@ export interface NewProduct {
   cost: number;
 }
 
+export interface Business {
+  id: string;
+  name: string;
+}
+
 export const calculateProfitMargin = (price: number, cost: number): number => {
   if (price === 0) return 0;
   return ((price - cost) / price) * 100;

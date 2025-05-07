@@ -17,7 +17,7 @@ interface ProductsContentProps {
   sortDirection: 'asc' | 'desc';
   onSort: (field: keyof ProductService) => void;
   onEdit: (product: ProductService) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: string) => Promise<boolean>;
   onAddClick: () => void;
 }
 
@@ -63,6 +63,7 @@ const ProductsContent: React.FC<ProductsContentProps> = ({
             onSort={onSort}
             onEdit={onEdit}
             onDelete={onDelete}
+            formatCurrency={(amount) => `${amount}`} // Placeholder, will be updated by parent
           />
         )}
       </CardContent>

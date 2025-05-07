@@ -27,7 +27,13 @@ export const useProducts = (selectedBusinessId: string) => {
           throw error;
         }
 
-        setProducts(data || []);
+        // Ensure the type field is properly cast to the expected union type
+        const typedData = (data || []).map(item => ({
+          ...item,
+          type: (item.type === 'منتج' || item.type === 'خدمة') ? item.type : 'منتج'
+        })) as ProductService[];
+
+        setProducts(typedData);
       } catch (error: any) {
         toast.error(`خطأ في جلب المنتجات والخدمات: ${error.message}`);
       } finally {
@@ -61,8 +67,16 @@ export const useProducts = (selectedBusinessId: string) => {
         throw error;
       }
 
+      // Ensure the type field is properly cast
+      const newProductWithType = {
+        ...data[0],
+        type: (data[0].type === 'منتج' || data[0].type === 'خدمة') 
+          ? data[0].type 
+          : 'منتج'
+      } as ProductService;
+
       toast.success('تمت إضافة المنتج/الخدمة بنجاح');
-      setProducts([data[0], ...products]);
+      setProducts([newProductWithType, ...products]);
       return true;
     } catch (error: any) {
       toast.error(`خطأ في إضافة المنتج/الخدمة: ${error.message}`);
@@ -110,26 +124,23 @@ export const useProducts = (selectedBusinessId: string) => {
   };
 
   const deleteProduct = async (id: string) => {
-    if (confirm('هل أنت متأكد من حذف هذا المنتج/الخدمة؟')) {
-      try {
-        const { error } = await supabase
-          .from('products_services')
-          .delete()
-          .eq('id', id);
+    try {
+      const { error } = await supabase
+        .from('products_services')
+        .delete()
+        .eq('id', id);
 
-        if (error) {
-          throw error;
-        }
-
-        toast.success('تم حذف المنتج/الخدمة بنجاح');
-        setProducts(products.filter(p => p.id !== id));
-        return true;
-      } catch (error: any) {
-        toast.error(`خطأ في حذف المنتج/الخدمة: ${error.message}`);
-        return false;
+      if (error) {
+        throw error;
       }
+
+      toast.success('تم حذف المنتج/الخدمة بنجاح');
+      setProducts(products.filter(p => p.id !== id));
+      return true;
+    } catch (error: any) {
+      toast.error(`خطأ في حذف المنتج/الخدمة: ${error.message}`);
+      return false;
     }
-    return false;
   };
 
   const handleSort = (field: keyof ProductService) => {

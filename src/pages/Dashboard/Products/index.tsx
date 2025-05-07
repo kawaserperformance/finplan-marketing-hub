@@ -155,6 +155,7 @@ const Products = () => {
       
       <ProductFormDialog
         open={formDialogOpen}
+        onOpenChange={setFormDialogOpen}
         onClose={() => setFormDialogOpen(false)}
         onSave={handleSaveProduct}
         product={selectedProduct}

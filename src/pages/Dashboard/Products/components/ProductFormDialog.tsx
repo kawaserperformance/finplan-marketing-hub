@@ -12,14 +12,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ProductService, NewProduct } from "../types";
-import { calculateProfitMargin } from "../utils";
+import { calculateProfitMargin } from "../types";
 
 interface ProductFormDialogProps {
   open: boolean;
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange: (open: boolean) => void;
   onClose: () => void;
   product: ProductService | null;
-  onSave: (product: NewProduct) => Promise<boolean> | boolean;
+  onSave: (product: NewProduct) => Promise<boolean>;
 }
 
 const emptyProduct: NewProduct = {
@@ -68,7 +68,7 @@ const ProductFormDialog: React.FC<ProductFormDialogProps> = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange || onClose}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px] animate-scale-in">
         <DialogHeader>
           <DialogTitle>{product ? 'تحرير المنتج/الخدمة' : 'إضافة منتج/خدمة جديد'}</DialogTitle>
