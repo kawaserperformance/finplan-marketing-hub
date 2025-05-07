@@ -53,7 +53,7 @@ const MarketingChannelPerformance = ({ selectedChannels, marketData }: Marketing
 
   return (
     <Card className="mb-6">
-      <CardHeader>
+      <CardHeader className="bg-gradient-to-r from-primary/10 to-transparent">
         <div className="flex items-center space-x-2 space-x-reverse">
           <Activity className="h-5 w-5 text-primary" />
           <CardTitle>أداء القنوات التسويقية</CardTitle>
@@ -62,8 +62,8 @@ const MarketingChannelPerformance = ({ selectedChannels, marketData }: Marketing
           تحليل مقارن لأداء القنوات التسويقية المختارة
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        {marketData && <MarketDataAlert marketData={marketData} />}
+      <CardContent className="p-6">
+        {marketData && <MarketDataAlert marketData={marketData} className="mb-6" />}
         
         <MetricsCards 
           totalImpressions={totalImpressions}
@@ -71,27 +71,27 @@ const MarketingChannelPerformance = ({ selectedChannels, marketData }: Marketing
           averageConversionRate={averageConversionRate}
         />
         
-        <Tabs defaultValue="performance" className="mt-6">
-          <TabsList className="mb-4">
+        <Tabs defaultValue="performance" className="mt-8">
+          <TabsList className="mb-6">
             <TabsTrigger value="performance">أداء القنوات</TabsTrigger>
             <TabsTrigger value="costs">تحليل التكلفة</TabsTrigger>
             <TabsTrigger value="trends">تطور الأداء</TabsTrigger>
           </TabsList>
           
-          <TabsContent value="performance">
+          <TabsContent value="performance" className="pt-2">
             <PerformanceTab chartData={chartData} conversionRates={conversionRates} />
           </TabsContent>
           
-          <TabsContent value="costs">
+          <TabsContent value="costs" className="pt-2">
             <CostsTab costAnalysisData={costAnalysisData} chartData={chartData} />
           </TabsContent>
           
-          <TabsContent value="trends">
+          <TabsContent value="trends" className="pt-2">
             <TrendsTab trendsData={trendsData} />
           </TabsContent>
         </Tabs>
         
-        <CompetitorInfo marketData={marketData} />
+        {marketData && <CompetitorInfo marketData={marketData} className="mt-8" />}
       </CardContent>
     </Card>
   );

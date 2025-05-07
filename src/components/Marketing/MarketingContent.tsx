@@ -8,6 +8,7 @@ import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import MarketingROIAnalysis from './ROIAnalysis/MarketROIAnalysis';
 import MarketingChannelPerformance from './ChannelPerformance';
 import MarketingChannelSelector from './MarketingChannelSelector';
+import MarketingTabs from './MarketingTabs';
 import { TrendingUp } from 'lucide-react';
 
 interface MarketingContentProps {
@@ -40,6 +41,29 @@ const MarketingContent = ({ selectedBusinessId }: MarketingContentProps) => {
     }
   };
   
+  // Calculate market share impact (simplified example)
+  const calculateMarketShareImpact = () => {
+    const currentMarketShare = marketData?.market_share || 5;
+    const competitorsShare = marketData?.competitors_share || 40;
+    const marketingEffectiveness = (formData.budget / 10000) * 2; // Simple formula for example
+    
+    return {
+      current: currentMarketShare,
+      expected: Math.min(currentMarketShare + marketingEffectiveness, 100 - competitorsShare),
+      competitors: competitorsShare
+    };
+  };
+  
+  const updateFunnelPercentage = (stage: string, value: number) => {
+    if (stage === 'tofu') {
+      updateFormData('tofu_percentage', value);
+    } else if (stage === 'mofu') {
+      updateFormData('mofu_percentage', value);
+    } else if (stage === 'bofu') {
+      updateFormData('bofu_percentage', value);
+    }
+  };
+  
   if (loading) {
     return (
       <Card>
@@ -51,47 +75,51 @@ const MarketingContent = ({ selectedBusinessId }: MarketingContentProps) => {
   }
   
   return (
-    <div className="space-y-6">
-      <MarketingForm
-        budget={formData.budget}
-        adCostPercentage={formData.ad_cost_percentage}
-        onBudgetChange={(value) => updateFormData('budget', value)}
-        onAdCostPercentageChange={(value) => updateFormData('ad_cost_percentage', value)}
-        onSave={handleSave}
-        saving={saving}
-        showSuccess={showSuccess}
-      />
-      
-      <Card className="overflow-hidden border border-border shadow-sm">
-        <CardHeader className="bg-gradient-to-r from-primary/10 to-transparent">
-          <div className="flex items-center space-x-2 space-x-reverse">
-            <TrendingUp className="h-5 w-5 text-primary" />
-            <CardTitle>القنوات التسويقية</CardTitle>
-          </div>
-          <CardDescription>
-            اختر القنوات التسويقية التي ستستخدمها في حملتك الإعلانية
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-6">
-          <MarketingChannelSelector
-            selectedChannels={formData.channels}
-            onChannelToggle={handleChannelToggle}
-          />
-        </CardContent>
-      </Card>
-      
-      <div className="grid grid-cols-1 gap-6">
-        <MarketingChannelPerformance 
-          selectedChannels={formData.channels}
-          marketData={marketData}
+    <div className="space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <MarketingForm
+          budget={formData.budget}
+          adCostPercentage={formData.ad_cost_percentage}
+          onBudgetChange={(value) => updateFormData('budget', value)}
+          onAdCostPercentageChange={(value) => updateFormData('ad_cost_percentage', value)}
+          onSave={handleSave}
+          saving={saving}
+          showSuccess={showSuccess}
         />
         
-        <MarketingROIAnalysis 
-          budget={formData.budget} 
-          adCostPercentage={formData.ad_cost_percentage}
-          marketData={marketData}
-        />
+        <Card className="overflow-hidden border border-border shadow-sm">
+          <CardHeader className="bg-gradient-to-r from-primary/10 to-transparent">
+            <div className="flex items-center space-x-2 space-x-reverse">
+              <TrendingUp className="h-5 w-5 text-primary" />
+              <CardTitle>القنوات التسويقية</CardTitle>
+            </div>
+            <CardDescription>
+              اختر القنوات التسويقية التي ستستخدمها في حملتك الإعلانية
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-6">
+            <MarketingChannelSelector
+              selectedChannels={formData.channels}
+              onChannelToggle={handleChannelToggle}
+            />
+          </CardContent>
+        </Card>
       </div>
+      
+      <MarketingTabs
+        formData={formData}
+        saving={saving}
+        marketingCosts={marketingCosts}
+        updateFormData={updateFormData}
+        handleChannelToggle={handleChannelToggle}
+        updateFunnelPercentage={updateFunnelPercentage}
+        handleSaveStrategy={handleSaveStrategy}
+        handleAddCost={handleAddCost}
+        handleUpdateCost={handleUpdateCost}
+        handleDeleteCost={handleDeleteCost}
+        marketData={marketData}
+        calculateMarketShareImpact={calculateMarketShareImpact}
+      />
     </div>
   );
 };

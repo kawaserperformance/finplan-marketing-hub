@@ -29,7 +29,7 @@ export const FunnelDistributionChart = ({
   ];
 
   return (
-    <Card className="overflow-hidden border border-border shadow-sm hover:shadow-md transition-all">
+    <Card className="overflow-hidden border border-border shadow-sm hover:shadow-md transition-all h-full">
       <CardHeader className="bg-gradient-to-r from-primary/10 to-transparent">
         <div className="flex items-center space-x-2 space-x-reverse">
           <PieChart className="h-5 w-5 text-primary" />
@@ -40,18 +40,22 @@ export const FunnelDistributionChart = ({
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6">
-        <FunnelPieChart
-          data={data}
-          hasError={hasError}
-          footer={!readOnly && onFunnelPercentageChange && (
-            <FunnelSliders
-              tofuPercentage={tofuPercentage}
-              mofuPercentage={mofuPercentage}
-              bofuPercentage={bofuPercentage}
-              onFunnelPercentageChange={onFunnelPercentageChange}
-            />
-          )}
-        />
+        <div className="h-[320px] w-full">
+          <FunnelPieChart
+            data={data}
+            hasError={hasError}
+            footer={!readOnly && onFunnelPercentageChange && (
+              <div className="mt-6">
+                <FunnelSliders
+                  tofuPercentage={tofuPercentage}
+                  mofuPercentage={mofuPercentage}
+                  bofuPercentage={bofuPercentage}
+                  onFunnelPercentageChange={onFunnelPercentageChange}
+                />
+              </div>
+            )}
+          />
+        </div>
       </CardContent>
     </Card>
   );

@@ -61,51 +61,54 @@ const PieChartDisplay = ({ data, hasError = false }: PieChartDisplayProps) => {
         mofu: { label: "منتصف القمع (MOFU)", color: "#03062f" },
         bofu: { label: "أسفل القمع (BOFU)", color: "#ffde59" },
       }}
+      className="h-full w-full"
     >
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-          <Pie
-            data={data}
-            cx="50%"
-            cy="50%"
-            labelLine={false}
-            label={renderCustomizedLabel}
-            outerRadius={100}
-            innerRadius={60}
-            fill="#8884d8"
-            dataKey="value"
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            animationDuration={1500}
-            animationBegin={0}
-            animationEasing="ease-out"
-          >
-            {data.map((entry, index) => (
-              <Cell 
-                key={`cell-${index}`} 
-                fill={entry.color}
-                stroke={hasError ? "#ef4444" : "#fff"}
-                strokeWidth={activeIndex === index ? 2 : 1}
-                style={{
-                  filter: activeIndex === index ? 'drop-shadow(0px 0px 4px rgba(0, 0, 0, 0.3))' : 'none',
-                  cursor: 'pointer',
-                  transition: 'filter 0.3s'
-                }}
-              />
-            ))}
-          </Pie>
-          <ChartTooltip
-            content={
-              <ChartTooltipContent 
-                formatter={(value, name, props) => [
-                  `${value}%`, 
-                  props.payload.name
-                ]}
-              />
-            }
-          />
-        </PieChart>
-      </ResponsiveContainer>
+      <div className="h-[280px] w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart margin={{ top: 20, right: 20, left: 20, bottom: 20 }}>
+            <Pie
+              data={data}
+              cx="50%"
+              cy="50%"
+              labelLine={false}
+              label={renderCustomizedLabel}
+              outerRadius={90}
+              innerRadius={50}
+              fill="#8884d8"
+              dataKey="value"
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
+              animationDuration={1500}
+              animationBegin={0}
+              animationEasing="ease-out"
+            >
+              {data.map((entry, index) => (
+                <Cell 
+                  key={`cell-${index}`} 
+                  fill={entry.color}
+                  stroke={hasError ? "#ef4444" : "#fff"}
+                  strokeWidth={activeIndex === index ? 2 : 1}
+                  style={{
+                    filter: activeIndex === index ? 'drop-shadow(0px 0px 4px rgba(0, 0, 0, 0.3))' : 'none',
+                    cursor: 'pointer',
+                    transition: 'filter 0.3s'
+                  }}
+                />
+              ))}
+            </Pie>
+            <ChartTooltip
+              content={
+                <ChartTooltipContent 
+                  formatter={(value, name, props) => [
+                    `${value}%`, 
+                    props.payload.name
+                  ]}
+                />
+              }
+            />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
     </ChartContainer>
   );
 };

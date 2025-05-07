@@ -17,7 +17,7 @@ const Marketing = () => {
 
   if (loadingBusinesses) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-8 px-2 md:px-4">
         <MarketingPageHeader />
         <MarketingLoading />
       </div>
@@ -25,7 +25,7 @@ const Marketing = () => {
   }
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-8 px-2 md:px-4 animate-fade-in pb-10">
       <MarketingPageHeader />
 
       {businesses.length === 0 ? (
@@ -41,7 +41,9 @@ const Marketing = () => {
           </Card>
           
           {selectedBusinessId && (
-            <MarketingContent selectedBusinessId={selectedBusinessId} />
+            <div className="mt-8">
+              <MarketingContent selectedBusinessId={selectedBusinessId} />
+            </div>
           )}
         </>
       )}
