@@ -11,9 +11,17 @@ import { BreakEvenStats } from '@/components/BreakEvenAnalysis/BreakEvenStats';
 import { BreakEvenSensitivityAnalysis } from '@/components/BreakEvenAnalysis/BreakEvenSensitivityAnalysis';
 import { NoBusinessWarning } from '@/components/BreakEvenAnalysis/NoBusinessWarning';
 import { ArrowDown, Calculator, LineChart, TrendingUp } from 'lucide-react';
+import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
 
 const BreakEvenAnalysisContent = () => {
-  const { loading, businesses } = useBreakEven();
+  const { 
+    loading, 
+    businesses, 
+    breakEvenPoint, 
+    breakEvenRevenue, 
+    breakEvenData 
+  } = useBreakEven();
+  const { format: formatCurrency } = useCurrencyFormat();
   const [activeTab, setActiveTab] = useState('chart');
 
   if (loading) {
@@ -58,9 +66,19 @@ const BreakEvenAnalysisContent = () => {
 
             <TabsContent value="chart" className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <BreakEvenStats />
+                <BreakEvenStats 
+                  breakEvenPoint={breakEvenPoint}
+                  breakEvenRevenue={breakEvenRevenue}
+                  breakEvenData={breakEvenData}
+                  formatCurrency={formatCurrency}
+                />
               </div>
-              <BreakEvenChartSection />
+              <BreakEvenChartSection 
+                breakEvenPoint={breakEvenPoint}
+                breakEvenRevenue={breakEvenRevenue}
+                breakEvenData={breakEvenData}
+                formatCurrency={formatCurrency}
+              />
             </TabsContent>
 
             <TabsContent value="calculator" className="space-y-6">
@@ -68,7 +86,12 @@ const BreakEvenAnalysisContent = () => {
             </TabsContent>
 
             <TabsContent value="analysis" className="space-y-6">
-              <BreakEvenSensitivityAnalysis />
+              <BreakEvenSensitivityAnalysis 
+                breakEvenPoint={breakEvenPoint}
+                breakEvenRevenue={breakEvenRevenue}
+                breakEvenData={breakEvenData}
+                formatCurrency={formatCurrency}
+              />
             </TabsContent>
           </Tabs>
         </CardContent>
