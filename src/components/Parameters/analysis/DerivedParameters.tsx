@@ -38,3 +38,5 @@ export const DerivedParameters = ({ derivedMetrics }: DerivedParametersProps) =>
     </div>
   );
 };
+
+export default DerivedParameters;

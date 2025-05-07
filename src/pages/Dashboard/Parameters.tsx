@@ -5,9 +5,8 @@ import { toast } from "sonner";
 
 // استيراد المكونات الأساسية
 import ParametersHeader from "@/components/Parameters/layout/ParametersHeader";
-import ParametersLoadingState from "@/components/Parameters/layout/ParametersLoadingState";
+import { LoadingContainer } from "@/components/shared/LoadingStates";
 import NoBusinessesState from "@/components/Parameters/layout/NoBusinessesState";
-import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import FinancialBusinessSelector from "@/components/Financial/FinancialBusinessSelector";
 
 // استيراد الخطافات (Hooks)
@@ -105,12 +104,7 @@ const Parameters = () => {
     }
   };
 
-  // حالات عرض مختلفة للصفحة
-  if (loading && businesses.length === 0) {
-    return <ParametersLoadingState />;
-  }
-
-  if (businesses.length === 0) {
+  if (businesses.length === 0 && !loading) {
     return <NoBusinessesState />;
   }
 
@@ -124,10 +118,8 @@ const Parameters = () => {
         descriptionText="اختر النشاط التجاري لعرض وإدارة المعلمات الحسابية"
       />
       
-      {loading ? (
-        <ParametersLoadingState />
-      ) : (
-        <Suspense fallback={<LoadingSpinner size="medium" className="py-12" />}>
+      <LoadingContainer loading={loading}>
+        <Suspense fallback={<LoadingContainer loading={true} loadingText="جاري تحميل المحتوى..." />}>
           <ParametersContent
             activeTab={activeTab}
             setActiveTab={setActiveTab}
@@ -141,7 +133,7 @@ const Parameters = () => {
             onSave={handleSaveClick}
           />
         </Suspense>
-      )}
+      </LoadingContainer>
     </div>
   );
 };

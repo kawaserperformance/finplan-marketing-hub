@@ -34,7 +34,7 @@ const ParametersTabs: React.FC<ParametersTabsProps> = ({
           <TabsTrigger value="marketing" className="text-sm md:text-base">معلمات التسويق</TabsTrigger>
         </TabsList>
         
-        <TabsContent value="basic" className="space-y-6">
+        <TabsContent value="basic">
           <Suspense fallback={<LoadingSpinner size="medium" className="py-12" />}>
             <BasicParametersTab
               formData={formData}
@@ -46,7 +46,7 @@ const ParametersTabs: React.FC<ParametersTabsProps> = ({
           </Suspense>
         </TabsContent>
         
-        <TabsContent value="marketing" className="space-y-6">
+        <TabsContent value="marketing">
           <Suspense fallback={<LoadingSpinner size="medium" className="py-12" />}>
             <MarketingParametersTab
               formData={formData}

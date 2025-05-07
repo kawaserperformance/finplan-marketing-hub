@@ -15,7 +15,7 @@ import LoadingSpinner from "@/components/shared/LoadingSpinner";
 // تحميل المكونات بشكل كسول
 const EmptyAnalysisState = lazy(() => import('./analysis/EmptyAnalysisState').then(module => ({ default: module.EmptyAnalysisState })));
 const AnalysisCards = lazy(() => import('./analysis/AnalysisCards'));
-const DerivedParametersWrapper = lazy(() => import('./analysis/DerivedParametersWrapper'));
+const DerivedParameters = lazy(() => import('./analysis/DerivedParameters').then(module => ({ default: module.DerivedParameters })));
 
 interface ParameterAnalysisProps {
   formData: BusinessParametersFormData;
@@ -89,11 +89,11 @@ const ParameterAnalysis = ({ formData }: ParameterAnalysisProps) => {
             
             <Separator />
             
-            <DerivedParametersWrapper
-              monthlySales={derivedMetrics.monthlySales}
-              monthlyDirectCosts={derivedMetrics.monthlyDirectCosts}
-              profitMarginPercentage={derivedMetrics.profitMarginPercentage}
-            />
+            <Suspense fallback={<LoadingSpinner size="small" className="h-24" />}>
+              <DerivedParameters 
+                derivedMetrics={derivedMetrics}
+              />
+            </Suspense>
           </div>
         )}
       </CardContent>

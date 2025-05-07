@@ -10,12 +10,10 @@ export { default as ParameterProgress } from './ParameterProgress';
 
 // Analysis components
 export * from './analysis/EmptyAnalysisState';
-export * from './analysis/PricingBreakEvenCard';
-export * from './analysis/ProfitInvestmentCard';
-export * from './analysis/DerivedParameters';
 export * from './analysis/BreakEvenChart';
 export * from './analysis/CostDistributionChart';
 export * from './analysis/InvestmentReturnChart';
+export * from './analysis/DerivedParameters';
 
 // Tips components
 export * from './tips/ParameterTips';

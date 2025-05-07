@@ -56,9 +56,7 @@ const ParametersContent: React.FC<ParametersContentProps> = ({
       </div>
       
       <div className="lg:col-span-1">
-        <Suspense fallback={<LoadingSpinner size="small" className="w-full py-8" />}>
-          <ParameterAnalysis formData={formData} />
-        </Suspense>
+        <ParameterAnalysis formData={formData} />
       </div>
     </div>
   );

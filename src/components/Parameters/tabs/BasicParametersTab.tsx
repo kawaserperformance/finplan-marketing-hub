@@ -4,11 +4,11 @@ import ParameterProgress from "@/components/Parameters/ParameterProgress";
 import ParameterPresets from "@/components/Parameters/tools/ParameterPresets";
 import ParameterTips from "@/components/Parameters/tips/ParameterTips";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
+import { BasicParameters } from "@/components/Parameters";
 import { BusinessParametersFormData, ValidationErrors } from "@/hooks/useBusinessParametersForm";
 
 // تحميل المكونات بشكل كسول
-const BasicParametersForm = lazy(() => import("./BasicParametersForm"));
-const BasicParametersCharts = lazy(() => import("./BasicParametersCharts"));
+const AnalysisCharts = lazy(() => import("./BasicParametersCharts"));
 const InvestmentReturnSection = lazy(() => import("./InvestmentReturnSection"));
 
 interface BasicParametersTabProps {
@@ -30,14 +30,12 @@ const BasicParametersTab: React.FC<BasicParametersTabProps> = ({
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <Suspense fallback={<LoadingSpinner size="medium" className="h-64" />}>
-            <BasicParametersForm 
-              formData={formData} 
-              errors={errors}
-              setFormData={setFormData}
-              updateFormData={updateFormData}
-            />
-          </Suspense>
+          <BasicParameters 
+            formData={formData} 
+            errors={errors}
+            setFormData={setFormData}
+            updateFormData={updateFormData}
+          />
         </div>
         <div>
           <div className="space-y-6">
@@ -59,7 +57,7 @@ const BasicParametersTab: React.FC<BasicParametersTabProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
-            <BasicParametersCharts 
+            <AnalysisCharts 
               monthlyUnits={formData.monthly_units}
               unitDirectCost={formData.unit_direct_cost}
               monthlyFixedCost={formData.monthly_fixed_cost}
