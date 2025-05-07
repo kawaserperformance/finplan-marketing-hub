@@ -11,6 +11,16 @@ import EmptyBusinessState from './EmptyBusinessState';
 import LoadingState from './LoadingState';
 import { useBusinesses } from '@/contexts/BusinessesContext';
 import { toast } from 'sonner';
+import { Business } from '@/types/business';
+
+interface CompetitorFormData {
+  name: string;
+  pricing: number;
+  quality: number;
+  marketing: number;
+  innovation: number;
+  customerService: number;
+}
 
 const CompetitorAnalysis = () => {
   const { user } = useAuth();
@@ -19,12 +29,13 @@ const CompetitorAnalysis = () => {
   
   const { 
     competitors, 
-    saveCompetitor,
+    setCompetitors,
     loading,
-    error
+    saving,
+    saveCompetitorAnalysis
   } = useCompetitorAnalysis(selectedBusinessId);
 
-  const [competitorData, setCompetitorData] = useState({
+  const [competitorData, setCompetitorData] = useState<CompetitorFormData>({
     name: '',
     pricing: 0,
     quality: 0,
@@ -50,16 +61,21 @@ const CompetitorAnalysis = () => {
         return;
       }
 
-      const result = await saveCompetitor({
+      // Add the new competitor to the list
+      const newCompetitor = {
+        id: Math.floor(Math.random() * 10000),
         name: competitorData.name,
-        data: {
-          pricing: competitorData.pricing,
-          quality: competitorData.quality,
-          marketing: competitorData.marketing,
-          innovation: competitorData.innovation,
-          customerService: competitorData.customerService
-        }
-      });
+        pricing: competitorData.pricing,
+        quality: competitorData.quality,
+        marketing: competitorData.marketing,
+        service: competitorData.customerService,
+        innovation: competitorData.innovation
+      };
+      
+      setCompetitors([...competitors, newCompetitor]);
+      
+      // Save all competitors
+      const result = await saveCompetitorAnalysis();
 
       if (result) {
         setCompetitorData({
@@ -86,23 +102,29 @@ const CompetitorAnalysis = () => {
     return <EmptyBusinessState />;
   }
 
+  // Map to simplified business type for BusinessSelector
+  const businessOptions = businesses.map(b => ({ id: b.id, name: b.name }));
+
   return (
     <Card className="border shadow-sm">
       <CardHeader className="pb-3">
         <CardTitle>تحليل المنافسين</CardTitle>
         <BusinessSelector 
-          businesses={businesses.map(b => ({ id: b.id, name: b.name }))}
+          businesses={businessOptions}
           selectedBusinessId={selectedBusinessId}
           onSelectBusiness={handleBusinessChange}
         />
       </CardHeader>
       <CardContent className="space-y-8">
         <CompetitorForm 
+          competitors={[]}
           competitor={competitorData}
           onChange={setCompetitorData}
         />
         
-        <SaveButton onClick={handleSave} loading={loading} />
+        <SaveButton 
+          onClick={handleSave} 
+        />
 
         <CompetitorChart competitors={competitors} />
       </CardContent>
