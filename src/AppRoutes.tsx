@@ -25,6 +25,7 @@ const Settings = lazy(() => import("@/pages/Dashboard/Settings"));
 const NewBusiness = lazy(() => import("@/pages/Dashboard/NewBusiness"));
 const Reports = lazy(() => import("@/pages/Dashboard/Reports"));
 const Analytics = lazy(() => import("@/pages/Dashboard/Analytics"));
+const Tools = lazy(() => import("@/pages/Dashboard/Tools"));
 const Auth = lazy(() => import("@/pages/Auth"));
 
 // Loading fallback component
@@ -101,6 +102,11 @@ const AppRoutes = () => {
             <Route path="analytics" element={
               <Suspense fallback={<PageLoading />}>
                 <Analytics />
+              </Suspense>
+            } />
+            <Route path="tools" element={
+              <Suspense fallback={<PageLoading />}>
+                <Tools />
               </Suspense>
             } />
             <Route path="settings" element={

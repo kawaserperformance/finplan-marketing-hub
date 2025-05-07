@@ -11,7 +11,8 @@ import {
   Database,
   PlusCircle,
   Package,
-  LayoutDashboard
+  LayoutDashboard,
+  Calculator
 } from "lucide-react";
 
 export interface NavItem {
@@ -29,6 +30,7 @@ export const getMainNavItems = (): NavItem[] => [
   { path: "/dashboard/parameters", label: "معلمات النشاط", icon: <Database className="h-5 w-5" /> },
   { path: "/dashboard/reports", label: "التقارير", icon: <FileBarChart className="h-5 w-5" /> },
   { path: "/dashboard/analytics", label: "التحليلات", icon: <ChartArea className="h-5 w-5" /> },
+  { path: "/dashboard/tools", label: "الأدوات المساعدة", icon: <Calculator className="h-5 w-5" /> },
 ];
 
 export const getSecondaryNavItems = (): NavItem[] => [

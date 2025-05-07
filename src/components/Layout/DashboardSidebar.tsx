@@ -19,7 +19,8 @@ import {
   PlusCircle,
   LogOut,
   Package,
-  LayoutDashboard
+  LayoutDashboard,
+  Calculator
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -47,6 +48,7 @@ const DashboardSidebar = () => {
     { path: "/dashboard/parameters", label: "معلمات النشاط", icon: <Database className="h-5 w-5" /> },
     { path: "/dashboard/reports", label: "التقارير", icon: <FileBarChart className="h-5 w-5" /> },
     { path: "/dashboard/analytics", label: "التحليلات المتقدمة", icon: <ChartArea className="h-5 w-5" /> },
+    { path: "/dashboard/tools", label: "الأدوات المساعدة", icon: <Calculator className="h-5 w-5" /> },
   ];
 
   // عناصر القائمة السفلية
