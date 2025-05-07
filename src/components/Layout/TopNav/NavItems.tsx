@@ -1,4 +1,5 @@
 
+import React from "react";
 import { 
   BarChart2, 
   FileBarChart, 
@@ -22,7 +23,7 @@ export interface NavItem {
 export const getMainNavItems = (): NavItem[] => [
   { path: "/dashboard", label: "لوحة المعلومات", icon: <LayoutDashboard className="h-5 w-5" /> },
   { path: "/dashboard/products", label: "المنتجات", icon: <Package className="h-5 w-5" /> },
-  { path: "/dashboard/market", label: "معلومات السوق", icon: <Users className="h-5 w-5" /> },
+  { path: "/dashboard/market", label: "معلومات السوق", icon: <Users className="h-5 w-5 text-primary" /> },
   { path: "/dashboard/financial", label: "التحليل المالي", icon: <LineChart className="h-5 w-5" /> },
   { path: "/dashboard/marketing", label: "استراتيجية التسويق", icon: <ChartPie className="h-5 w-5" /> },
   { path: "/dashboard/parameters", label: "معلمات النشاط", icon: <Database className="h-5 w-5" /> },

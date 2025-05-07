@@ -45,14 +45,29 @@ const MarketContent = ({
 }: MarketContentProps) => {
   return (
     <Tabs defaultValue="overview" className="w-full">
-      <TabsList className="grid grid-cols-3 mb-6">
-        <TabsTrigger value="overview">نظرة عامة</TabsTrigger>
-        <TabsTrigger value="analysis">تحليل متقدم</TabsTrigger>
-        <TabsTrigger value="trends">الاتجاهات والتنبؤات</TabsTrigger>
+      <TabsList className="grid grid-cols-3 mb-6 bg-muted/40 p-1 rounded-lg">
+        <TabsTrigger 
+          value="overview" 
+          className="data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+        >
+          نظرة عامة
+        </TabsTrigger>
+        <TabsTrigger 
+          value="analysis"
+          className="data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+        >
+          تحليل متقدم
+        </TabsTrigger>
+        <TabsTrigger 
+          value="trends"
+          className="data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+        >
+          الاتجاهات والتنبؤات
+        </TabsTrigger>
       </TabsList>
       
       {/* Tab 1: Overview */}
-      <TabsContent value="overview" className="space-y-6">
+      <TabsContent value="overview" className="space-y-6 animate-fade-in">
         <MarketOverviewTab 
           formData={formData} 
           updateFormField={updateFormField}
@@ -60,7 +75,7 @@ const MarketContent = ({
       </TabsContent>
       
       {/* Tab 2: Advanced Analysis */}
-      <TabsContent value="analysis" className="space-y-6">
+      <TabsContent value="analysis" className="space-y-6 animate-fade-in">
         <MarketAnalysisTab 
           competitors={marketAnalysisData?.competitors || []}
           onSaveCompetitor={onSaveCompetitor}
@@ -75,7 +90,7 @@ const MarketContent = ({
       </TabsContent>
       
       {/* Tab 3: Trends */}
-      <TabsContent value="trends" className="space-y-6">
+      <TabsContent value="trends" className="space-y-6 animate-fade-in">
         <MarketTrendsTab 
           marketTrendData={marketTrendData}
           trendLoading={trendLoading}

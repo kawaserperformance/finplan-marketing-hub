@@ -16,14 +16,24 @@ const ChartTabs = ({ chartData, zoomed, showAnimation }: ChartTabsProps) => {
   const isMobile = useIsMobile();
   
   return (
-    <div className={zoomed ? "h-[500px]" : isMobile ? "h-[250px] pb-6" : "h-[300px]"}>
+    <div className={zoomed ? "h-[500px]" : isMobile ? "h-[250px] pb-6" : "h-[350px]"}>
       <Tabs defaultValue="area">
-        <TabsList className="mb-2 md:mb-4 w-fit" aria-label="نوع المخطط البياني">
-          <TabsTrigger value="area" className="text-xs md:text-sm">مخطط منطقة</TabsTrigger>
-          <TabsTrigger value="line" className="text-xs md:text-sm">مخطط خطي</TabsTrigger>
+        <TabsList className="mb-2 md:mb-4 w-fit bg-muted/30 p-1 rounded-md" aria-label="نوع المخطط البياني">
+          <TabsTrigger 
+            value="area" 
+            className="text-xs md:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm"
+          >
+            مخطط منطقة
+          </TabsTrigger>
+          <TabsTrigger 
+            value="line" 
+            className="text-xs md:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm"
+          >
+            مخطط خطي
+          </TabsTrigger>
         </TabsList>
         
-        <TabsContent value="area" tabIndex={0}>
+        <TabsContent value="area" tabIndex={0} className="animate-fade-in">
           <AreaChartComponent 
             data={chartData} 
             dataKeys={['marketSize', 'yourShare']} 
@@ -36,7 +46,7 @@ const ChartTabs = ({ chartData, zoomed, showAnimation }: ChartTabsProps) => {
           />
         </TabsContent>
         
-        <TabsContent value="line" tabIndex={0}>
+        <TabsContent value="line" tabIndex={0} className="animate-fade-in">
           <AreaChartComponent 
             data={chartData} 
             dataKeys={['marketSize', 'yourShare']} 
