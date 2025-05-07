@@ -1,179 +1,166 @@
 
 import React, { useState } from 'react';
-import ChartHeader from './Charts/ChartHeader';
-import { AreaChartComponent, LineChartComponent, BarChartComponent } from './Charts';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import LineChartComponent from './Charts/ChartTypes/LineChartComponent';
+import BarChartComponent from './Charts/ChartTypes/BarChartComponent';
+import AreaChartComponent from './Charts/ChartTypes/AreaChartComponent';
+import { PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { translateKey } from './Charts/chartUtils';
+import { ChartHeader } from './Charts/ChartHeader';
+import { ChartPeriodSelector } from './Charts/ChartPeriodSelector';
+import { useIsMobile } from '@/hooks/use-mobile';
 
-interface FinancialReportsChartProps {
+export type ReportPeriod = 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
+export type ChartType = 'line' | 'bar' | 'area' | 'pie' | 'radar';
+
+export interface FinancialReportsChartProps {
   title: string;
   description?: string;
   data: any[];
-  type: 'line' | 'bar' | 'area' | 'pie' | 'radar';
   dataKeys: string[];
   colors: string[];
+  type?: ChartType;
   yAxisLabel?: string;
   allowPeriodToggle?: boolean;
-  legendLabels?: Record<string, string>;
+  height?: number | string;
+  className?: string;
 }
 
-const FinancialReportsChart = ({
+export const FinancialReportsChart = ({
   title,
   description,
   data,
-  type,
   dataKeys,
   colors,
+  type = 'line',
   yAxisLabel = '',
   allowPeriodToggle = true,
-  legendLabels
+  height = 350,
+  className = ''
 }: FinancialReportsChartProps) => {
-  const [period, setPeriod] = useState<'monthly' | 'quarterly' | 'yearly'>('monthly');
-  const [isAnimating, setIsAnimating] = useState<boolean>(true);
+  const [period, setPeriod] = useState<ReportPeriod>('monthly');
+  const isMobile = useIsMobile();
 
-  // إذا تم تقديم تسميات مخصصة للمفتاح، نستبدل النصوص في البيانات
-  const processedData = data.map(item => {
-    if (!legendLabels) return item;
-    
-    // نسخ العنصر لتجنب تعديل البيانات الأصلية
-    const newItem = { ...item };
-    
-    // استبدال أسماء المفاتيح بالتسميات المخصصة
-    Object.keys(legendLabels).forEach(key => {
-      if (key in newItem) {
-        newItem[`${key}__originalName`] = legendLabels[key]; // حفظ الاسم المعروض
-      }
-    });
-    
-    return newItem;
-  });
+  const RADIAN = Math.PI / 180;
+  const renderCustomizedPieLabel = (props: any) => {
+    const { cx, cy, midAngle, innerRadius, outerRadius, percent, index, name, value } = props;
+    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+    const y = cy + radius * Math.sin(-midAngle * RADIAN);
 
-  // توقف التحريك بعد ظهور الرسم لأول مرة
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsAnimating(false);
-    }, 2000);
+    if (isMobile) return null;
     
-    return () => clearTimeout(timer);
-  }, []);
+    return (
+      <text x={x} y={y} fill="white" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central">
+        {`${(percent * 100).toFixed(0)}%`}
+      </text>
+    );
+  };
 
-  const renderChart = () => {
+  const renderChartComponent = () => {
     switch (type) {
-      case 'area':
-        return (
-          <AreaChartComponent
-            data={processedData}
-            dataKeys={dataKeys}
-            colors={colors}
-            yAxisLabel={yAxisLabel}
-            isAnimating={isAnimating}
-            type="area"
-          />
-        );
       case 'line':
         return (
           <LineChartComponent
-            data={processedData}
+            data={data}
             dataKeys={dataKeys}
             colors={colors}
             yAxisLabel={yAxisLabel}
-            isAnimating={isAnimating}
           />
         );
       case 'bar':
         return (
           <BarChartComponent
-            data={processedData}
+            data={data}
             dataKeys={dataKeys}
             colors={colors}
             yAxisLabel={yAxisLabel}
-            isAnimating={isAnimating}
+            isAnimating={true}
           />
         );
-      case 'radar':
+      case 'area':
         return (
-          <div className="h-[300px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart data={processedData}>
-                <PolarGrid />
-                <PolarAngleAxis dataKey="name" />
-                <PolarRadiusAxis angle={30} domain={[0, 10]} />
-                {dataKeys.map((key, index) => (
-                  <Radar
-                    key={key}
-                    name={legendLabels?.[key] || key}
-                    dataKey={key}
-                    stroke={colors[index % colors.length]}
-                    fill={colors[index % colors.length]}
-                    fillOpacity={0.3}
-                    isAnimationActive={isAnimating}
-                    animationDuration={1500}
-                  />
-                ))}
-                <Legend
-                  formatter={(value, entry) => {
-                    // استخدام التسميات المخصصة إذا وُجدت
-                    const dataKey = entry.dataKey as string;
-                    return legendLabels?.[dataKey] || value;
-                  }}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#fff',
-                    border: '1px solid #ddd',
-                    borderRadius: '4px',
-                    padding: '8px',
-                  }}
-                  formatter={(value, name) => {
-                    // استخدام التسميات المخصصة إذا وُجدت
-                    const dataKey = name as string;
-                    return [value, legendLabels?.[dataKey] || name];
-                  }}
-                />
-              </RadarChart>
-            </ResponsiveContainer>
-          </div>
+          <AreaChartComponent
+            data={data}
+            dataKeys={dataKeys}
+            colors={colors}
+            yAxisLabel={yAxisLabel}
+            isAnimating={true}
+          />
         );
       case 'pie':
+        // تكييف البيانات للرسم البياني الدائري
+        const pieData = dataKeys.map((key, index) => {
+          const sum = data.reduce((acc, curr) => acc + curr[key], 0);
+          return { name: translateKey(key), value: sum, color: colors[index % colors.length] };
+        });
+        
         return (
-          <div className="h-[300px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={processedData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={true}
-                  innerRadius={60}
-                  outerRadius={80}
-                  fill="#8884d8"
-                  dataKey={dataKeys[0]}
-                  nameKey="name"
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                  isAnimationActive={isAnimating}
-                  animationDuration={1500}
-                >
-                  {processedData.map((entry, index) => (
-                    <Cell 
-                      key={`cell-${index}`} 
-                      fill={colors[index % colors.length]} 
-                      stroke="#fff"
-                      strokeWidth={2}
-                      className="hover:opacity-80 transition-opacity"
-                      style={{ filter: 'drop-shadow(0px 2px 2px rgba(0, 0, 0, 0.1))' }}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip
-                  formatter={(value) => [`${value}`, '']}
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={pieData}
+                cx="50%"
+                cy="50%"
+                labelLine={!isMobile}
+                label={renderCustomizedPieLabel}
+                outerRadius={isMobile ? 80 : 120}
+                innerRadius={isMobile ? 40 : 60}
+                fill="#8884d8"
+                dataKey="value"
+              >
+                {pieData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
+              </Pie>
+              <Tooltip 
+                formatter={(value) => [`${value.toLocaleString()}`, '']}
+                labelFormatter={(name) => translateKey(name)}
+              />
+              <Legend
+                iconType="circle"
+                iconSize={8}
+                formatter={(value) => <span style={{ fontSize: '0.75rem' }}>{value}</span>}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+        );
+      case 'radar':
+        // تكييف البيانات للرسم البياني الراداري
+        let radarData = [];
+        
+        if (data.length > 0) {
+          const categories = Object.keys(data[0]).filter(key => key !== 'name');
+          radarData = data.map(item => ({
+            category: item.name,
+            ...item
+          }));
+        }
+        
+        return (
+          <ResponsiveContainer width="100%" height="100%">
+            <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
+              <PolarGrid strokeDasharray="3 3" />
+              <PolarAngleAxis dataKey="name" tick={{ fontSize: isMobile ? 10 : 12 }} />
+              <PolarRadiusAxis angle={30} domain={[0, 'auto']} />
+              {dataKeys.map((key, index) => (
+                <Radar
+                  key={key}
+                  name={translateKey(key)}
+                  dataKey={key}
+                  stroke={colors[index % colors.length]}
+                  fill={colors[index % colors.length]}
+                  fillOpacity={0.3}
                 />
-                <Legend
-                  layout="horizontal"
-                  verticalAlign="bottom"
-                  align="center"
-                />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+              ))}
+              <Tooltip />
+              <Legend
+                iconType="circle"
+                iconSize={8}
+                formatter={(value) => <span style={{ fontSize: '0.75rem' }}>{value}</span>}
+              />
+            </RadarChart>
+          </ResponsiveContainer>
         );
       default:
         return null;
@@ -181,27 +168,21 @@ const FinancialReportsChart = ({
   };
 
   return (
-    <div className="h-full">
-      {title && (
-        <ChartHeader
-          title={title}
-          description={description}
-          type={type === 'area' ? 'line' : type}
-          allowPeriodToggle={allowPeriodToggle}
-          period={period}
-          onPeriodChange={setPeriod}
-        />
-      )}
-      <div className="h-[300px] w-full">{renderChart()}</div>
-    </div>
+    <Card className={`overflow-hidden ${className}`}>
+      <CardHeader className="pb-3">
+        <ChartHeader title={title} />
+        {description && <CardDescription>{description}</CardDescription>}
+        {allowPeriodToggle && (
+          <div className="mt-2">
+            <ChartPeriodSelector period={period} setPeriod={setPeriod} />
+          </div>
+        )}
+      </CardHeader>
+      <CardContent>
+        <div style={{ height: height }}>
+          {renderChartComponent()}
+        </div>
+      </CardContent>
+    </Card>
   );
 };
-
-export default FinancialReportsChart;
-
-// إضافة مكونات Recharts اللازمة للمخططات الإضافية
-import {
-  PieChart, Pie, Cell,
-  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
-  Legend, Tooltip, ResponsiveContainer
-} from 'recharts';
