@@ -1,47 +1,34 @@
 
 import React, { useState } from 'react';
-import { useParameters } from '@/contexts/ParametersContext';
 import { InvestmentReturnChart } from '@/components/Parameters/analysis/InvestmentReturnChart';
 import { Card } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
+import { BusinessParameters } from '@/types/business';
 
-export const ROIAnalysisTab = () => {
-  const { formData } = useParameters();
+interface ROIAnalysisTabProps {
+  businessParams?: BusinessParameters;
+}
+
+export const ROIAnalysisTab: React.FC<ROIAnalysisTabProps> = ({ businessParams }) => {
   const [growthRate, setGrowthRate] = useState(5); // نسبة النمو الافتراضية 5%
   
+  if (!businessParams) {
+    return null;
+  }
+  
   // حساب المقاييس الأساسية
-  const unitPrice = formData.unit_direct_cost * (1 + formData.profit_margin_percentage / 100);
-  const monthlyProfit = (formData.monthly_units * unitPrice) - (formData.monthly_units * formData.unit_direct_cost) - formData.monthly_fixed_cost;
+  const unitPrice = businessParams.unit_direct_cost * (1 + businessParams.profit_margin_percentage / 100);
+  const monthlyProfit = (businessParams.monthly_units * unitPrice) - (businessParams.monthly_units * businessParams.unit_direct_cost) - businessParams.monthly_fixed_cost;
   const annualProfit = monthlyProfit * 12;
   
   // العائد على الاستثمار
-  const initialInvestment = formData.initial_investment || 0;
+  const initialInvestment = businessParams.initial_investment || 0;
   const roi = initialInvestment > 0 ? (annualProfit / initialInvestment) * 100 : 0;
   
   // فترة استرداد رأس المال (بالشهور)
   const paybackPeriod = monthlyProfit > 0 ? initialInvestment / monthlyProfit : 0;
   
-  // بيانات لمخطط العائد على الاستثمار
-  const roiChartData = [];
-  let accumulatedProfit = 0;
-  let monthlyGrowingProfit = monthlyProfit;
-  
-  for (let month = 1; month <= 36; month++) {
-    // حساب الربح النامي شهريًا (إذا كان معدل النمو > 0)
-    if (month > 1) {
-      monthlyGrowingProfit = monthlyGrowingProfit * (1 + (growthRate / 100 / 12));
-    }
-    
-    accumulatedProfit += monthlyGrowingProfit;
-    
-    roiChartData.push({
-      month,
-      profit: accumulatedProfit,
-      investment: initialInvestment
-    });
-  }
-
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -130,3 +117,6 @@ export const ROIAnalysisTab = () => {
     </div>
   );
 };
+
+// Add default export for backward compatibility
+export default ROIAnalysisTab;

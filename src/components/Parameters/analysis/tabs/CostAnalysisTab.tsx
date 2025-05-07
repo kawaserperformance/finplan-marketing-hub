@@ -1,12 +1,14 @@
 
 import React, { useMemo } from 'react';
-import { useParameters } from '@/contexts/ParametersContext';
 import { CostDistributionChart } from '@/components/Parameters/analysis/CostDistributionChart';
 import { Card } from '@/components/ui/card';
+import { BusinessParameters } from '@/types/business';
 
-export const CostAnalysisTab = () => {
-  const { formData } = useParameters();
-  
+interface CostAnalysisTabProps {
+  businessParams?: BusinessParameters;
+}
+
+export const CostAnalysisTab: React.FC<CostAnalysisTabProps> = ({ businessParams }) => {
   // استخدام useMemo لحساب التكاليف والقيم المشتقة لتجنب إعادة الحساب عند إعادة الرندر
   const {
     unitPrice,
@@ -17,15 +19,27 @@ export const CostAnalysisTab = () => {
     directCostPercentage,
     fixedCostPercentage,
   } = useMemo(() => {
-    const unitPrice = formData.unit_direct_cost * (1 + formData.profit_margin_percentage / 100);
-    const totalDirectCost = formData.monthly_units * formData.unit_direct_cost;
-    const totalRevenue = formData.monthly_units * unitPrice;
-    const totalProfit = totalRevenue - totalDirectCost - formData.monthly_fixed_cost;
-    const profitPercentage = (totalProfit / totalRevenue) * 100;
+    if (!businessParams) {
+      return {
+        unitPrice: 0,
+        totalDirectCost: 0,
+        totalRevenue: 0,
+        totalProfit: 0,
+        profitPercentage: 0,
+        directCostPercentage: 0,
+        fixedCostPercentage: 0,
+      };
+    }
     
-    const totalCosts = totalDirectCost + formData.monthly_fixed_cost;
+    const unitPrice = businessParams.unit_direct_cost * (1 + businessParams.profit_margin_percentage / 100);
+    const totalDirectCost = businessParams.monthly_units * businessParams.unit_direct_cost;
+    const totalRevenue = businessParams.monthly_units * unitPrice;
+    const totalProfit = totalRevenue - totalDirectCost - businessParams.monthly_fixed_cost;
+    const profitPercentage = (totalRevenue > 0) ? (totalProfit / totalRevenue) * 100 : 0;
+    
+    const totalCosts = totalDirectCost + businessParams.monthly_fixed_cost;
     const directCostPercentage = totalCosts > 0 ? (totalDirectCost / totalCosts) * 100 : 0;
-    const fixedCostPercentage = totalCosts > 0 ? (formData.monthly_fixed_cost / totalCosts) * 100 : 0;
+    const fixedCostPercentage = totalCosts > 0 ? (businessParams.monthly_fixed_cost / totalCosts) * 100 : 0;
     
     return {
       unitPrice,
@@ -36,7 +50,11 @@ export const CostAnalysisTab = () => {
       directCostPercentage,
       fixedCostPercentage,
     };
-  }, [formData]);
+  }, [businessParams]);
+  
+  if (!businessParams) {
+    return null;
+  }
   
   return (
     <div className="space-y-6">
@@ -51,7 +69,7 @@ export const CostAnalysisTab = () => {
         
         <Card className="p-4 bg-muted/10 hover:bg-muted/20 transition-colors">
           <h3 className="text-md font-medium mb-2">التكاليف الثابتة</h3>
-          <p className="text-2xl font-bold text-primary">{formData.monthly_fixed_cost.toFixed(2)} ريال</p>
+          <p className="text-2xl font-bold text-primary">{businessParams.monthly_fixed_cost.toFixed(2)} ريال</p>
           <p className="text-xs text-muted-foreground mt-1">
             ({fixedCostPercentage.toFixed(1)}% من إجمالي التكاليف)
           </p>
@@ -72,7 +90,7 @@ export const CostAnalysisTab = () => {
           <div className="space-y-3">
             <div>
               <p className="text-sm text-muted-foreground">تكلفة الوحدة المباشرة:</p>
-              <p className="text-xl font-bold">{formData.unit_direct_cost.toFixed(2)} ريال</p>
+              <p className="text-xl font-bold">{businessParams.unit_direct_cost.toFixed(2)} ريال</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">سعر البيع للوحدة:</p>
@@ -80,7 +98,7 @@ export const CostAnalysisTab = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">هامش الربح للوحدة:</p>
-              <p className="text-xl font-bold">{(unitPrice - formData.unit_direct_cost).toFixed(2)} ريال</p>
+              <p className="text-xl font-bold">{(unitPrice - businessParams.unit_direct_cost).toFixed(2)} ريال</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">نسبة الربح الإجمالية:</p>
@@ -93,10 +111,10 @@ export const CostAnalysisTab = () => {
           <h3 className="text-lg font-medium mb-4">توزيع التكاليف</h3>
           <div className="h-[300px]">
             <CostDistributionChart 
-              monthlyUnits={formData.monthly_units}
-              unitDirectCost={formData.unit_direct_cost}
-              monthlyFixedCost={formData.monthly_fixed_cost}
-              variableCostPercentage={formData.variable_cost_percentage}
+              monthlyUnits={businessParams.monthly_units}
+              unitDirectCost={businessParams.unit_direct_cost}
+              monthlyFixedCost={businessParams.monthly_fixed_cost}
+              variableCostPercentage={businessParams.variable_cost_percentage}
               sellingPrice={unitPrice}
             />
           </div>
@@ -105,3 +123,6 @@ export const CostAnalysisTab = () => {
     </div>
   );
 };
+
+// Add default export for backward compatibility
+export default CostAnalysisTab;

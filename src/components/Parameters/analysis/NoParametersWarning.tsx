@@ -5,7 +5,15 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 
-export const NoParametersWarning = () => {
+interface NoParametersWarningProps {
+  businessId?: string;
+  redirectPath?: string;
+}
+
+export const NoParametersWarning: React.FC<NoParametersWarningProps> = ({ 
+  businessId,
+  redirectPath = "/dashboard/parameters" 
+}) => {
   return (
     <Alert className="bg-amber-50 text-amber-800 border-amber-200">
       <AlertTriangle className="h-5 w-5 text-amber-600" />
@@ -17,7 +25,7 @@ export const NoParametersWarning = () => {
           <li>تكلفة الوحدة المباشرة</li>
           <li>التكلفة الثابتة الشهرية</li>
         </ul>
-        <Link to="/dashboard/parameters">
+        <Link to={redirectPath}>
           <Button size="sm" variant="outline" className="mt-2">
             إدخال البيانات المطلوبة
           </Button>
@@ -26,3 +34,6 @@ export const NoParametersWarning = () => {
     </Alert>
   );
 };
+
+// Add default export for backward compatibility
+export default NoParametersWarning;

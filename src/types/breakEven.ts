@@ -1,3 +1,4 @@
+
 export interface BreakEvenData {
   id?: string;
   business_id: string;
@@ -16,7 +17,7 @@ export interface BreakEvenData {
 }
 
 export const defaultBreakEvenData: BreakEvenData = {
-  business_id: '', // Added business_id to make it a complete BreakEvenData object
+  business_id: '', 
   fixed_costs: 10000,
   unit_variable_cost: 40,
   unit_price: 100,
@@ -47,35 +48,7 @@ export const calculateBreakEvenRevenue = (data: BreakEvenData): number => {
   return breakEvenPoint * data.unit_price;
 };
 
-// Add the missing BreakEvenContextType
-export interface BreakEvenContextType {
-  businesses: {id: string, name: string}[];
-  selectedBusinessId: string;
-  setSelectedBusinessId: (id: string) => void;
-  breakEvenData: BreakEvenData;
-  setBreakEvenData: React.Dispatch<React.SetStateAction<BreakEvenData>>;
-  loading: boolean;
-  saving: boolean;
-  saveBreakEvenData: () => Promise<boolean>;
-  breakEvenPoint: number;
-  breakEvenRevenue: number;
-  contributionMargin: number;
-  contributionMarginRatio: number;
-  safetyMargin: number;
-  currentProfit: number;
-  variableCostRatio: number;
-  fixedCostRatio: number;
-  unitsForTarget: (targetProfit: number) => number;
-}
+// Update BreakEvenAnalysis interface to match BreakEvenData for consistency
+export interface BreakEvenAnalysis extends BreakEvenData {}
 
-// Add the missing BreakEvenAnalysis interface
-export interface BreakEvenAnalysis {
-  id?: string;
-  business_id: string;
-  fixed_costs: number;
-  unit_variable_cost: number;
-  unit_price: number;
-  monthly_sales: number;
-  created_at?: string;
-  updated_at?: string;
-}
+// Add the missing BreakEvenContextType - Moved to BreakEvenContext.tsx for better organization

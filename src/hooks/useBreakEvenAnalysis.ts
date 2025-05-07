@@ -66,7 +66,7 @@ export const useBreakEvenAnalysis = ({ selectedBusinessId }: UseBreakEvenAnalysi
     }
   }, [selectedBusinessId]);
 
-  const saveBreakEvenData = async (data: Partial<BreakEvenData>): Promise<boolean> => {
+  const saveBreakEvenData = async (data: Partial<BreakEvenData> = breakEvenData): Promise<boolean> => {
     if (!selectedBusinessId) {
       toast.error('يرجى اختيار نشاط تجاري أولاً');
       return false;
@@ -74,17 +74,13 @@ export const useBreakEvenAnalysis = ({ selectedBusinessId }: UseBreakEvenAnalysi
 
     setSaving(true);
     try {
-      // Map camelCase to snake_case if needed
-      const mappedData: Partial<BreakEvenData> = {
+      const dataToSave: Partial<BreakEvenData> = {
         business_id: selectedBusinessId,
-        ...(data.fixedCosts !== undefined ? { fixed_costs: data.fixedCosts } : {}),
-        ...(data.unitPrice !== undefined ? { unit_price: data.unitPrice } : {}),
-        ...(data.unitVariableCost !== undefined ? { unit_variable_cost: data.unitVariableCost } : {}),
-        ...(data.monthlySales !== undefined ? { monthly_sales: data.monthlySales } : {}),
-        ...(data.fixed_costs !== undefined ? { fixed_costs: data.fixed_costs } : {}),
-        ...(data.unit_price !== undefined ? { unit_price: data.unit_price } : {}),
-        ...(data.unit_variable_cost !== undefined ? { unit_variable_cost: data.unit_variable_cost } : {}),
-        ...(data.monthly_sales !== undefined ? { monthly_sales: data.monthly_sales } : {})
+        // Use snake_case for database columns, prioritize snake_case over camelCase if both are present
+        fixed_costs: data.fixed_costs ?? data.fixedCosts ?? breakEvenData.fixed_costs,
+        unit_price: data.unit_price ?? data.unitPrice ?? breakEvenData.unit_price,
+        unit_variable_cost: data.unit_variable_cost ?? data.unitVariableCost ?? breakEvenData.unit_variable_cost,
+        monthly_sales: data.monthly_sales ?? data.monthlySales ?? breakEvenData.monthly_sales
       };
 
       const { data: existingData, error: checkError } = await supabase
@@ -99,7 +95,7 @@ export const useBreakEvenAnalysis = ({ selectedBusinessId }: UseBreakEvenAnalysi
       if (existingData?.id) {
         const { data: updatedData, error } = await supabase
           .from('break_even_analysis')
-          .update(mappedData)
+          .update(dataToSave)
           .eq('id', existingData.id)
           .select()
           .single();
@@ -111,10 +107,10 @@ export const useBreakEvenAnalysis = ({ selectedBusinessId }: UseBreakEvenAnalysi
           .from('break_even_analysis')
           .insert({
             business_id: selectedBusinessId,
-            fixed_costs: mappedData.fixed_costs || defaultBreakEvenData.fixed_costs,
-            unit_price: mappedData.unit_price || defaultBreakEvenData.unit_price,
-            unit_variable_cost: mappedData.unit_variable_cost || defaultBreakEvenData.unit_variable_cost,
-            monthly_sales: mappedData.monthly_sales || defaultBreakEvenData.monthly_sales
+            fixed_costs: dataToSave.fixed_costs ?? defaultBreakEvenData.fixed_costs,
+            unit_price: dataToSave.unit_price ?? defaultBreakEvenData.unit_price,
+            unit_variable_cost: dataToSave.unit_variable_cost ?? defaultBreakEvenData.unit_variable_cost,
+            monthly_sales: dataToSave.monthly_sales ?? defaultBreakEvenData.monthly_sales
           })
           .select()
           .single();

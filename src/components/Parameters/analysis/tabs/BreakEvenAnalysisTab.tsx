@@ -1,14 +1,15 @@
 
 import React, { useMemo } from 'react';
-import { useParameters } from '@/contexts/ParametersContext';
-import { BreakEvenChart } from '@/components/Parameters/analysis/BreakEvenChart';
 import { Card } from '@/components/ui/card';
-import { ChartContainer } from '@/components/ui/chart';
+import { BreakEvenChart } from '@/components/Parameters/analysis/BreakEvenChart';
 import { DerivedParameters } from '@/components/Parameters/analysis/DerivedParameters';
+import { BusinessParameters } from '@/types/business';
 
-export const BreakEvenAnalysisTab = () => {
-  const { formData } = useParameters();
-  
+interface BreakEvenAnalysisTabProps {
+  businessParams?: BusinessParameters;
+}
+
+export const BreakEvenAnalysisTab: React.FC<BreakEvenAnalysisTabProps> = ({ businessParams }) => {
   // استخدام useMemo لحساب المقاييس المشتقة لتجنب إعادة الحساب عند إعادة الرندر
   const {
     unitPrice,
@@ -19,14 +20,30 @@ export const BreakEvenAnalysisTab = () => {
     profitMarginPercentage,
     derivedMetrics
   } = useMemo(() => {
-    const unitPrice = formData.unit_direct_cost * (1 + formData.profit_margin_percentage / 100);
-    const breakEvenUnits = formData.monthly_fixed_cost / (unitPrice - formData.unit_direct_cost);
+    if (!businessParams) {
+      return {
+        unitPrice: 0,
+        breakEvenUnits: 0,
+        breakEvenRevenue: 0,
+        monthlySales: 0,
+        monthlyDirectCosts: 0,
+        profitMarginPercentage: "0",
+        derivedMetrics: {
+          monthlySales: 0,
+          monthlyDirectCosts: 0,
+          profitMarginPercentage: "0"
+        }
+      };
+    }
+    
+    const unitPrice = businessParams.unit_direct_cost * (1 + businessParams.profit_margin_percentage / 100);
+    const breakEvenUnits = businessParams.monthly_fixed_cost / (unitPrice - businessParams.unit_direct_cost);
     const breakEvenRevenue = breakEvenUnits * unitPrice;
     
     // حساب المقاييس الإضافية للعرض
-    const monthlySales = formData.monthly_units * unitPrice;
-    const monthlyDirectCosts = formData.monthly_units * formData.unit_direct_cost;
-    const profitMarginPercentage = formData.profit_margin_percentage.toFixed(1);
+    const monthlySales = businessParams.monthly_units * unitPrice;
+    const monthlyDirectCosts = businessParams.monthly_units * businessParams.unit_direct_cost;
+    const profitMarginPercentage = businessParams.profit_margin_percentage.toFixed(1);
     
     const derivedMetrics = {
       monthlySales,
@@ -43,7 +60,11 @@ export const BreakEvenAnalysisTab = () => {
       profitMarginPercentage,
       derivedMetrics
     };
-  }, [formData]);
+  }, [businessParams]);
+  
+  if (!businessParams) {
+    return null;
+  }
   
   return (
     <div className="space-y-6">
@@ -71,15 +92,15 @@ export const BreakEvenAnalysisTab = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">هامش الربح للوحدة:</p>
-              <p className="text-xl font-bold text-primary">{(unitPrice - formData.unit_direct_cost).toFixed(2)} ريال</p>
+              <p className="text-xl font-bold text-primary">{(unitPrice - businessParams.unit_direct_cost).toFixed(2)} ريال</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">نسبة المساهمة:</p>
-              <p className="text-xl font-bold text-primary">{((unitPrice - formData.unit_direct_cost) / unitPrice * 100).toFixed(1)}%</p>
+              <p className="text-xl font-bold text-primary">{((unitPrice - businessParams.unit_direct_cost) / unitPrice * 100).toFixed(1)}%</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">الوحدات الشهرية الحالية:</p>
-              <p className="text-xl font-bold text-primary">{formData.monthly_units} وحدة</p>
+              <p className="text-xl font-bold text-primary">{businessParams.monthly_units} وحدة</p>
             </div>
           </div>
         </Card>
@@ -90,10 +111,10 @@ export const BreakEvenAnalysisTab = () => {
         <div className="h-[350px]">
           <BreakEvenChart 
             breakEvenPoint={breakEvenUnits}
-            monthlyUnits={formData.monthly_units}
+            monthlyUnits={businessParams.monthly_units}
             sellingPrice={unitPrice}
-            unitDirectCost={formData.unit_direct_cost}
-            fixedCost={formData.monthly_fixed_cost}
+            unitDirectCost={businessParams.unit_direct_cost}
+            fixedCost={businessParams.monthly_fixed_cost}
           />
         </div>
       </Card>
@@ -102,3 +123,6 @@ export const BreakEvenAnalysisTab = () => {
     </div>
   );
 };
+
+// Add default export for backward compatibility
+export default BreakEvenAnalysisTab;

@@ -6,7 +6,7 @@ import { useBusinessParameters } from '@/hooks/useBusinessParameters';
 import { Card, CardContent } from '@/components/ui/card';
 import BusinessSelector from '@/components/shared/BusinessSelector';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import ParameterAnalyticsHeader from '@/components/Parameters/analysis/ParameterAnalyticsHeader';
+import { ParameterAnalyticsHeader } from '@/components/Parameters/analysis/ParameterAnalyticsHeader';
 import { BreakEvenAnalysisTab } from '@/components/Parameters/analysis/tabs/BreakEvenAnalysisTab';
 import { CostAnalysisTab } from '@/components/Parameters/analysis/tabs/CostAnalysisTab';
 import { ROIAnalysisTab } from '@/components/Parameters/analysis/tabs/ROIAnalysisTab';
@@ -48,7 +48,7 @@ const ParameterAnalytics: React.FC = () => {
         </div>
       ) : !hasParameters ? (
         <NoParametersWarning 
-          businessId={selectedBusinessId} 
+          businessId={selectedBusinessId}
           redirectPath="/dashboard/parameters"
         />
       ) : (

@@ -6,8 +6,8 @@ import { BarChart2, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 
-// Changed to named export to match imports in other files
-export const ParameterAnalyticsHeader = () => {
+// Export as named component
+export const ParameterAnalyticsHeader: React.FC = () => {
   const { selectedBusinessId, businesses } = useParameters();
   
   const selectedBusiness = businesses.find(b => b.id === selectedBusinessId);
