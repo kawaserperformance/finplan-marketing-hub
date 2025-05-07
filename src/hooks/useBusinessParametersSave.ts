@@ -43,16 +43,25 @@ export const useBusinessParametersSave = () => {
       if (businessParams) {
         // Update existing parameters
         const { error } = await updateExistingParameters(businessParams.id, formData);
-        if (error) throw error;
+        if (error) {
+          console.error("Error updating parameters:", error);
+          throw error;
+        }
+        console.log("Parameters updated successfully:", businessParams.id);
         toast.success('تم تحديث معلمات النشاط التجاري بنجاح');
       } else {
         // Create new parameters
-        const { error } = await createNewParameters(selectedBusinessId, formData);
-        if (error) throw error;
+        const { data, error } = await createNewParameters(selectedBusinessId, formData);
+        if (error) {
+          console.error("Error creating parameters:", error);
+          throw error;
+        }
+        console.log("Parameters created successfully:", data);
         toast.success('تم حفظ معلمات النشاط التجاري بنجاح');
       }
       return true;
     } catch (error: any) {
+      console.error("Parameter save error details:", error);
       toast.error(`خطأ في حفظ معلمات النشاط التجاري: ${error.message}`);
       return false;
     } finally {
@@ -67,6 +76,9 @@ export const useBusinessParametersSave = () => {
    * @returns Supabase query result
    */
   const updateExistingParameters = async (parametersId: string, formData: BusinessParametersFormData) => {
+    // Log what we're trying to save
+    console.log("Updating parameters with ID:", parametersId, "Data:", formData);
+    
     return await supabase
       .from('business_parameters')
       .update({
@@ -90,6 +102,9 @@ export const useBusinessParametersSave = () => {
    * @returns Supabase query result
    */
   const createNewParameters = async (businessId: string, formData: BusinessParametersFormData) => {
+    // Log what we're trying to save
+    console.log("Creating parameters for business ID:", businessId, "Data:", formData);
+    
     return await supabase
       .from('business_parameters')
       .insert({

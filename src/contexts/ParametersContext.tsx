@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { BusinessParametersFormData, ValidationErrors, defaultFormData } from '@/hooks/useBusinessParametersForm';
 import { useBusinessParameters } from '@/hooks/useBusinessParameters';
@@ -16,6 +15,7 @@ interface ParametersContextType {
   saving: boolean;
   showSuccess: boolean;
   hasErrors: boolean;
+  hasUnsavedChanges: boolean;
   
   // Actions
   setSelectedBusinessId: (id: string) => void;
@@ -33,6 +33,7 @@ export const ParametersProvider = ({ children }: { children: ReactNode }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [autoSaveTimer, setAutoSaveTimer] = useState<NodeJS.Timeout | null>(null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
   const {
     loading,
@@ -43,12 +44,18 @@ export const ParametersProvider = ({ children }: { children: ReactNode }) => {
     errors,
     setSelectedBusinessId,
     setFormData,
-    updateFormData,
+    updateFormData: updateBusinessParameters,
     handleSave: saveParameters
   } = useBusinessParameters(user?.id);
 
   // Check if there are any validation errors
   const hasErrors = Object.keys(errors).length > 0;
+
+  // Wrapped updateFormData to track unsaved changes
+  const updateFormData = (name: keyof BusinessParametersFormData, value: number) => {
+    updateBusinessParameters(name, value);
+    setHasUnsavedChanges(true);
+  };
 
   // Check if there are any changes to be saved automatically
   useEffect(() => {
@@ -56,10 +63,10 @@ export const ParametersProvider = ({ children }: { children: ReactNode }) => {
       clearTimeout(autoSaveTimer);
     }
     
-    if (!hasErrors && selectedBusinessId) {
+    if (!hasErrors && selectedBusinessId && hasUnsavedChanges) {
       const timer = setTimeout(() => {
         handleAutoSave();
-      }, 50);
+      }, 2000); // Increased to 2 seconds (2000ms) from 50ms
       
       setAutoSaveTimer(timer);
     }
@@ -69,7 +76,7 @@ export const ParametersProvider = ({ children }: { children: ReactNode }) => {
         clearTimeout(autoSaveTimer);
       }
     };
-  }, [formData, errors, selectedBusinessId]);
+  }, [formData, errors, selectedBusinessId, hasUnsavedChanges]);
 
   // Handler for save button click
   const handleSave = async (): Promise<void> => {
@@ -77,6 +84,7 @@ export const ParametersProvider = ({ children }: { children: ReactNode }) => {
     try {
       await saveParameters();
       setShowSuccess(true);
+      setHasUnsavedChanges(false);
       toast.success("تم حفظ المعلمات بنجاح");
       setTimeout(() => setShowSuccess(false), 3000);
     } catch (error) {
@@ -90,12 +98,18 @@ export const ParametersProvider = ({ children }: { children: ReactNode }) => {
   // Handler for auto-saving
   const handleAutoSave = async (): Promise<void> => {
     try {
-      if (!hasErrors) {
+      if (!hasErrors && selectedBusinessId) {
         await saveParameters();
+        setHasUnsavedChanges(false);
+        // Only show a subtle indicator of success rather than a toast for auto-save
         console.log("تم الحفظ التلقائي بنجاح");
       }
     } catch (error) {
       console.error("Failed to auto-save parameters:", error);
+      // Show error toast for auto-save failures
+      toast.error("فشل الحفظ التلقائي للمعلمات");
+      // Keep the unsavedChanges flag true since save failed
+      setHasUnsavedChanges(true);
     }
   };
 
@@ -109,6 +123,7 @@ export const ParametersProvider = ({ children }: { children: ReactNode }) => {
     saving: saving || isSaving,
     showSuccess,
     hasErrors,
+    hasUnsavedChanges,
     setSelectedBusinessId,
     setFormData,
     updateFormData,

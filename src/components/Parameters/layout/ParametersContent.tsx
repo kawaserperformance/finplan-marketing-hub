@@ -1,53 +1,52 @@
 
-import React, { lazy, Suspense } from "react";
-import { useParameters } from "@/contexts/ParametersContext";
-import LoadingSpinner from "@/components/shared/LoadingSpinner";
-import SaveParametersCard from "@/components/Parameters/layout/SaveParametersCard";
-import { Card } from "@/components/ui/card";
-import { ArrowDown } from "lucide-react";
-
-// تحميل المكونات الرئيسية بشكل كسول
-const ParametersTabs = lazy(() => import("./ParametersTabs"));
-const ParameterAnalysis = lazy(() => import("@/components/Parameters/ParameterAnalysis"));
+import React from 'react';
+import { useParameters } from '@/contexts/ParametersContext';
+import { ParametersHeader } from './ParametersHeader';
+import { ParametersTabs } from './ParametersTabs';
+import SaveParametersCard from './SaveParametersCard';
+import { ParametersLoadingState } from './ParametersLoadingState';
+import { NoBusinessesState } from './NoBusinessesState';
+import BasicParametersTab from '../tabs/BasicParametersTab';
+import MarketingParametersTab from '../tabs/MarketingParametersTab';
 
 const ParametersContent: React.FC = () => {
   const { 
+    loading, 
+    businesses, 
+    selectedBusinessId, 
     activeTab, 
-    saving, 
     hasErrors, 
+    saving, 
     showSuccess, 
+    hasUnsavedChanges,
     handleSave 
   } = useParameters();
 
+  if (loading) {
+    return <ParametersLoadingState />;
+  }
+
+  if (!businesses || businesses.length === 0) {
+    return <NoBusinessesState />;
+  }
+
   return (
-    <div className="animate-fade-in space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div className="lg:col-span-3 space-y-6">
-          <Suspense fallback={<Card className="p-6 h-64 flex items-center justify-center bg-muted/20"><LoadingSpinner size="medium" /></Card>}>
-            <ParametersTabs />
-          </Suspense>
-          
-          <div className="flex justify-center">
-            <div className="bg-muted/40 p-2 rounded-full shadow-sm">
-              <ArrowDown className="h-6 w-6 text-primary animate-bounce" />
-            </div>
-          </div>
-          
-          <SaveParametersCard 
-            saving={saving} 
-            hasErrors={hasErrors}
-            showSuccess={showSuccess}
-            onSave={handleSave}
-          />
-        </div>
-        
-        <div className="lg:col-span-1">
-          <div className="sticky top-4">
-            <Suspense fallback={<Card className="p-6 h-full min-h-[400px] flex items-center justify-center bg-muted/20"><LoadingSpinner size="medium" /></Card>}>
-              <ParameterAnalysis />
-            </Suspense>
-          </div>
-        </div>
+    <div className="space-y-6 animate-fade-in">
+      <ParametersHeader />
+
+      <SaveParametersCard 
+        saving={saving}
+        hasErrors={hasErrors}
+        showSuccess={showSuccess}
+        hasUnsavedChanges={hasUnsavedChanges}
+        onSave={handleSave}
+      />
+      
+      <ParametersTabs />
+
+      <div className="mt-6">
+        {activeTab === "basic" && <BasicParametersTab />}
+        {activeTab === "marketing" && <MarketingParametersTab />}
       </div>
     </div>
   );

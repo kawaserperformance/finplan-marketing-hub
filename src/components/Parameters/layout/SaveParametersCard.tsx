@@ -2,12 +2,13 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, CheckCircle, Save } from "lucide-react";
+import { AlertTriangle, CheckCircle, Save, RefreshCw } from "lucide-react";
 
 interface SaveParametersCardProps {
   saving: boolean;
   hasErrors: boolean;
   showSuccess: boolean;
+  hasUnsavedChanges?: boolean;
   onSave: () => Promise<void>;
 }
 
@@ -15,6 +16,7 @@ const SaveParametersCard: React.FC<SaveParametersCardProps> = ({
   saving, 
   hasErrors, 
   showSuccess, 
+  hasUnsavedChanges = false,
   onSave 
 }) => (
   <Card className="border-2 border-dashed border-primary/30 bg-muted/10 shadow-md hover:shadow-lg transition-all">
@@ -36,9 +38,14 @@ const SaveParametersCard: React.FC<SaveParametersCardProps> = ({
             <CheckCircle className="h-5 w-5 ml-2" />
             <span>تم حفظ المعلمات بنجاح</span>
           </div>
+        ) : hasUnsavedChanges ? (
+          <div className="flex items-center text-blue-600 bg-blue-50 dark:bg-blue-900/20 px-3 py-2 rounded-md">
+            <RefreshCw className="h-5 w-5 ml-2 animate-spin" />
+            <span>هناك تغييرات لم يتم حفظها</span>
+          </div>
         ) : (
           <span className="text-sm text-muted-foreground bg-muted/50 px-3 py-2 rounded-md">
-            يتم حفظ التغييرات تلقائيًا بعد 5 ثوانٍ من التوقف عن الكتابة
+            يتم حفظ التغييرات تلقائيًا بعد ثانيتين من التوقف عن الكتابة
           </span>
         )}
       </div>

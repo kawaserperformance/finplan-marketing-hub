@@ -14,8 +14,6 @@ interface BasicParametersProps {
 const BasicParameters = ({ formData, errors, setFormData, updateFormData }: BasicParametersProps) => {
   const handleInputChange = (field: keyof BusinessParametersFormData, value: number) => {
     if (updateFormData) {
-            console.log(field, value)
-
       updateFormData(field, value);
     } else {
       setFormData({ ...formData, [field]: value });
