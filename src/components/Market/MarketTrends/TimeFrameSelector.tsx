@@ -1,6 +1,5 @@
 
 import { Button } from "@/components/ui/button";
-import { Calendar } from "lucide-react";
 import { TimeFrame } from './types';
 
 interface TimeFrameSelectorProps {

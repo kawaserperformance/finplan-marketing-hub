@@ -6,6 +6,8 @@ import { supabase } from '@/integrations/supabase/client';
  */
 export enum ReportType {
   BASIC = 'basic',
+  ADVANCED = 'advanced',
+  COMPREHENSIVE = 'comprehensive',
   DETAILED = 'detailed',
   FORECAST = 'forecast'
 }
@@ -58,6 +60,9 @@ export const fetchMarketReportData = async (reportName: string, params: MarketRe
       case 'forecast':
         result = generateForecastReport(params, marketInfo);
         break;
+      case 'market-share':
+        result = generateMarketShareReport(params, marketInfo);
+        break;
       default:
         throw new Error('Invalid report name');
     }
@@ -65,6 +70,63 @@ export const fetchMarketReportData = async (reportName: string, params: MarketRe
     return result;
   } catch (error) {
     console.error('Error fetching market report:', error);
+    throw error;
+  }
+};
+
+/**
+ * Add the missing function to fetch financial report data
+ */
+export const fetchFinancialReportData = async (reportType: string, params: MarketReportParams) => {
+  try {
+    // Mock data for financial reports
+    const baseData = [
+      { month: 'يناير', revenue: 28000, expenses: 18000, profit: 10000 },
+      { month: 'فبراير', revenue: 32000, expenses: 20000, profit: 12000 },
+      { month: 'مارس', revenue: 35000, expenses: 21000, profit: 14000 },
+      { month: 'أبريل', revenue: 40000, expenses: 24000, profit: 16000 },
+      { month: 'مايو', revenue: 38000, expenses: 22000, profit: 16000 },
+      { month: 'يونيو', revenue: 42000, expenses: 25000, profit: 17000 },
+    ];
+    
+    return {
+      data: baseData,
+      metadata: {
+        reportType: params.reportType,
+        period: params.period,
+        generatedAt: new Date().toISOString()
+      }
+    };
+  } catch (error) {
+    console.error('Error fetching financial report data:', error);
+    throw error;
+  }
+};
+
+/**
+ * Add the missing function to fetch marketing report data
+ */
+export const fetchMarketingReportData = async (reportType: string, params: MarketReportParams) => {
+  try {
+    // Mock data for marketing reports
+    const channelsData = [
+      { name: 'وسائل التواصل الاجتماعي', value: 35, roi: 2.4 },
+      { name: 'محركات البحث', value: 25, roi: 3.2 },
+      { name: 'البريد الإلكتروني', value: 15, roi: 4.1 },
+      { name: 'المحتوى', value: 10, roi: 2.8 },
+      { name: 'المؤثرين', value: 15, roi: 1.9 },
+    ];
+    
+    return {
+      data: channelsData,
+      metadata: {
+        reportType: params.reportType,
+        period: params.period,
+        generatedAt: new Date().toISOString()
+      }
+    };
+  } catch (error) {
+    console.error('Error fetching marketing report data:', error);
     throw error;
   }
 };
@@ -148,6 +210,30 @@ function generateForecastReport(params: MarketReportParams, marketInfo: any) {
   
   return { 
     forecast,
+    metadata: {
+      reportType: params.reportType,
+      period: params.period,
+      generatedAt: new Date().toISOString()
+    }
+  };
+}
+
+/**
+ * Generate market share report
+ */
+function generateMarketShareReport(params: MarketReportParams, marketInfo: any) {
+  // Generate market share data
+  const marketShare = marketInfo?.market_share || 20;
+  const trends = [
+    { quarter: 'Q1 2024', marketShare: marketShare - 2, industry: 12 },
+    { quarter: 'Q2 2024', marketShare: marketShare - 1, industry: 12.5 },
+    { quarter: 'Q3 2024', marketShare: marketShare, industry: 13 },
+    { quarter: 'Q4 2024', marketShare: marketShare + 1.5, industry: 13.5 },
+    { quarter: 'Q1 2025', marketShare: marketShare + 3, industry: 14 }
+  ];
+  
+  return { 
+    trends,
     metadata: {
       reportType: params.reportType,
       period: params.period,

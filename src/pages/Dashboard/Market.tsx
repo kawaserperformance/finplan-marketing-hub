@@ -88,55 +88,9 @@ const Market = () => {
     businessName
   };
 
-  // Handle market info database structure extension
-  const handleSaveMeta = async () => {
-    if (!selectedBusinessId) {
-      toast.error('الرجاء اختيار نشاط تجاري أولاً');
-      return;
-    }
-
-    try {
-      const { data } = await supabase
-        .from('market_info')
-        .select('*')
-        .eq('business_id', selectedBusinessId)
-        .maybeSingle();
-
-      // If we have existing data, make sure we're not overwriting any existing competitors or segments
-      if (data) {
-        // Check if columns should be added
-        const updates: any = {};
-        
-        if (data.competitors_data === null) {
-          updates.competitors_data = JSON.stringify(competitors.length > 0 ? 
-            competitors : 
-            [{ id: '3', name: businessName, strengths: 'جودة متميزة، خدمة عملاء ممتازة', weaknesses: 'وعي محدود بالعلامة التجارية', priceRating: 3, qualityRating: 4, marketSharePercentage: 25 }]
-          );
-        }
-        
-        if (data.market_segments === null) {
-          updates.market_segments = JSON.stringify(segments);
-        }
-
-        if (Object.keys(updates).length > 0) {
-          const { error } = await supabase
-            .from('market_info')
-            .update(updates)
-            .eq('business_id', selectedBusinessId);
-
-          if (error) throw error;
-        }
-      }
-      
-    } catch (error) {
-      console.error('Error updating market_info structure:', error);
-    }
-  };
-
   // Handle market data saves
   const handleSaveMarketData = async () => {
     await handleSave();
-    await handleSaveMeta();
     toast.success('تم حفظ جميع بيانات السوق بنجاح');
   };
 

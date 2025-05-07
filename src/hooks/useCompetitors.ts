@@ -21,7 +21,7 @@ export const useCompetitors = ({ businessId }: UseCompetitorsProps) => {
       try {
         const { data, error } = await supabase
           .from('market_info')
-          .select('competitors_data')
+          .select('competitors')
           .eq('business_id', businessId)
           .single();
 
@@ -31,13 +31,32 @@ export const useCompetitors = ({ businessId }: UseCompetitorsProps) => {
         }
 
         // Parse competitors if they exist
-        if (data && data.competitors_data) {
+        if (data && data.competitors) {
           try {
-            setCompetitors(JSON.parse(data.competitors_data));
+            // Try to parse as JSON, but fall back to creating default competitor
+            try {
+              setCompetitors(JSON.parse(data.competitors));
+            } catch (e) {
+              // If not valid JSON, create a default competitor based on the text
+              console.error('Error parsing competitors data, using as text description:', e);
+              const defaultCompetitor: Competitor = {
+                id: '1',
+                name: 'منافس رئيسي',
+                strengths: 'نقاط قوة',
+                weaknesses: data.competitors || 'نقاط ضعف',
+                priceRating: 3,
+                qualityRating: 3,
+                marketSharePercentage: 30
+              };
+              setCompetitors([defaultCompetitor]);
+            }
           } catch (e) {
-            console.error('Error parsing competitors data:', e);
+            console.error('Error handling competitors data:', e);
             setCompetitors([]);
           }
+        } else {
+          // Default empty array
+          setCompetitors([]);
         }
       } catch (error) {
         console.error('Error in competitors fetching:', error);
@@ -69,11 +88,11 @@ export const useCompetitors = ({ businessId }: UseCompetitorsProps) => {
         updatedCompetitors.push(competitor);
       }
 
-      // Update database
+      // Update database - store as JSON string in the competitors field 
       const { error } = await supabase
         .from('market_info')
         .update({
-          competitors_data: JSON.stringify(updatedCompetitors)
+          competitors: JSON.stringify(updatedCompetitors)
         })
         .eq('business_id', businessId);
 
@@ -100,11 +119,11 @@ export const useCompetitors = ({ businessId }: UseCompetitorsProps) => {
     try {
       const updatedCompetitors = competitors.filter(c => c.id !== id);
 
-      // Update database
+      // Update database - store as JSON string in the competitors field
       const { error } = await supabase
         .from('market_info')
         .update({
-          competitors_data: JSON.stringify(updatedCompetitors)
+          competitors: JSON.stringify(updatedCompetitors)
         })
         .eq('business_id', businessId);
 
