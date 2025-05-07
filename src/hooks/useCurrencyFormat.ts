@@ -5,7 +5,13 @@ export const useCurrencyFormat = () => {
   const { formatCurrency, currency, currencySymbol } = useCurrency();
 
   return {
-    format: (amount: number) => formatCurrency(amount),
+    format: (amount: number) => {
+      // Handle undefined, null, or NaN values
+      if (amount === undefined || amount === null || isNaN(amount)) {
+        return formatCurrency(0);
+      }
+      return formatCurrency(amount);
+    },
     currency,
     symbol: currencySymbol
   };

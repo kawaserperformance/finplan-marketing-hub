@@ -105,6 +105,10 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const formatCurrency = (amount: number): string => {
+    // Handle undefined, null, or NaN values
+    if (amount === undefined || amount === null || isNaN(amount)) {
+      return `0 ${getCurrencySymbol()}`;
+    }
     return `${amount.toLocaleString('ar-SA')} ${getCurrencySymbol()}`;
   };
 

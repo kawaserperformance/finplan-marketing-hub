@@ -66,6 +66,10 @@ export const useBreakEvenReduxApi = (businessId: string) => {
 
   // تنسيق القيم المالية باستخدام العملة المحددة
   const formatBreakEvenValue = (value: number): string => {
+    // Handle undefined, null or NaN values
+    if (value === undefined || value === null || isNaN(value)) {
+      return formatCurrency(0);
+    }
     return formatCurrency(value);
   };
 

@@ -20,6 +20,11 @@ export const getCurrencySymbol = (currencyCode: Currency): string => {
 export const formatCurrency = (amount: number, currency: Currency): string => {
   const symbol = getCurrencySymbol(currency);
   
+  // Handle undefined, null or NaN values
+  if (amount === undefined || amount === null || isNaN(amount)) {
+    return `0 ${symbol}`;
+  }
+  
   // Use Arabic locale for formatting numbers
   const formattedAmount = amount.toLocaleString('ar-SA');
   
