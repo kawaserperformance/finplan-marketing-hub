@@ -6,6 +6,7 @@ import AnalyticsOverviewCard from '@/components/Dashboard/AnalyticsOverviewCard'
 import BusinessSection from '@/components/Dashboard/BusinessSection';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBusinesses } from '@/hooks/useBusinesses';
+import { Business } from '@/services/businessesService';
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -30,7 +31,7 @@ const Dashboard = () => {
     <div className="space-y-8 animate-fade-in">
       <DashboardHeader userName={userName} />
       
-      <BusinessSection businessList={businesses} loading={loading} />
+      <BusinessSection businessList={businesses as Business[]} loading={loading} />
       
       <FeatureCards />
       

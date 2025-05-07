@@ -3,11 +3,7 @@ import { useState, useEffect } from 'react';
 import { toast } from "sonner";
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-
-interface Business {
-  id: string;
-  name: string;
-}
+import { Business } from '@/services/businessesService';
 
 export const useBusinesses = () => {
   const { user } = useAuth();
@@ -23,7 +19,7 @@ export const useBusinesses = () => {
 
         const { data, error } = await supabase
           .from('business_info')
-          .select('id, name')
+          .select('id, name, description, legal_structure, establishment_date, user_id, created_at, updated_at')
           .eq('user_id', user.id);
 
         if (error) throw error;
