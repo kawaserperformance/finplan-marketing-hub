@@ -8,14 +8,16 @@ import { getPayloadConfigFromPayload } from "./utils"
 
 const ChartTooltip = RechartsPrimitive.Tooltip
 
+interface ChartTooltipContentProps extends React.HTMLAttributes<HTMLDivElement>,
+  Pick<RechartsPrimitive.TooltipProps<any, any>, "payload" | "label"> {
+  hideIcon?: boolean;
+  nameKey?: string;
+}
+
 const ChartTooltipContent = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> &
-    Pick<RechartsPrimitive.TooltipProps, "payload" | "label"> & {
-      hideIcon?: boolean
-      nameKey?: string
-    }
->(({ className, hideIcon = false, payload, label, ...props }, ref) => {
+  ChartTooltipContentProps
+>(({ className, hideIcon = false, payload, label, nameKey, ...props }, ref) => {
   const { config } = useChart()
 
   if (!payload?.length) {
@@ -35,7 +37,7 @@ const ChartTooltipContent = React.forwardRef<
         <div className="border-b px-3 py-2 font-medium">{label}</div>
       )}
       <div className="grid gap-1.5 p-3">
-        {payload.map((item, index) => {
+        {payload.map((item: any, index: number) => {
           const key = `${nameKey || item.dataKey || "value"}`
           const itemConfig = getPayloadConfigFromPayload(config, item, key)
 

@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { ChartContainer } from "@/components/ui/chart";
 
 interface PieChartDisplayProps {
   data: {
@@ -53,6 +53,31 @@ const PieChartDisplay = ({ data, hasError = false }: PieChartDisplayProps) => {
       </text>
     );
   };
+  
+  const renderTooltipContent = ({ payload, label }: any) => {
+    if (!payload || !payload.length) return null;
+    
+    return (
+      <div className="rounded-lg border bg-background p-2 shadow-sm">
+        <div className="grid gap-1.5 p-2">
+          {payload.map((entry: any, index: number) => (
+            <div key={`item-${index}`} className="flex items-center gap-2">
+              <div
+                className="h-3 w-3 shrink-0 rounded-full"
+                style={{ backgroundColor: entry.color }}
+              />
+              <span className="min-w-24 flex-1 font-medium text-muted-foreground">
+                {entry.payload.name}
+              </span>
+              <span className="font-medium tabular-nums">
+                {`${entry.value}%`}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <ChartContainer
@@ -96,16 +121,7 @@ const PieChartDisplay = ({ data, hasError = false }: PieChartDisplayProps) => {
                 />
               ))}
             </Pie>
-            <ChartTooltip
-              content={
-                <ChartTooltipContent 
-                  formatter={(value, name, props) => [
-                    `${value}%`, 
-                    props.payload.name
-                  ]}
-                />
-              }
-            />
+            <Tooltip content={renderTooltipContent} />
           </PieChart>
         </ResponsiveContainer>
       </div>

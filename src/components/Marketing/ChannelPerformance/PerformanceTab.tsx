@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, XAxis, YAxis } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { ChartContainer } from "@/components/ui/chart";
 import { ChannelPerformanceData, ConversionRateItem } from './types';
 import { getBestPerformingChannel, getWorstPerformingChannel } from './helpers';
 
@@ -13,6 +13,33 @@ interface PerformanceTabProps {
 const PerformanceTab = ({ chartData, conversionRates }: PerformanceTabProps) => {
   const bestChannel = getBestPerformingChannel(chartData);
   const worstChannel = getWorstPerformingChannel(chartData);
+
+  const renderTooltipContent = ({ payload, label }: any) => {
+    if (!payload || !payload.length) return null;
+    
+    return (
+      <div className="rounded-lg border bg-background p-2 shadow-sm">
+        <div className="mb-1 border-b px-2 py-1 font-medium">{label}</div>
+        <div className="grid gap-1.5 p-2">
+          {payload.map((entry: any, index: number) => (
+            <div key={`item-${index}`} className="flex items-center gap-2">
+              <div
+                className="h-3 w-3 shrink-0 rounded-full"
+                style={{ backgroundColor: entry.color }}
+              />
+              <span className="min-w-24 flex-1 font-medium text-muted-foreground">
+                {entry.name === "impressions" ? "مشاهدات" : 
+                 entry.name === "clicks" ? "نقرات" : "تحويلات"}
+              </span>
+              <span className="font-medium tabular-nums">
+                {`${entry.value.toLocaleString()}`}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -54,14 +81,7 @@ const PerformanceTab = ({ chartData, conversionRates }: PerformanceTabProps) => 
               />
               <YAxis tick={{ fill: "#3e3f5f" }} stroke="#e0e0e0" />
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e0e0e0" />
-              <ChartTooltip
-                content={
-                  <ChartTooltipContent formatter={(value, name) => [
-                    `${value.toLocaleString()}`,
-                    name === "impressions" ? "مشاهدات" : name === "clicks" ? "نقرات" : "تحويلات"
-                  ]}/>
-                }
-              />
+              <Tooltip content={renderTooltipContent} />
               <Bar 
                 dataKey="impressions" 
                 name="المشاهدات" 

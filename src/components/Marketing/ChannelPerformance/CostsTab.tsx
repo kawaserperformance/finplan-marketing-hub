@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Bar, ComposedChart, CartesianGrid, Legend, ResponsiveContainer, XAxis, YAxis, Line } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { ChartContainer } from "@/components/ui/chart";
 import { Badge } from "@/components/ui/badge";
 import { CostAnalysisDataItem } from './types';
 import { getBestValueChannel, getMostExpensiveChannel, safeToFixed } from './helpers';
@@ -15,6 +15,36 @@ interface CostsTabProps {
 const CostsTab = ({ costAnalysisData, chartData }: CostsTabProps) => {
   const bestValueChannel = getBestValueChannel(chartData);
   const mostExpensiveChannel = getMostExpensiveChannel(chartData);
+
+  const renderTooltipContent = ({ payload, label }: any) => {
+    if (!payload || !payload.length) return null;
+    
+    return (
+      <div className="rounded-lg border bg-background p-2 shadow-sm">
+        <div className="mb-1 border-b px-2 py-1 font-medium">{label}</div>
+        <div className="grid gap-1.5 p-2">
+          {payload.map((entry: any, index: number) => (
+            <div key={`item-${index}`} className="flex items-center gap-2">
+              <div
+                className="h-3 w-3 shrink-0 rounded-full"
+                style={{ backgroundColor: entry.color }}
+              />
+              <span className="min-w-24 flex-1 font-medium text-muted-foreground">
+                {entry.name === "costPerClick" ? "تكلفة النقرة" : 
+                 entry.name === "costPerConversion" ? "تكلفة التحويل" : "معدل التحويل"}
+              </span>
+              <span className="font-medium tabular-nums">
+                {typeof entry.value === 'number' ? 
+                  (entry.name === "conversionRate" ? 
+                   `${entry.value.toFixed(1)}%` : `${entry.value.toFixed(2)} ريال`) : 
+                  `${entry.value}`}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -52,22 +82,7 @@ const CostsTab = ({ costAnalysisData, chartData }: CostsTabProps) => {
               <YAxis yAxisId="left" tick={{ fill: "#3e3f5f" }} stroke="#e0e0e0" />
               <YAxis yAxisId="right" orientation="right" tick={{ fill: "#3e3f5f" }} stroke="#e0e0e0" />
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e0e0e0" />
-              <ChartTooltip
-                content={
-                  <ChartTooltipContent formatter={(value, name) => {
-                    if (typeof value === 'number') {
-                      return [
-                        name === "conversionRate" ? `${value.toFixed(1)}%` : `${value.toFixed(2)} ريال`,
-                        name === "costPerClick" ? "تكلفة النقرة" : name === "costPerConversion" ? "تكلفة التحويل" : "معدل التحويل"
-                      ];
-                    } 
-                    return [
-                      `${value}`,
-                      name === "costPerClick" ? "تكلفة النقرة" : name === "costPerConversion" ? "تكلفة التحويل" : "معدل التحويل"
-                    ];
-                  }}/>
-                }
-              />
+              <Tooltip content={renderTooltipContent} />
               <Bar 
                 yAxisId="left" 
                 dataKey="costPerClick" 

@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { ChartContainer } from "@/components/ui/chart";
 import { Line, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
 
 interface ChartDataItem {
@@ -16,6 +16,32 @@ interface ROIChartSectionProps {
 }
 
 const ROIChartSection = ({ chartData }: ROIChartSectionProps) => {
+  const renderTooltipContent = ({ payload, label }: any) => {
+    if (!payload || !payload.length) return null;
+    
+    return (
+      <div className="rounded-lg border bg-background p-2 shadow-sm">
+        <div className="mb-1 border-b px-2 py-1 font-medium">{label}</div>
+        <div className="grid gap-1.5 p-2">
+          {payload.map((entry: any, index: number) => (
+            <div key={`item-${index}`} className="flex items-center gap-2">
+              <div
+                className="h-3 w-3 shrink-0 rounded-full"
+                style={{ backgroundColor: entry.color }}
+              />
+              <span className="min-w-24 flex-1 font-medium text-muted-foreground">
+                {entry.name === "budget" ? "الميزانية" : entry.name === "revenue" ? "الإيرادات" : "الربح"}
+              </span>
+              <span className="font-medium tabular-nums">
+                {`${entry.value.toLocaleString()} ريال`}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="h-80">
       <ChartContainer
@@ -54,14 +80,7 @@ const ROIChartSection = ({ chartData }: ROIChartSectionProps) => {
               tick={{ fill: "#3e3f5f", fontSize: 12 }}
               stroke="#e0e0e0"
             />
-            <ChartTooltip
-              content={
-                <ChartTooltipContent formatter={(value, name) => [
-                  `${value.toLocaleString()} ريال`,
-                  name === "budget" ? "الميزانية" : name === "revenue" ? "الإيرادات" : "الربح"
-                ]}/>
-              }
-            />
+            <Tooltip content={renderTooltipContent} />
             <Line 
               type="monotone" 
               dataKey="budget" 

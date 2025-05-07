@@ -1,7 +1,7 @@
 
 import { CardDescription, CardHeader, CardTitle, Card, CardContent } from "@/components/ui/card";
 import { PieChart as PieChartIcon, Info } from "lucide-react";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { ChartContainer } from "@/components/ui/chart";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 
 interface MarketShareChartProps {
@@ -21,6 +21,31 @@ const MarketShareChart = ({ marketShare, id = "market-share-chart", animated = t
   // تعديل زاوية البدء للرسم البياني
   const startAngle = 90; // البدء من الأعلى
   const endAngle = startAngle + 360;
+  
+  const renderTooltipContent = ({ payload, label }: any) => {
+    if (!payload || !payload.length) return null;
+    
+    return (
+      <div className="rounded-lg border bg-background p-2 shadow-sm">
+        <div className="grid gap-1.5 p-2">
+          {payload.map((entry: any, index: number) => (
+            <div key={`item-${index}`} className="flex items-center gap-2">
+              <div
+                className="h-3 w-3 shrink-0 rounded-full"
+                style={{ backgroundColor: entry.color }}
+              />
+              <span className="min-w-24 flex-1 font-medium text-muted-foreground">
+                {entry.name}
+              </span>
+              <span className="font-medium tabular-nums">
+                {`${entry.value}%`}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <Card className="hover:shadow-md transition-all duration-300">
@@ -69,20 +94,14 @@ const MarketShareChart = ({ marketShare, id = "market-share-chart", animated = t
                       />
                     ))}
                   </Pie>
-                  <ChartTooltip
-                    content={
-                      <ChartTooltipContent 
-                        formatter={(value) => [`${value}%`, 'النسبة']}
-                      />
-                    }
-                  />
+                  <Tooltip content={renderTooltipContent} />
                   <Legend
                     verticalAlign="bottom"
                     align="center"
                     layout="horizontal"
                     iconType="circle"
                     iconSize={10}
-                    formatter={(value, entry) => (
+                    formatter={(value) => (
                       <span className="text-xs font-medium" style={{color: '#3e3f5f'}}>{value}</span>
                     )}
                   />
