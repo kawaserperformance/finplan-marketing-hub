@@ -7,6 +7,7 @@ import MarketingEmptyState from '@/components/Marketing/MarketingEmptyState';
 import { useBusinesses } from '@/hooks/useBusinesses';
 import MarketingLoading from '@/components/Marketing/MarketingLoading';
 import { Card } from '@/components/ui/card';
+import { Helmet } from 'react-helmet';
 
 const Marketing = () => {
   const { businesses, loading: loadingBusinesses, selectedBusinessId, setSelectedBusinessId } = useBusinesses();
@@ -18,6 +19,10 @@ const Marketing = () => {
   if (loadingBusinesses) {
     return (
       <div className="space-y-8 px-2 md:px-4">
+        <Helmet>
+          <title>استراتيجية التسويق | نظام تحليل الأعمال</title>
+          <meta name="description" content="إدارة وتخطيط استراتيجية التسويق لنشاطك التجاري" />
+        </Helmet>
         <MarketingPageHeader />
         <MarketingLoading />
       </div>
@@ -26,13 +31,18 @@ const Marketing = () => {
 
   return (
     <div className="space-y-8 px-2 md:px-4 animate-fade-in pb-10">
+      <Helmet>
+        <title>استراتيجية التسويق | نظام تحليل الأعمال</title>
+        <meta name="description" content="إدارة وتخطيط استراتيجية التسويق لنشاطك التجاري" />
+      </Helmet>
+      
       <MarketingPageHeader />
 
       {businesses.length === 0 ? (
         <MarketingEmptyState />
       ) : (
         <>
-          <Card className="p-6 shadow-sm hover:shadow-md transition-all bg-gradient-to-r from-muted/50 to-card border">
+          <Card className="p-4 md:p-6 shadow-sm hover:shadow-md transition-all bg-gradient-to-r from-muted/50 to-card border">
             <MarketingBusinessSelector 
               onBusinessChange={handleBusinessChange}
               titleText="اختر النشاط التجاري"

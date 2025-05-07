@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import DashboardTopNav from './DashboardTopNav';
 import DashboardSidebar from './DashboardSidebar';
+import Footer from './Footer';
 import { Button } from '@/components/ui/button';
 import { Menu, PanelLeft } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -65,7 +66,7 @@ const DashboardLayout = () => {
         </div>
         
         {/* Main Content */}
-        <main className="flex-1 overflow-auto p-3 md:p-6 w-full max-w-7xl mx-auto">
+        <main className="flex-1 overflow-auto p-3 md:p-6 w-full max-w-7xl mx-auto flex flex-col">
           {/* Sidebar Toggle Button */}
           <div className="mb-4">
             <Button 
@@ -74,6 +75,7 @@ const DashboardLayout = () => {
               size="icon" 
               onClick={toggleSidebar}
               className="block lg:hidden"
+              aria-label="Toggle sidebar"
             >
               {isSidebarOpen ? <PanelLeft size={18} /> : <Menu size={18} />}
               <span className="sr-only">القائمة</span>
@@ -81,9 +83,11 @@ const DashboardLayout = () => {
           </div>
           
           {/* Page Content */}
-          <div className="pt-1 pb-10">
+          <div className="pt-1 pb-10 flex-grow">
             <Outlet />
           </div>
+          
+          <Footer />
         </main>
       </div>
     </div>

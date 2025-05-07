@@ -17,6 +17,7 @@ import {
   Users,
   Database,
   PlusCircle,
+  LogOut
 } from "lucide-react";
 
 const DashboardSidebar = () => {
@@ -62,26 +63,15 @@ const DashboardSidebar = () => {
         }`
       }
       onClick={isMobile ? toggleSidebar : undefined}
+      aria-label={item.label}
     >
-      {item.icon}
+      <span aria-hidden="true">{item.icon}</span>
       <span>{item.label}</span>
     </NavLink>
   );
 
   return (
     <>
-      {/* زر القائمة للشاشات الصغيرة */}
-      {isMobile && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="fixed top-4 right-4 z-50 md:hidden"
-          onClick={toggleSidebar}
-        >
-          {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </Button>
-      )}
-
       {/* الشريط الجانبي */}
       <aside
         className={`${
@@ -91,11 +81,17 @@ const DashboardSidebar = () => {
               : "fixed inset-0 z-40 w-72 -translate-x-full transition-transform"
             : "w-64"
         } h-screen bg-card border-l border-border flex flex-col overflow-y-auto pb-10`}
+        aria-label="القائمة الجانبية"
       >
         {/* زر إغلاق القائمة الجانبية على الشاشات الكبيرة */}
         {!isMobile && (
           <div className="p-4 flex justify-end">
-            <Button variant="ghost" size="icon" onClick={toggleSidebar}>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={toggleSidebar} 
+              aria-label="طي القائمة الجانبية"
+            >
               <PanelLeft className="h-5 w-5" />
             </Button>
           </div>
@@ -103,28 +99,32 @@ const DashboardSidebar = () => {
 
         {/* العنوان */}
         <div className="p-6">
-          <h2 className="text-2xl font-bold tracking-tight">نظام تحليل الأعمال</h2>
+          <h2 className="text-xl md:text-2xl font-bold tracking-tight">نظام تحليل الأعمال</h2>
         </div>
 
         {/* قسم القائمة الرئيسية */}
-        <div className="px-4 py-2">
-          <h3 className="mb-2 px-3 text-sm font-medium text-muted-foreground">القائمة الرئيسية</h3>
-          <div className="space-y-1">
-            {mainNavItems.map((item) => (
-              <NavItem key={item.path} item={item} />
-            ))}
+        <nav aria-label="القائمة الرئيسية">
+          <div className="px-4 py-2">
+            <h3 className="mb-2 px-3 text-sm font-medium text-muted-foreground">القائمة الرئيسية</h3>
+            <div className="space-y-1">
+              {mainNavItems.map((item) => (
+                <NavItem key={item.path} item={item} />
+              ))}
+            </div>
           </div>
-        </div>
+        </nav>
 
         {/* قسم التحليلات */}
-        <div className="px-4 py-2 mt-6">
-          <h3 className="mb-2 px-3 text-sm font-medium text-muted-foreground">التحليلات والمؤشرات</h3>
-          <div className="space-y-1">
-            {analyticsNavItems.map((item) => (
-              <NavItem key={item.path} item={item} />
-            ))}
+        <nav aria-label="التحليلات والمؤشرات">
+          <div className="px-4 py-2 mt-6">
+            <h3 className="mb-2 px-3 text-sm font-medium text-muted-foreground">التحليلات والمؤشرات</h3>
+            <div className="space-y-1">
+              {analyticsNavItems.map((item) => (
+                <NavItem key={item.path} item={item} />
+              ))}
+            </div>
           </div>
-        </div>
+        </nav>
 
         {/* القسم السفلي - يظهر دائماً في أسفل الشريط الجانبي */}
         <div className="px-4 py-2 mt-auto">
@@ -135,23 +135,11 @@ const DashboardSidebar = () => {
             
             <Button
               variant="ghost"
-              className="w-full flex items-center justify-start gap-3 px-3 py-2"
+              className="w-full flex items-center justify-start gap-3 px-3 py-2 text-destructive hover:bg-destructive/10"
               onClick={() => signOut()}
+              aria-label="تسجيل الخروج"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-5 w-5"
-              >
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
+              <LogOut className="h-5 w-5" aria-hidden="true" />
               <span>تسجيل الخروج</span>
             </Button>
           </div>

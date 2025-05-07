@@ -19,8 +19,10 @@ const NavItem = ({ path, label, icon, onClick }: NavItemProps) => (
       }`
     }
     onClick={onClick}
+    aria-label={label}
+    title={label}
   >
-    <div className="flex items-center justify-center w-5 h-5">
+    <div className="flex items-center justify-center w-5 h-5" aria-hidden="true">
       {icon}
     </div>
     <span className="text-sm md:text-base">{label}</span>
