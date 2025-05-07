@@ -24,6 +24,9 @@ const BreakevenAnalysisCard: React.FC<BreakevenAnalysisCardProps> = ({
   const annualProfit = calculateExpectedAnnualProfit();
   const paybackPeriod = calculatePaybackPeriod();
   
+  // Ensure products is an array
+  const validProducts = Array.isArray(products) ? products : [];
+  
   return (
     <Card className="h-full">
       <CardHeader className="pb-2">
@@ -73,7 +76,7 @@ const BreakevenAnalysisCard: React.FC<BreakevenAnalysisCardProps> = ({
             </p>
           </div>
           
-          {products.length === 0 && (
+          {validProducts.length === 0 && (
             <div className="bg-yellow-50 border border-yellow-200 p-3 rounded-lg mt-4">
               <p className="text-yellow-800 text-sm">
                 أضف منتجات أو خدمات للحصول على تحليل أدق لنقطة التعادل

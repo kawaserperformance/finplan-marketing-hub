@@ -1,10 +1,10 @@
 
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Slider } from '@/components/ui/slider';
-import { Label } from '@/components/ui/label';
 import { BreakEvenData } from '@/types/breakEven';
+import { generateSensitivityAnalysisData } from '@/utils/breakEvenUtils';
 
 export interface BreakEvenSensitivityAnalysisProps {
   breakEvenPoint: number;
@@ -19,95 +19,85 @@ export const BreakEvenSensitivityAnalysis: React.FC<BreakEvenSensitivityAnalysis
   breakEvenData,
   formatCurrency
 }) => {
-  const [sensitivityPercentage, setSensitivityPercentage] = useState(10);
+  const [percentageChange, setPercentageChange] = useState<number>(10);
   
-  // حساب نقط التعادل للسيناريوهات المختلفة
-  const calculate = () => {
-    const contributionMargin = breakEvenData.unitPrice - breakEvenData.unitVariableCost;
-    
-    // نقطة التعادل الأصلية
-    const originalBEP = breakEvenPoint;
-    
-    // سيناريو 1: زيادة التكاليف الثابتة بنسبة معينة
-    const fixedCostsIncreased = breakEvenData.fixedCosts * (1 + sensitivityPercentage / 100);
-    const bep1 = contributionMargin > 0 ? fixedCostsIncreased / contributionMargin : 0;
-    
-    // سيناريو 2: انخفاض سعر البيع بنسبة معينة
-    const unitPriceDecreased = breakEvenData.unitPrice * (1 - sensitivityPercentage / 100);
-    const newContributionMargin1 = unitPriceDecreased - breakEvenData.unitVariableCost;
-    const bep2 = newContributionMargin1 > 0 ? breakEvenData.fixedCosts / newContributionMargin1 : 0;
-    
-    // سيناريو 3: زيادة التكلفة المتغيرة بنسبة معينة
-    const unitVarCostIncreased = breakEvenData.unitVariableCost * (1 + sensitivityPercentage / 100);
-    const newContributionMargin2 = breakEvenData.unitPrice - unitVarCostIncreased;
-    const bep3 = newContributionMargin2 > 0 ? breakEvenData.fixedCosts / newContributionMargin2 : 0;
-    
-    return [
-      { name: 'الحالي', bep: Math.ceil(originalBEP) },
-      { name: 'زيادة التكاليف الثابتة', bep: Math.ceil(bep1) },
-      { name: 'انخفاض سعر البيع', bep: Math.ceil(bep2) },
-      { name: 'زيادة التكلفة المتغيرة', bep: Math.ceil(bep3) },
-    ];
-  };
-  
-  const chartData = calculate();
-  const colors = ['#8884d8', '#82ca9d', '#ffc658', '#ff8042'];
+  // Generate sensitivity analysis data
+  const sensitivityData = generateSensitivityAnalysisData(breakEvenData, percentageChange);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>تحليل حساسية نقطة التعادل</CardTitle>
+        <CardTitle>تحليل الحساسية</CardTitle>
+        <CardDescription>
+          تأثير التغييرات في المتغيرات الرئيسية على نقطة التعادل
+        </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="mb-6">
-          <Label>نسبة التغيير: {sensitivityPercentage}%</Label>
-          <Slider
-            value={[sensitivityPercentage]}
-            min={5}
-            max={30}
-            step={1}
-            onValueChange={(value) => setSensitivityPercentage(value[0])}
-            className="my-4"
-          />
-          <p className="text-sm text-muted-foreground">
-            اسحب لتعديل نسبة التغيير لعرض تأثير التغييرات في المتغيرات الرئيسية على نقطة التعادل.
-          </p>
-        </div>
-        
-        <div className="h-[400px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis label={{ value: 'عدد الوحدات', angle: -90, position: 'insideLeft' }} />
-              <Tooltip formatter={(value) => `${value} وحدة`} />
-              <Legend />
-              <Bar dataKey="bep" name="نقطة التعادل (وحدات)">
-                {chartData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-          {chartData.map((item, index) => (
-            <div key={index} className="p-4 bg-muted/20 rounded-lg">
-              <h3 className="font-medium mb-2">{item.name}</h3>
-              <p><strong>نقطة التعادل:</strong> {item.bep.toLocaleString()} وحدة</p>
-              <p><strong>الإيرادات عند نقطة التعادل:</strong> {formatCurrency(item.bep * breakEvenData.unitPrice)}</p>
-              {index > 0 && (
-                <p className="mt-1 text-sm">
-                  <strong>التغيير عن الحالة الأساسية:</strong>{" "}
-                  <span className={item.bep > chartData[0].bep ? "text-red-500" : "text-green-500"}>
-                    {item.bep > chartData[0].bep ? "+" : "-"}
-                    {Math.abs(((item.bep / chartData[0].bep) - 1) * 100).toFixed(1)}%
-                  </span>
-                </p>
-              )}
+        <div className="space-y-6">
+          <div>
+            <label className="text-sm font-medium mb-2 block">
+              نسبة التغيير: {percentageChange}%
+            </label>
+            <Slider
+              value={[percentageChange]}
+              onValueChange={(value) => setPercentageChange(value[0])}
+              min={5}
+              max={50}
+              step={1}
+              className="mb-6"
+            />
+          </div>
+          
+          <div className="h-[350px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={sensitivityData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis yAxisId="left" label={{ value: 'عدد الوحدات', angle: -90, position: 'insideLeft' }} />
+                <Tooltip 
+                  formatter={(value) => [
+                    `${value.toLocaleString()} وحدة`, 
+                    'نقطة التعادل'
+                  ]}
+                  labelFormatter={(name) => `${name}`}
+                />
+                <Bar yAxisId="left" dataKey="bep" fill="#8884d8" name="نقطة التعادل">
+                  {sensitivityData.map((entry, index) => (
+                    <text
+                      key={`label-${index}`}
+                      x={0}
+                      y={0}
+                      dx={30}
+                      dy={-10}
+                      fill="#000"
+                      textAnchor="middle"
+                    >
+                      {entry.percentChange > 0 ? `+${entry.percentChange}%` : `${entry.percentChange}%`}
+                    </text>
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+            <div className="p-4 border rounded-md bg-muted/10">
+              <h4 className="font-semibold mb-2">تأثير التكاليف الثابتة</h4>
+              <p className="text-sm">
+                زيادة التكاليف الثابتة بنسبة {percentageChange}% يؤدي إلى زيادة نقطة التعادل من{' '}
+                <strong>{breakEvenPoint.toLocaleString()}</strong> إلى{' '}
+                <strong>{sensitivityData[1]?.bep.toLocaleString() || '0'}</strong> وحدة
+              </p>
             </div>
-          ))}
+            <div className="p-4 border rounded-md bg-muted/10">
+              <h4 className="font-semibold mb-2">تأثير سعر البيع</h4>
+              <p className="text-sm">
+                انخفاض سعر البيع بنسبة {percentageChange}% يؤدي إلى زيادة نقطة التعادل من{' '}
+                <strong>{breakEvenPoint.toLocaleString()}</strong> إلى{' '}
+                <strong>{sensitivityData[2]?.bep.toLocaleString() || '0'}</strong> وحدة
+              </p>
+            </div>
+          </div>
         </div>
       </CardContent>
     </Card>

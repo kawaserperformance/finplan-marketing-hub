@@ -103,12 +103,13 @@ export const BreakEvenChart = ({
               >
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="units" label={{ value: 'الوحدات', position: 'insideBottomRight', offset: -5 }} />
-                <YAxis />
+                <YAxis yAxisId="left" />
                 <Tooltip formatter={(value) => `${value} ريال`} />
                 <Legend />
-                <Bar dataKey="إيرادات" fill="#29e45c" name="الإيرادات" />
-                <Bar dataKey="تكاليف" fill="#03062f" name="التكاليف" />
+                <Bar yAxisId="left" dataKey="إيرادات" fill="#29e45c" name="الإيرادات" />
+                <Bar yAxisId="left" dataKey="تكاليف" fill="#03062f" name="التكاليف" />
                 <ReferenceLine
+                  yAxisId="left"
                   x={Math.ceil(breakEvenPoint)}
                   stroke="#c60c0c"
                   strokeWidth={2}
@@ -121,6 +122,7 @@ export const BreakEvenChart = ({
                 />
                 {monthlyUnits > 0 && (
                   <ReferenceLine
+                    yAxisId="left"
                     x={monthlyUnits}
                     stroke="#ffde59"
                     strokeWidth={2}

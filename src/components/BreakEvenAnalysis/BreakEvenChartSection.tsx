@@ -20,10 +20,10 @@ export const BreakEvenChartSection: React.FC<BreakEvenChartSectionProps> = ({
 }) => {
   const chartData = generateBreakEvenChartData(
     breakEvenPoint,
-    breakEvenData.fixedCosts,
-    breakEvenData.unitPrice,
-    breakEvenData.unitVariableCost,
-    breakEvenData.monthlySales
+    breakEvenData.fixedCosts || breakEvenData.fixed_costs,
+    breakEvenData.unitPrice || breakEvenData.unit_price,
+    breakEvenData.unitVariableCost || breakEvenData.unit_variable_cost,
+    breakEvenData.monthlySales || breakEvenData.monthly_sales
   );
 
   return (
@@ -43,14 +43,14 @@ export const BreakEvenChartSection: React.FC<BreakEvenChartSectionProps> = ({
               <Line yAxisId="left" type="monotone" dataKey="revenue" name="الإيرادات" stroke="#8884d8" activeDot={{ r: 8 }} />
               <Line yAxisId="left" type="monotone" dataKey="costs" name="التكاليف" stroke="#82ca9d" />
               <Line yAxisId="left" type="monotone" dataKey="profit" name="الربح" stroke="#ffc658" />
-              <ReferenceLine x={breakEvenPoint} stroke="red" label={`نقطة التعادل: ${breakEvenPoint.toLocaleString()} وحدة`} />
+              <ReferenceLine yAxisId="left" x={breakEvenPoint} stroke="red" label={`نقطة التعادل: ${breakEvenPoint.toLocaleString()} وحدة`} />
             </LineChart>
           </ResponsiveContainer>
         </div>
         <div className="mt-6 space-y-2">
           <p><strong>نقطة التعادل:</strong> {breakEvenPoint.toLocaleString()} وحدة</p>
           <p><strong>إيرادات نقطة التعادل:</strong> {formatCurrency(breakEvenRevenue)}</p>
-          <p><strong>هامش المساهمة للوحدة:</strong> {formatCurrency(breakEvenData.unitPrice - breakEvenData.unitVariableCost)}</p>
+          <p><strong>هامش المساهمة للوحدة:</strong> {formatCurrency((breakEvenData.unitPrice || breakEvenData.unit_price || 0) - (breakEvenData.unitVariableCost || breakEvenData.unit_variable_cost || 0))}</p>
         </div>
       </CardContent>
     </Card>

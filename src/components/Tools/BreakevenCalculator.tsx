@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 
 const BreakevenCalculator = () => {
   const [fixedCosts, setFixedCosts] = useState<number>(10000);
@@ -109,11 +109,22 @@ const BreakevenCalculator = () => {
           >
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="units" label={{ value: 'عدد الوحدات', position: 'insideBottomRight', offset: -5 }} />
-            <YAxis label={{ value: 'ريال', angle: -90, position: 'insideLeft' }} />
+            <YAxis yAxisId="left" label={{ value: 'ريال', angle: -90, position: 'insideLeft' }} />
             <Tooltip formatter={(value) => [`${value.toLocaleString()} ريال`, '']} />
-            <Area type="monotone" dataKey="إيرادات" stroke="#29e45c" fill="#29e45c" fillOpacity={0.3} />
-            <Area type="monotone" dataKey="تكاليف" stroke="#03062f" fill="#03062f" fillOpacity={0.3} />
-            <Area type="monotone" dataKey="أرباح" stroke="#ffde59" fill="#ffde59" fillOpacity={0.3} />
+            <Area yAxisId="left" type="monotone" dataKey="إيرادات" stroke="#29e45c" fill="#29e45c" fillOpacity={0.3} />
+            <Area yAxisId="left" type="monotone" dataKey="تكاليف" stroke="#03062f" fill="#03062f" fillOpacity={0.3} />
+            <Area yAxisId="left" type="monotone" dataKey="أرباح" stroke="#ffde59" fill="#ffde59" fillOpacity={0.3} />
+            <ReferenceLine
+              yAxisId="left"
+              x={breakevenPoint}
+              stroke="#c60c0c"
+              strokeDasharray="5 5"
+              label={{ 
+                value: 'نقطة التعادل', 
+                position: 'top',
+                fill: "#c60c0c"
+              }}
+            />
           </AreaChart>
         </ResponsiveContainer>
       </div>

@@ -1,6 +1,6 @@
 
 import { BreakEvenData } from '@/types/breakEven';
-import { calculateContributionMargin } from './breakEvenCalculations';
+import { calculateContributionMargin, calculateBreakEvenPoint } from '@/types/breakEven';
 
 /**
  * توليد بيانات الرسم البياني لنقطة التعادل
@@ -49,28 +49,35 @@ export const generateSensitivityAnalysisData = (
   breakEvenData: BreakEvenData,
   percentageChange: number
 ) => {
-  const originalBEP = breakEvenPoint(breakEvenData);
+  const fixedCosts = breakEvenData.fixed_costs || breakEvenData.fixedCosts || 0;
+  const unitPrice = breakEvenData.unit_price || breakEvenData.unitPrice || 0;
+  const unitVariableCost = breakEvenData.unit_variable_cost || breakEvenData.unitVariableCost || 0;
+  
+  const originalBEP = calculateBreakEvenPoint(breakEvenData);
   
   // حساب نقطة التعادل مع زيادة التكاليف الثابتة
   const fixedCostsIncData = {
     ...breakEvenData,
-    fixedCosts: breakEvenData.fixedCosts * (1 + percentageChange/100)
+    fixed_costs: fixedCosts * (1 + percentageChange/100),
+    fixedCosts: fixedCosts * (1 + percentageChange/100)
   };
-  const fixedCostsIncBEP = breakEvenPoint(fixedCostsIncData);
+  const fixedCostsIncBEP = calculateBreakEvenPoint(fixedCostsIncData);
   
   // حساب نقطة التعادل مع انخفاض سعر البيع
   const unitPriceDecData = {
     ...breakEvenData,
-    unitPrice: breakEvenData.unitPrice * (1 - percentageChange/100)
+    unit_price: unitPrice * (1 - percentageChange/100),
+    unitPrice: unitPrice * (1 - percentageChange/100)
   };
-  const unitPriceDecBEP = breakEvenPoint(unitPriceDecData);
+  const unitPriceDecBEP = calculateBreakEvenPoint(unitPriceDecData);
   
   // حساب نقطة التعادل مع زيادة تكلفة الوحدة المتغيرة
   const unitCostIncData = {
     ...breakEvenData,
-    unitVariableCost: breakEvenData.unitVariableCost * (1 + percentageChange/100)
+    unit_variable_cost: unitVariableCost * (1 + percentageChange/100),
+    unitVariableCost: unitVariableCost * (1 + percentageChange/100)
   };
-  const unitCostIncBEP = breakEvenPoint(unitCostIncData);
+  const unitCostIncBEP = calculateBreakEvenPoint(unitCostIncData);
 
   return [
     {
@@ -94,16 +101,4 @@ export const generateSensitivityAnalysisData = (
       percentChange: ((unitCostIncBEP - originalBEP) / originalBEP * 100).toFixed(1)
     }
   ];
-};
-
-/**
- * حساب نقطة التعادل
- */
-const breakEvenPoint = (breakEvenData: BreakEvenData): number => {
-  if (breakEvenData.unitPrice <= breakEvenData.unitVariableCost) {
-    return 0;
-  }
-  
-  const contributionMargin = calculateContributionMargin(breakEvenData);
-  return Math.ceil(breakEvenData.fixedCosts / contributionMargin);
 };
