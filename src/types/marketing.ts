@@ -27,6 +27,10 @@ export interface MarketingStrategyInfo {
   ad_cost_percentage: number;
   created_at: string;
   updated_at: string;
+  // إضافة خصائص القمع التسويقي
+  tofu_percentage?: number;
+  mofu_percentage?: number;
+  bofu_percentage?: number;
 }
 
 // بيانات نموذج استراتيجية التسويق

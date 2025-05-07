@@ -52,6 +52,9 @@ export const saveMarketingStrategy = async (
     channels: string[],
     budget: number,
     ad_cost_percentage: number,
+    tofu_percentage?: number,
+    mofu_percentage?: number,
+    bofu_percentage?: number,
   }
 ): Promise<MarketingStrategyInfo | null> => {
   try {

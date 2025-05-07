@@ -33,6 +33,7 @@ export const useMarketingRedux = (businessId: string) => {
     channels: marketingStrategy?.channels || [],
     budget: marketingStrategy?.budget || 0,
     ad_cost_percentage: marketingStrategy?.ad_cost_percentage || 0,
+    // استخدام القيم من استراتيجية التسويق إذا كانت موجودة وإلا استخدام القيم الافتراضية
     tofu_percentage: marketingStrategy?.tofu_percentage || 30,
     mofu_percentage: marketingStrategy?.mofu_percentage || 40,
     bofu_percentage: marketingStrategy?.bofu_percentage || 30,
