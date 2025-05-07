@@ -1,182 +1,207 @@
 
-import React, { useState, useEffect, useRef } from 'react';
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { ChartContainer } from "@/components/ui/chart";
-import { ResponsiveContainer } from 'recharts';
-import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
-import { exportChartAsImage } from "@/utils/chartExport";
-import { toast } from "sonner";
-
-// Import the chart components
-import BarChartComponent from './Charts/ChartTypes/BarChartComponent';
-import LineChartComponent from './Charts/ChartTypes/LineChartComponent';
-import AreaChartComponent from './Charts/ChartTypes/AreaChartComponent';
+import React, { useState } from 'react';
 import ChartHeader from './Charts/ChartHeader';
-
-interface DataPoint {
-  name: string;
-  income?: number;
-  expenses?: number;
-  profit?: number;
-  value?: number;
-  [key: string]: any;
-}
+import { AreaChartComponent, LineChartComponent, BarChartComponent } from './Charts';
+import { Card } from '@/components/ui/card';
 
 interface FinancialReportsChartProps {
   title: string;
   description?: string;
-  data: DataPoint[];
-  type?: 'bar' | 'line' | 'area';
+  data: any[];
+  type: 'line' | 'bar' | 'area' | 'pie' | 'radar';
   dataKeys: string[];
-  colors?: string[];
+  colors: string[];
   yAxisLabel?: string;
   allowPeriodToggle?: boolean;
+  legendLabels?: Record<string, string>;
 }
 
 const FinancialReportsChart = ({
   title,
   description,
   data,
-  type = 'bar',
+  type,
   dataKeys,
-  colors = ['#29e45c', '#03062f', '#ffde59', '#3e3f5f'],
-  yAxisLabel = 'القيمة (ريال)',
-  allowPeriodToggle = true
+  colors,
+  yAxisLabel = '',
+  allowPeriodToggle = true,
+  legendLabels
 }: FinancialReportsChartProps) => {
-  const [chartData, setChartData] = useState<DataPoint[]>(data);
   const [period, setPeriod] = useState<'monthly' | 'quarterly' | 'yearly'>('monthly');
   const [isAnimating, setIsAnimating] = useState<boolean>(true);
-  const chartRef = useRef<HTMLDivElement>(null);
-  const chartId = `chart-${title.replace(/\s+/g, '-').toLowerCase()}`;
-  
-  // محاكاة تغيير البيانات عند تغيير الفترة الزمنية
-  useEffect(() => {
-    if (!allowPeriodToggle) return;
+
+  // إذا تم تقديم تسميات مخصصة للمفتاح، نستبدل النصوص في البيانات
+  const processedData = data.map(item => {
+    if (!legendLabels) return item;
     
-    // هنا في التطبيق الفعلي، سنقوم بجلب البيانات حسب الفترة المحددة
-    // حالياً نقوم بإنشاء بيانات وهمية مختلفة لكل فترة
+    // نسخ العنصر لتجنب تعديل البيانات الأصلية
+    const newItem = { ...item };
     
-    let newData: DataPoint[] = [];
+    // استبدال أسماء المفاتيح بالتسميات المخصصة
+    Object.keys(legendLabels).forEach(key => {
+      if (key in newItem) {
+        newItem[`${key}__originalName`] = legendLabels[key]; // حفظ الاسم المعروض
+      }
+    });
     
-    if (period === 'monthly') {
-      newData = [
-        { name: 'يناير', income: 3500, expenses: 2100, profit: 1400 },
-        { name: 'فبراير', income: 4200, expenses: 2400, profit: 1800 },
-        { name: 'مارس', income: 3800, expenses: 2300, profit: 1500 },
-        { name: 'أبريل', income: 4500, expenses: 2600, profit: 1900 },
-        { name: 'مايو', income: 5100, expenses: 2800, profit: 2300 },
-        { name: 'يونيو', income: 5500, expenses: 3000, profit: 2500 },
-      ];
-    } else if (period === 'quarterly') {
-      newData = [
-        { name: 'الربع الأول', income: 11500, expenses: 6800, profit: 4700 },
-        { name: 'الربع الثاني', income: 15100, expenses: 8400, profit: 6700 },
-        { name: 'الربع الثالث', income: 14200, expenses: 7900, profit: 6300 },
-        { name: 'الربع الرابع', income: 16800, expenses: 9200, profit: 7600 },
-      ];
-    } else {
-      newData = [
-        { name: '2022', income: 42000, expenses: 24500, profit: 17500 },
-        { name: '2023', income: 57600, expenses: 32300, profit: 25300 },
-        { name: '2024', income: 68400, expenses: 38100, profit: 30300 },
-        { name: '2025', income: 76500, expenses: 42200, profit: 34300 },
-      ];
-    }
-    
-    // تطبيق التغييرات مع تأثير الانتقال
-    setIsAnimating(true);
-    setChartData(newData);
-    
-    // إعادة تعيين حالة الرسوم المتحركة بعد فترة
+    return newItem;
+  });
+
+  // توقف التحريك بعد ظهور الرسم لأول مرة
+  React.useEffect(() => {
     const timer = setTimeout(() => {
       setIsAnimating(false);
-    }, 1000);
+    }, 2000);
     
     return () => clearTimeout(timer);
-  }, [period, allowPeriodToggle]);
+  }, []);
 
-  const handleExportChart = () => {
-    exportChartAsImage(chartId, `${title}-${period}`);
-    toast.success('تم تصدير الرسم البياني بنجاح');
-  };
-  
   const renderChart = () => {
     switch (type) {
-      case 'line':
-        return (
-          <LineChartComponent
-            data={chartData}
-            dataKeys={dataKeys}
-            colors={colors}
-            yAxisLabel={yAxisLabel}
-            isAnimating={isAnimating}
-          />
-        );
-        
       case 'area':
         return (
           <AreaChartComponent
-            data={chartData}
+            data={processedData}
+            dataKeys={dataKeys}
+            colors={colors}
+            yAxisLabel={yAxisLabel}
+            isAnimating={isAnimating}
+            type="area"
+          />
+        );
+      case 'line':
+        return (
+          <LineChartComponent
+            data={processedData}
             dataKeys={dataKeys}
             colors={colors}
             yAxisLabel={yAxisLabel}
             isAnimating={isAnimating}
           />
         );
-        
-      default:
+      case 'bar':
         return (
           <BarChartComponent
-            data={chartData}
+            data={processedData}
             dataKeys={dataKeys}
             colors={colors}
             yAxisLabel={yAxisLabel}
             isAnimating={isAnimating}
           />
         );
+      case 'radar':
+        return (
+          <div className="h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart data={processedData}>
+                <PolarGrid />
+                <PolarAngleAxis dataKey="name" />
+                <PolarRadiusAxis angle={30} domain={[0, 10]} />
+                {dataKeys.map((key, index) => (
+                  <Radar
+                    key={key}
+                    name={legendLabels?.[key] || key}
+                    dataKey={key}
+                    stroke={colors[index % colors.length]}
+                    fill={colors[index % colors.length]}
+                    fillOpacity={0.3}
+                    isAnimationActive={isAnimating}
+                    animationDuration={1500}
+                  />
+                ))}
+                <Legend
+                  formatter={(value, entry) => {
+                    // استخدام التسميات المخصصة إذا وُجدت
+                    const dataKey = entry.dataKey as string;
+                    return legendLabels?.[dataKey] || value;
+                  }}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#fff',
+                    border: '1px solid #ddd',
+                    borderRadius: '4px',
+                    padding: '8px',
+                  }}
+                  formatter={(value, name) => {
+                    // استخدام التسميات المخصصة إذا وُجدت
+                    const dataKey = name as string;
+                    return [value, legendLabels?.[dataKey] || name];
+                  }}
+                />
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+        );
+      case 'pie':
+        return (
+          <div className="h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={processedData}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={true}
+                  innerRadius={60}
+                  outerRadius={80}
+                  fill="#8884d8"
+                  dataKey={dataKeys[0]}
+                  nameKey="name"
+                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                  isAnimationActive={isAnimating}
+                  animationDuration={1500}
+                >
+                  {processedData.map((entry, index) => (
+                    <Cell 
+                      key={`cell-${index}`} 
+                      fill={colors[index % colors.length]} 
+                      stroke="#fff"
+                      strokeWidth={2}
+                      className="hover:opacity-80 transition-opacity"
+                      style={{ filter: 'drop-shadow(0px 2px 2px rgba(0, 0, 0, 0.1))' }}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip
+                  formatter={(value) => [`${value}`, '']}
+                />
+                <Legend
+                  layout="horizontal"
+                  verticalAlign="bottom"
+                  align="center"
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        );
+      default:
+        return null;
     }
   };
-  
+
   return (
-    <Card>
-      <CardHeader className="flex flex-row justify-between items-start">
+    <div className="h-full">
+      {title && (
         <ChartHeader
           title={title}
           description={description}
-          type={type}
+          type={type === 'area' ? 'line' : type}
           allowPeriodToggle={allowPeriodToggle}
           period={period}
           onPeriodChange={setPeriod}
         />
-        <Button 
-          variant="outline" 
-          size="sm" 
-          className="text-xs flex items-center gap-1"
-          onClick={handleExportChart}
-        >
-          <Download className="h-3.5 w-3.5" />
-          تصدير
-        </Button>
-      </CardHeader>
-      
-      <CardContent>
-        <div className="h-[300px]" id={chartId} ref={chartRef}>
-          <ChartContainer
-            config={{
-              income: { theme: { light: "#29e45c", dark: "#29e45c" } },
-              expenses: { theme: { light: "#f97316", dark: "#f97316" } },
-              profit: { theme: { light: "#0ea5e9", dark: "#0ea5e9" } }
-            }}
-          >
-            <ResponsiveContainer width="100%" height="100%">
-              {renderChart()}
-            </ResponsiveContainer>
-          </ChartContainer>
-        </div>
-      </CardContent>
-    </Card>
+      )}
+      <div className="h-[300px] w-full">{renderChart()}</div>
+    </div>
   );
 };
 
 export default FinancialReportsChart;
+
+// إضافة مكونات Recharts اللازمة للمخططات الإضافية
+import {
+  PieChart, Pie, Cell,
+  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
+  Legend, Tooltip, ResponsiveContainer
+} from 'recharts';

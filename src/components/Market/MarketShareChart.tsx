@@ -7,9 +7,10 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recha
 interface MarketShareChartProps {
   marketShare: number;
   id?: string;
+  animated?: boolean;
 }
 
-const MarketShareChart = ({ marketShare, id = "market-share-chart" }: MarketShareChartProps) => {
+const MarketShareChart = ({ marketShare, id = "market-share-chart", animated = true }: MarketShareChartProps) => {
   const COLORS = ['#29e45c', '#e0e0e0'];
   
   const marketShareData = [
@@ -17,13 +18,18 @@ const MarketShareChart = ({ marketShare, id = "market-share-chart" }: MarketShar
     { name: 'المنافسون', value: 100 - marketShare },
   ];
 
+  // تعديل زاوية البدء للرسم البياني
+  const startAngle = 90; // البدء من الأعلى
+  const endAngle = startAngle + 360;
+
   return (
-    <Card>
-      <CardHeader>
+    <Card className="hover:shadow-md transition-all duration-300">
+      <CardHeader className="pb-2">
         <div className="flex items-center space-x-2 space-x-reverse">
           <PieChartIcon className="h-5 w-5 text-primary" />
           <CardTitle>الحصة السوقية</CardTitle>
         </div>
+        <CardDescription>النسبة المئوية من إجمالي حجم السوق</CardDescription>
       </CardHeader>
       <CardContent>
         {marketShare > 0 ? (
@@ -45,10 +51,22 @@ const MarketShareChart = ({ marketShare, id = "market-share-chart" }: MarketShar
                     outerRadius={80}
                     paddingAngle={5}
                     dataKey="value"
+                    startAngle={startAngle}
+                    endAngle={endAngle}
                     label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                    labelLine={{ stroke: '#8884d8', strokeWidth: 0.5, opacity: 0.8 }}
+                    isAnimationActive={animated}
+                    animationDuration={1000}
+                    animationBegin={0}
                   >
                     {marketShareData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      <Cell 
+                        key={`cell-${index}`} 
+                        fill={COLORS[index % COLORS.length]} 
+                        style={{
+                          filter: index === 0 ? 'drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.2))' : 'none',
+                        }}
+                      />
                     ))}
                   </Pie>
                   <ChartTooltip
@@ -57,6 +75,16 @@ const MarketShareChart = ({ marketShare, id = "market-share-chart" }: MarketShar
                         formatter={(value) => [`${value}%`, 'النسبة']}
                       />
                     }
+                  />
+                  <Legend
+                    verticalAlign="bottom"
+                    align="center"
+                    layout="horizontal"
+                    iconType="circle"
+                    iconSize={10}
+                    formatter={(value, entry) => (
+                      <span className="text-xs font-medium" style={{color: '#3e3f5f'}}>{value}</span>
+                    )}
                   />
                 </PieChart>
               </ResponsiveContainer>
