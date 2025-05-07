@@ -2,16 +2,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from "sonner";
 import { supabase } from '@/integrations/supabase/client';
-
-export interface Competitor {
-  id: number;
-  name: string;
-  pricing: number;
-  quality: number;
-  marketing: number;
-  service: number;
-  innovation: number;
-}
+import { Competitor, competitorsToJson, jsonToCompetitors } from '@/types/tools';
 
 export interface CompetitorAnalysisData {
   id?: string;
@@ -43,7 +34,7 @@ export const useCompetitorAnalysis = (businessId: string) => {
         
         if (data) {
           setAnalysisId(data.id);
-          setCompetitors(data.data.competitors || []);
+          setCompetitors(jsonToCompetitors(data.data));
         } else {
           // إذا لم يتم العثور على بيانات، إنشاء بيانات افتراضية
           setCompetitors([
@@ -94,16 +85,14 @@ export const useCompetitorAnalysis = (businessId: string) => {
     setSaving(true);
     
     try {
-      const data = {
-        competitors,
-      };
+      const jsonData = competitorsToJson(competitors);
       
       if (analysisId) {
         // تحديث البيانات الحالية
         const { error } = await supabase
           .from('competitor_analysis')
           .update({
-            data,
+            data: jsonData,
             updated_at: new Date().toISOString()
           })
           .eq('id', analysisId);
@@ -118,7 +107,7 @@ export const useCompetitorAnalysis = (businessId: string) => {
           .insert({
             business_id: businessId,
             name: 'تحليل المنافسين',
-            data
+            data: jsonData
           })
           .select('id')
           .single();

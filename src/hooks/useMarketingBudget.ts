@@ -2,11 +2,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from "sonner";
 import { supabase } from '@/integrations/supabase/client';
-
-export interface BudgetDistribution {
-  name: string;
-  value: number;
-}
+import { BudgetDistribution, distributionToJson, jsonToDistribution } from '@/types/tools';
 
 export interface MarketingBudgetData {
   id?: string;
@@ -48,7 +44,7 @@ export const useMarketingBudget = (businessId: string) => {
         if (data) {
           setBudgetId(data.id);
           setTotalBudget(data.total_budget);
-          setDistribution(data.distribution);
+          setDistribution(jsonToDistribution(data.distribution));
         }
       } catch (error: any) {
         console.error('Error fetching marketing budget:', error);
@@ -68,13 +64,15 @@ export const useMarketingBudget = (businessId: string) => {
     setSaving(true);
     
     try {
+      const jsonDistribution = distributionToJson(distribution);
+      
       if (budgetId) {
         // تحديث البيانات الحالية
         const { error } = await supabase
           .from('marketing_budgets')
           .update({
             total_budget: totalBudget,
-            distribution,
+            distribution: jsonDistribution,
             updated_at: new Date().toISOString()
           })
           .eq('id', budgetId);
@@ -89,7 +87,7 @@ export const useMarketingBudget = (businessId: string) => {
           .insert({
             business_id: businessId,
             total_budget: totalBudget,
-            distribution
+            distribution: jsonDistribution
           })
           .select('id')
           .single();

@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Plus, Trash2, Save } from "lucide-react";
 import { useCompetitorAnalysis } from "@/hooks/useCompetitorAnalysis";
 import { useBusinessSelector } from "@/hooks/useBusinessSelector";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Competitor } from "@/types/tools";
 
 interface CompetitorAnalyzerProps {
   initialBusinessId?: string;
