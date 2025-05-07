@@ -20,6 +20,7 @@ const Market = lazy(() => import("@/pages/Dashboard/Market"));
 const Financial = lazy(() => import("@/pages/Dashboard/Financial"));
 const Marketing = lazy(() => import("@/pages/Dashboard/Marketing"));
 const Parameters = lazy(() => import("@/pages/Dashboard/Parameters"));
+const ParameterAnalytics = lazy(() => import("@/pages/Dashboard/ParameterAnalytics"));
 const Settings = lazy(() => import("@/pages/Dashboard/Settings"));
 const NewBusiness = lazy(() => import("@/pages/Dashboard/NewBusiness"));
 const Reports = lazy(() => import("@/pages/Dashboard/Reports"));
@@ -85,6 +86,11 @@ const AppRoutes = () => {
             <Route path="parameters" element={
               <Suspense fallback={<PageLoading />}>
                 <Parameters />
+              </Suspense>
+            } />
+            <Route path="parameter-analytics" element={
+              <Suspense fallback={<PageLoading />}>
+                <ParameterAnalytics />
               </Suspense>
             } />
             <Route path="reports" element={
