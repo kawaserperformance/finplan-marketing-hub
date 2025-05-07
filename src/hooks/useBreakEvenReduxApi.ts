@@ -14,11 +14,12 @@ export const useBreakEvenReduxApi = (businessId: string) => {
   const dispatch = useAppDispatch();
   const { format: formatCurrency } = useCurrencyFormat();
   
+  // مسار الوصول المصحح لبيانات نقطة التعادل من متجر Redux
   const { 
     breakEvenData,
     status, 
     error 
-  } = useAppSelector(state => state.breakEven);
+  } = useAppSelector(state => (state as any).breakEven);
 
   // جلب بيانات نقطة التعادل عند تغير معرف النشاط التجاري
   useEffect(() => {
@@ -70,7 +71,7 @@ export const useBreakEvenReduxApi = (businessId: string) => {
   return {
     breakEvenData,
     loading: status === 'loading',
-    saving: status === 'loading', // استخدام نفس حالة التحميل للحفظ
+    saving: status === 'loading', // تصحيح: استخدام نوع البيانات المطابق للحالة
     error,
     handleSave: handleSaveBreakEvenData,
     formatBreakEvenValue

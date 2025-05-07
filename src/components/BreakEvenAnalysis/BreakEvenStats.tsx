@@ -1,10 +1,10 @@
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowDown, ArrowUp, BarChart3, DollarSign } from 'lucide-react';
+import { ArrowDown, ArrowUp, BarChart3 } from 'lucide-react';
 import { BreakEvenData } from '@/types/breakEven';
 
-interface BreakEvenStatsProps {
+export interface BreakEvenStatsProps {
   breakEvenPoint: number;
   breakEvenRevenue: number;
   breakEvenData: BreakEvenData;
@@ -127,3 +127,5 @@ export const BreakEvenStats: React.FC<BreakEvenStatsProps> = ({
     </Card>
   );
 };
+
+export default BreakEvenStats;

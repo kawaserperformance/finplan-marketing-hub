@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useBusinessSelector } from '@/hooks/useBusinessSelector';
 import { useBreakEvenReduxApi } from '@/hooks/useBreakEvenReduxApi';
@@ -16,6 +15,8 @@ import { Save } from 'lucide-react';
 import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
 
 const BreakEvenContent = () => {
+  // ... keep existing code (component setup, hooks, state)
+  
   const { format: formatCurrency } = useCurrencyFormat();
   const [activeTab, setActiveTab] = useState('analysis');
   
@@ -56,18 +57,17 @@ const BreakEvenContent = () => {
     }));
   };
   
-  // حفظ البيانات
-  const handleSaveData = async () => {
-    await handleSave(localBreakEvenData);
-  };
-  
-  // حساب نقطة التعادل
+  // حساب نقطة التعادل وإيرادات نقطة التعادل
   const breakEvenPoint = localBreakEvenData.unitPrice > localBreakEvenData.unitVariableCost 
     ? Math.ceil(localBreakEvenData.fixedCosts / (localBreakEvenData.unitPrice - localBreakEvenData.unitVariableCost))
     : 0;
   
-  // حساب إيرادات نقطة التعادل
   const breakEvenRevenue = breakEvenPoint * localBreakEvenData.unitPrice;
+  
+  // حفظ البيانات
+  const handleSaveData = async () => {
+    await handleSave(localBreakEvenData);
+  };
 
   if (loadingBusinesses && businesses.length === 0) {
     return <LoadingSpinner />;
@@ -167,7 +167,8 @@ const BreakEvenContent = () => {
                 </div>
               ) : (
                 <BreakEvenChartSection 
-                  breakEvenPoint={breakEvenPoint} 
+                  breakEvenPoint={breakEvenPoint}
+                  breakEvenRevenue={breakEvenRevenue}
                   breakEvenData={localBreakEvenData}
                   formatCurrency={formatBreakEvenValue}
                 />
@@ -181,6 +182,8 @@ const BreakEvenContent = () => {
                 </div>
               ) : (
                 <BreakEvenSensitivityAnalysis 
+                  breakEvenPoint={breakEvenPoint}
+                  breakEvenRevenue={breakEvenRevenue} 
                   breakEvenData={localBreakEvenData}
                   formatCurrency={formatBreakEvenValue}
                 />

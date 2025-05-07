@@ -14,6 +14,7 @@ export interface BreakEvenAnalysis {
 }
 
 export interface BreakEvenData {
+  id?: string; // جعلناه اختيارياً لأنه قد لا يتوفر عند إنشاء بيانات جديدة
   fixedCosts: number;
   unitPrice: number;
   unitVariableCost: number;
