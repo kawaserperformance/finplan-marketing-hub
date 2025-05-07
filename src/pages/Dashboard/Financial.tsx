@@ -1,7 +1,7 @@
 
-import { useState } from 'react';
+import React from 'react';
 import { useFinancialData } from '@/hooks/useFinancialData';
-import LoadingSpinner from '@/components/Financial/LoadingSpinner';
+import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import FinancialHeader from '@/components/Financial/FinancialHeader';
 import FinancialContent from '@/components/Financial/FinancialContent';
 
@@ -17,11 +17,12 @@ const Financial = () => {
     profitTrendData,
     setSelectedBusinessId,
     setCostBreakdown,
-    setFormData,
+    updateFormField,
     handleSave,
     calculateTotalOperatingCosts,
     calculateAnnualExpenses,
-    calculateExpectedAnnualProfit
+    calculateExpectedAnnualProfit,
+    calculatePaybackPeriod
   } = useFinancialData();
 
   if (loading && businesses.length === 0) {
@@ -45,11 +46,12 @@ const Financial = () => {
         costBreakdown={costBreakdown}
         profitTrendData={profitTrendData}
         onSelectBusiness={setSelectedBusinessId}
-        onUpdateFormData={(field, value) => setFormData({ ...formData, [field]: value })}
+        onUpdateFormData={updateFormField}
         onUpdateCostBreakdown={setCostBreakdown}
         calculateTotalOperatingCosts={calculateTotalOperatingCosts}
         calculateAnnualExpenses={calculateAnnualExpenses}
         calculateExpectedAnnualProfit={calculateExpectedAnnualProfit}
+        calculatePaybackPeriod={calculatePaybackPeriod}
       />
     </div>
   );

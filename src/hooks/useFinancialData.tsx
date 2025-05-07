@@ -1,75 +1,93 @@
 
-import { useEffect } from 'react';
-import { useFinancialDataFetcher } from './financial/useFinancialDataFetcher';
+import { useState, useEffect } from 'react';
+import { useBusinessSelector } from '@/hooks/useBusinessSelector';
+import { useFinancialRedux } from './financial/useFinancialRedux';
 import { useFinancialFormState } from './financial/useFinancialFormState';
 import { useFinancialCalculations } from './financial/useFinancialCalculations';
-import { useFinancialDataSaver } from './financial/useFinancialDataSaver';
+import { CostBreakdown } from '@/components/Financial/types';
+
+const DEFAULT_COST_BREAKDOWN: CostBreakdown = {
+  rent: 0,
+  utilities: 0,
+  salaries: 0,
+  marketing: 0,
+  other: 0,
+};
 
 export const useFinancialData = () => {
+  const [selectedBusinessId, setSelectedBusinessId] = useState('');
+  
+  // استخدام selector للأعمال التجارية
+  const { 
+    businesses, 
+    loading: loadingBusinesses,
+    handleBusinessChange
+  } = useBusinessSelector({
+    onBusinessChange: (id) => setSelectedBusinessId(id),
+  });
+  
+  // استخدام Redux للبيانات المالية
   const {
-    loading,
-    businesses,
-    selectedBusinessId,
-    setSelectedBusinessId,
     financialInfo,
     products,
-    setFinancialInfo
-  } = useFinancialDataFetcher();
+    costBreakdown: reduxCostBreakdown,
+    loading: loadingFinancials,
+    saving,
+    handleSave: saveToRedux
+  } = useFinancialRedux(selectedBusinessId);
   
+  // إدارة حالة النموذج
   const {
     formData,
-    setFormData,
+    updateFormField,
     costBreakdown,
-    setCostBreakdown,
-    updateFormDataFromFinancialInfo
-  } = useFinancialFormState(financialInfo);
+    setCostBreakdown
+  } = useFinancialFormState(financialInfo, reduxCostBreakdown || DEFAULT_COST_BREAKDOWN);
   
+  // الحسابات المالية
   const {
     calculateTotalOperatingCosts,
     calculateAnnualExpenses,
     calculateExpectedAnnualProfit,
+    calculatePaybackPeriod,
     profitTrendData
   } = useFinancialCalculations(products, formData, costBreakdown);
   
-  const {
-    saving,
-    handleSave
-  } = useFinancialDataSaver(selectedBusinessId, financialInfo, setFinancialInfo, products);
-  
-  // تحديث الفورم عند تغيير البيانات المالية
-  useEffect(() => {
-    updateFormDataFromFinancialInfo(financialInfo);
-  }, [financialInfo]);
-  
-  // دالة وسيطة لحفظ البيانات
-  const saveFinancialData = async () => {
+  // حفظ البيانات
+  const handleSave = async () => {
     const totalCosts = calculateTotalOperatingCosts();
-    const result = await handleSave(formData, totalCosts);
+    const financialData = {
+      ...formData,
+      monthly_operating_costs: totalCosts
+    };
     
-    if (result) {
-      // تحديث البيانات المحلية بعد الحفظ
-      setFormData({
-        ...formData,
-        ...result
-      });
-    }
+    const result = await saveToRedux(financialData, costBreakdown);
+    return !!result;
   };
 
   return {
-    loading, 
-    saving, 
+    // بيانات الأعمال والتحميل
+    loading: loadingBusinesses || loadingFinancials,
     businesses,
     selectedBusinessId,
+    setSelectedBusinessId: handleBusinessChange,
+    saving,
+    
+    // البيانات والنماذج
     formData,
     products,
     costBreakdown,
     profitTrendData,
-    setSelectedBusinessId,
+    
+    // معالجي الأحداث
+    updateFormField,
     setCostBreakdown,
-    setFormData,
-    handleSave: saveFinancialData,
+    handleSave,
+    
+    // دوال الحساب
     calculateTotalOperatingCosts,
     calculateAnnualExpenses,
-    calculateExpectedAnnualProfit
+    calculateExpectedAnnualProfit,
+    calculatePaybackPeriod
   };
 };
