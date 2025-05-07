@@ -3,11 +3,14 @@ import React, { useState } from 'react';
 import { CardDescription, CardHeader, CardTitle, Card, CardContent } from "@/components/ui/card";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { Layers, Filter, PlusCircle } from "lucide-react";
+import { Layers, Filter, PlusCircle, X } from "lucide-react";
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
@@ -17,85 +20,163 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-
-interface MarketSegmentProps {
-  name: string;
-  value: number;
-  color: string;
-  description?: string;
-}
+import { useToast } from "@/components/ui/use-toast";
+import { MarketSegment } from "@/hooks/useMarketSegments";
 
 interface MarketSegmentationProps {
-  segments?: MarketSegmentProps[];
-  onAddSegment?: () => void;
+  segments?: MarketSegment[];
+  onSaveSegment?: (segment: MarketSegment) => Promise<boolean>;
+  onDeleteSegment?: (id: string) => Promise<boolean>;
+  loading?: boolean;
 }
 
-const MarketSegmentation = ({ segments, onAddSegment }: MarketSegmentationProps) => {
+const MarketSegmentation = ({ 
+  segments = [], 
+  onSaveSegment,
+  onDeleteSegment,
+  loading = false
+}: MarketSegmentationProps) => {
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('demographic');
   const [segmentView, setSegmentView] = useState<'pie' | 'list'>('pie');
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingSegment, setEditingSegment] = useState<MarketSegment | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
-  // Default demographic segments if none are provided
-  const defaultDemographicSegments: MarketSegmentProps[] = [
-    { name: 'الشباب (18-30)', value: 35, color: '#29e45c', description: 'هذه الفئة تتميز بالإقبال على المنتجات التقنية والاهتمام بالتجارب الجديدة' },
-    { name: 'البالغين (31-50)', value: 45, color: '#03062f', description: 'هذه الفئة تركز على القيمة والجودة وتتخذ قرارات شراء مدروسة' },
-    { name: 'كبار السن (51+)', value: 20, color: '#ffde59', description: 'هذه الفئة تقدر خدمة العملاء والراحة وتفضل المنتجات التقليدية' }
-  ];
-
-  // Geographic segments
-  const geographicSegments: MarketSegmentProps[] = [
-    { name: 'المدن الكبرى', value: 55, color: '#0ea5e9', description: 'المناطق الحضرية ذات الكثافة السكانية العالية' },
-    { name: 'المدن المتوسطة', value: 30, color: '#6366f1', description: 'المدن ذات الحجم المتوسط والنمو المستقر' },
-    { name: 'المناطق الريفية', value: 15, color: '#84cc16', description: 'المناطق ذات الكثافة السكانية المنخفضة' }
-  ];
-
-  // Behavioral segments
-  const behavioralSegments: MarketSegmentProps[] = [
-    { name: 'المشترين المنتظمين', value: 25, color: '#f97316', description: 'عملاء يشترون بشكل متكرر ومنتظم' },
-    { name: 'المشترين العرضيين', value: 40, color: '#ec4899', description: 'عملاء يشترون بشكل غير منتظم أو عند الحاجة فقط' },
-    { name: 'المشترين الجدد', value: 35, color: '#8b5cf6', description: 'عملاء جدد لم يسبق لهم الشراء من قبل' }
-  ];
-
-  // Psychographic segments
-  const psychographicSegments: MarketSegmentProps[] = [
-    { name: 'المهتمين بالابتكار', value: 30, color: '#14b8a6', description: 'عملاء يبحثون عن أحدث المنتجات والابتكارات' },
-    { name: 'الباحثين عن القيمة', value: 45, color: '#eab308', description: 'عملاء يركزون على القيمة مقابل المال' },
-    { name: 'المهتمين بالجودة', value: 25, color: '#f43f5e', description: 'عملاء يفضلون الجودة العالية بغض النظر عن السعر' }
-  ];
-
-  const getSegmentsByType = () => {
-    switch (activeTab) {
-      case 'demographic': 
-        return segments || defaultDemographicSegments;
-      case 'geographic': 
-        return geographicSegments;
-      case 'behavioral': 
-        return behavioralSegments;
-      case 'psychographic': 
-        return psychographicSegments;
-      default: 
-        return segments || defaultDemographicSegments;
-    }
+  const segmentColors = {
+    demographic: ['#29e45c', '#03062f', '#ffde59', '#0ea5e9', '#f43f5e'],
+    geographic: ['#0ea5e9', '#6366f1', '#84cc16', '#f97316', '#8b5cf6'],
+    behavioral: ['#f97316', '#ec4899', '#8b5cf6', '#14b8a6', '#eab308'],
+    psychographic: ['#14b8a6', '#eab308', '#f43f5e', '#29e45c', '#03062f'],
+  };
+  
+  // Determine which segments to display based on the active tab
+  const getSegmentsByType = (): MarketSegment[] => {
+    return segments.filter(segment => segment.type === activeTab);
   };
 
   const currentSegments = getSegmentsByType();
 
+  const handleAddSegment = () => {
+    const newSegment: MarketSegment = {
+      id: '',
+      name: '',
+      value: 10,
+      color: segmentColors[activeTab as keyof typeof segmentColors][0],
+      description: '',
+      type: activeTab as 'demographic' | 'geographic' | 'behavioral' | 'psychographic'
+    };
+    setEditingSegment(newSegment);
+    setDialogOpen(true);
+  };
+
+  const handleEditSegment = (segment: MarketSegment) => {
+    setEditingSegment({...segment});
+    setDialogOpen(true);
+  };
+
+  const handleDeleteSegment = async (id: string) => {
+    if (!onDeleteSegment) return;
+    
+    setIsSubmitting(true);
+    const success = await onDeleteSegment(id);
+    if (!success) {
+      toast({
+        title: "فشل حذف الشريحة",
+        description: "تعذر حذف الشريحة، يرجى المحاولة مرة أخرى",
+        variant: "destructive",
+      });
+    }
+    setIsSubmitting(false);
+  };
+
+  const handleSaveSegment = async () => {
+    if (!editingSegment || !editingSegment.name) {
+      toast({
+        title: "بيانات غير مكتملة",
+        description: "يرجى ملء جميع الحقول المطلوبة",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (!onSaveSegment) {
+      console.log('تم الحفظ (وضع العرض فقط):', editingSegment);
+      setDialogOpen(false);
+      return;
+    }
+    
+    setIsSubmitting(true);
+    const success = await onSaveSegment(editingSegment);
+    
+    if (success) {
+      setDialogOpen(false);
+      setEditingSegment(null);
+    }
+    
+    setIsSubmitting(false);
+  };
+
   // تحليل الشرائح الأكثر ربحية
   const getProfitabilityAnalysis = () => {
+    if (currentSegments.length === 0) return 'لا توجد بيانات كافية للتحليل.';
+    
+    const largestSegment = [...currentSegments].sort((a, b) => b.value - a.value)[0];
+    
     switch (activeTab) {
       case 'demographic': 
-        return 'الفئة العمرية (31-50) هي الأكثر ربحية حيث تشكل 45% من السوق وتتميز بقدرة شرائية عالية.';
+        return `الفئة ${largestSegment.name} هي الأكثر أهمية حيث تشكل ${largestSegment.value}% من السوق ${largestSegment.description ? `و${largestSegment.description}` : ''}.`;
       case 'geographic': 
-        return 'المدن الكبرى هي الأكثر ربحية حيث تشكل 55% من السوق وتتميز بارتفاع متوسط الدخل فيها.';
+        return `${largestSegment.name} هي الأكثر أهمية حيث تشكل ${largestSegment.value}% من السوق ${largestSegment.description ? `و${largestSegment.description}` : ''}.`;
       case 'behavioral': 
-        return 'المشترين المنتظمين هم الأكثر ربحية بالرغم من أنهم يشكلون 25% فقط من العملاء، لكنهم يمثلون 60% من الإيرادات.';
+        return `${largestSegment.name} هم الأكثر أهمية حيث يشكلون ${largestSegment.value}% من العملاء ${largestSegment.description ? `و${largestSegment.description}` : ''}.`;
       case 'psychographic': 
-        return 'المهتمين بالجودة هم الأكثر ربحية رغم أنهم يشكلون 25% فقط من العملاء، لكنهم على استعداد لدفع أسعار أعلى.';
+        return `${largestSegment.name} هم الأكثر أهمية حيث يشكلون ${largestSegment.value}% من العملاء ${largestSegment.description ? `و${largestSegment.description}` : ''}.`;
       default: 
-        return '';
+        return 'لا توجد بيانات كافية للتحليل.';
     }
+  };
+
+  // Get recommendations based on segment type
+  const getRecommendations = () => {
+    if (currentSegments.length === 0) return [];
+    
+    const largestSegment = [...currentSegments].sort((a, b) => b.value - a.value)[0];
+    const secondLargest = currentSegments.length > 1 
+      ? [...currentSegments].sort((a, b) => b.value - a.value)[1] 
+      : null;
+    
+    switch (activeTab) {
+      case 'demographic': 
+        return [
+          `التركيز على ${largestSegment.name} في الحملات التسويقية الرئيسية`,
+          secondLargest && `تصميم عروض خاصة لفئة ${secondLargest.name} لتنمية هذه الشريحة`
+        ].filter(Boolean);
+      case 'geographic': 
+        return [
+          `زيادة الإنفاق التسويقي في ${largestSegment.name} للحفاظ على الحصة السوقية`,
+          secondLargest && `استكشاف فرص النمو في ${secondLargest.name} بعروض مخصصة`
+        ].filter(Boolean);
+      case 'behavioral': 
+        return [
+          `برامج ولاء للمحافظة على ${largestSegment.name}`,
+          secondLargest && `عروض محدودة لتحويل ${secondLargest.name} إلى منتظمين`
+        ].filter(Boolean);
+      case 'psychographic': 
+        return [
+          `التركيز على جودة المنتج في الحملات الموجهة للـ${largestSegment.name}`,
+          secondLargest && `تقديم عروض القيمة المضافة للـ${secondLargest.name}`
+        ].filter(Boolean);
+    }
+    
+    return [];
+  };
+
+  const validateSegmentTotal = () => {
+    if (currentSegments.length === 0) return true;
+    
+    const total = currentSegments.reduce((sum, segment) => sum + segment.value, 0);
+    return Math.abs(100 - total) < 1; // Allow small rounding errors
   };
 
   return (
@@ -117,65 +198,16 @@ const MarketSegmentation = ({ segments, onAddSegment }: MarketSegmentationProps)
               </SelectContent>
             </Select>
             
-            {onAddSegment && (
-              <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" size="sm">
-                    <PlusCircle className="h-4 w-4 ml-2" />
-                    إضافة شريحة
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[425px]">
-                  <DialogHeader>
-                    <DialogTitle>إضافة شريحة سوقية جديدة</DialogTitle>
-                    <DialogDescription>أضف تفاصيل الشريحة السوقية الجديدة.</DialogDescription>
-                  </DialogHeader>
-                  <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label className="text-right" htmlFor="segment-name">اسم الشريحة</Label>
-                      <Input id="segment-name" className="col-span-3" />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label className="text-right" htmlFor="segment-value">النسبة (%)</Label>
-                      <Input id="segment-value" type="number" className="col-span-3" />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label className="text-right" htmlFor="segment-type">نوع الشريحة</Label>
-                      <Select>
-                        <SelectTrigger id="segment-type" className="col-span-3">
-                          <SelectValue placeholder="اختر نوع الشريحة" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="demographic">ديموغرافية</SelectItem>
-                          <SelectItem value="geographic">جغرافية</SelectItem>
-                          <SelectItem value="behavioral">سلوكية</SelectItem>
-                          <SelectItem value="psychographic">نفسية</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label className="text-right" htmlFor="segment-color">اللون</Label>
-                      <div className="col-span-3 flex gap-2">
-                        {['#29e45c', '#03062f', '#ffde59', '#0ea5e9', '#f43f5e', '#8b5cf6'].map((color) => (
-                          <div 
-                            key={color} 
-                            className="h-6 w-6 rounded-full border border-gray-300 cursor-pointer"
-                            style={{ backgroundColor: color }}
-                          ></div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label className="text-right" htmlFor="segment-description">الوصف</Label>
-                      <Input id="segment-description" className="col-span-3" />
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <Button onClick={() => setDialogOpen(false)}>إضافة الشريحة</Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            )}
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={handleAddSegment}
+              disabled={loading}
+              className="flex items-center gap-1"
+            >
+              <PlusCircle className="h-4 w-4 ml-1" />
+              إضافة شريحة
+            </Button>
           </div>
         </div>
         <CardDescription>
@@ -192,7 +224,28 @@ const MarketSegmentation = ({ segments, onAddSegment }: MarketSegmentationProps)
           </TabsList>
         </Tabs>
 
-        {segmentView === 'pie' ? (
+        {!validateSegmentTotal() && (
+          <div className="mb-4 p-2 bg-yellow-50 border border-yellow-200 rounded-md">
+            <p className="text-sm text-amber-700">
+              مجموع نسب الشرائح يجب أن يساوي 100%. المجموع الحالي: 
+              {currentSegments.reduce((sum, segment) => sum + segment.value, 0)}%
+            </p>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="h-[250px] flex items-center justify-center">
+            <p className="text-muted-foreground">جاري تحميل البيانات...</p>
+          </div>
+        ) : currentSegments.length === 0 ? (
+          <div className="h-[250px] flex flex-col items-center justify-center">
+            <p className="text-muted-foreground mb-4">لا توجد شرائح مضافة لهذه الفئة</p>
+            <Button onClick={handleAddSegment} variant="outline">
+              <PlusCircle className="h-4 w-4 ml-2" />
+              إضافة شريحة جديدة
+            </Button>
+          </div>
+        ) : segmentView === 'pie' ? (
           <div className="h-[250px]">
             <ChartContainer
               id="market-segments-chart"
@@ -214,6 +267,7 @@ const MarketSegmentation = ({ segments, onAddSegment }: MarketSegmentationProps)
                     outerRadius={80}
                     paddingAngle={5}
                     dataKey="value"
+                    nameKey="name"
                   >
                     {currentSegments.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
@@ -232,9 +286,9 @@ const MarketSegmentation = ({ segments, onAddSegment }: MarketSegmentationProps)
             </ChartContainer>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-4 max-h-[250px] overflow-y-auto pr-2">
             {currentSegments.map((segment, index) => (
-              <div key={index} className="p-3 border rounded-md">
+              <div key={index} className="p-3 border rounded-md relative group">
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center">
                     <div
@@ -243,7 +297,17 @@ const MarketSegmentation = ({ segments, onAddSegment }: MarketSegmentationProps)
                     />
                     <span className="font-medium">{segment.name}</span>
                   </div>
-                  <Badge variant="outline">{segment.value}%</Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline">{segment.value}%</Badge>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => handleEditSegment(segment)}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
                 {segment.description && (
                   <p className="text-xs text-muted-foreground">{segment.description}</p>
@@ -260,36 +324,107 @@ const MarketSegmentation = ({ segments, onAddSegment }: MarketSegmentationProps)
           </div>
           <p className="text-sm">{getProfitabilityAnalysis()}</p>
           
-          <div className="mt-3">
-            <h4 className="text-sm font-medium mb-1">التوصيات للاستهداف:</h4>
-            <ul className="list-disc list-inside text-xs space-y-1 text-muted-foreground mr-4">
-              {activeTab === 'demographic' && (
-                <>
-                  <li>التركيز على الفئة العمرية (31-50) في الحملات التسويقية الرئيسية</li>
-                  <li>تصميم عروض خاصة للشباب (18-30) لتنمية هذه الشريحة</li>
-                </>
-              )}
-              {activeTab === 'geographic' && (
-                <>
-                  <li>زيادة الإنفاق التسويقي في المدن الكبرى للحفاظ على الحصة السوقية</li>
-                  <li>استكشاف فرص النمو في المدن المتوسطة بعروض مخصصة</li>
-                </>
-              )}
-              {activeTab === 'behavioral' && (
-                <>
-                  <li>برامج ولاء للمحافظة على المشترين المنتظمين</li>
-                  <li>عروض محدودة لتحويل المشترين العرضيين إلى منتظمين</li>
-                </>
-              )}
-              {activeTab === 'psychographic' && (
-                <>
-                  <li>التركيز على جودة المنتج في الحملات الموجهة للمهتمين بالجودة</li>
-                  <li>تقديم عروض القيمة المضافة للباحثين عن القيمة</li>
-                </>
-              )}
-            </ul>
-          </div>
+          {getRecommendations().length > 0 && (
+            <div className="mt-3">
+              <h4 className="text-sm font-medium mb-1">التوصيات للاستهداف:</h4>
+              <ul className="list-disc list-inside text-xs space-y-1 text-muted-foreground mr-4">
+                {getRecommendations().map((rec, index) => (
+                  <li key={index}>{rec}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
+
+        {/* Segment Edit Dialog */}
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle>{editingSegment?.id ? 'تعديل شريحة' : 'إضافة شريحة جديدة'}</DialogTitle>
+              <DialogDescription>
+                {activeTab === 'demographic' && 'أضف معلومات عن شريحة ديموغرافية (عمرية، جنس، دخل، الخ)'}
+                {activeTab === 'geographic' && 'أضف معلومات عن شريحة جغرافية (منطقة، مدينة، بلد، الخ)'}
+                {activeTab === 'behavioral' && 'أضف معلومات عن شريحة سلوكية (عادات الشراء، استخدام المنتج، الخ)'}
+                {activeTab === 'psychographic' && 'أضف معلومات عن شريحة نفسية (اهتمامات، قيم، أسلوب حياة، الخ)'}
+              </DialogDescription>
+            </DialogHeader>
+            {editingSegment && (
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label className="text-right" htmlFor="segment-name">اسم الشريحة</Label>
+                  <Input 
+                    id="segment-name" 
+                    className="col-span-3"
+                    value={editingSegment.name}
+                    onChange={(e) => setEditingSegment({...editingSegment, name: e.target.value})}
+                    placeholder="ادخل اسم الشريحة"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label className="text-right" htmlFor="segment-value">النسبة (%)</Label>
+                  <Input 
+                    id="segment-value" 
+                    type="number" 
+                    className="col-span-3"
+                    value={editingSegment.value}
+                    onChange={(e) => setEditingSegment({
+                      ...editingSegment, 
+                      value: Math.min(100, Math.max(0, parseInt(e.target.value) || 0))
+                    })}
+                    min="0"
+                    max="100"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label className="text-right" htmlFor="segment-color">اللون</Label>
+                  <div className="col-span-3 flex gap-2 flex-wrap">
+                    {segmentColors[activeTab as keyof typeof segmentColors].map((color) => (
+                      <div 
+                        key={color} 
+                        className={`h-6 w-6 rounded-full border cursor-pointer ${editingSegment.color === color ? 'ring-2 ring-offset-2 ring-primary' : 'border-gray-300'}`}
+                        style={{ backgroundColor: color }}
+                        onClick={() => setEditingSegment({...editingSegment, color})}
+                      ></div>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label className="text-right" htmlFor="segment-description">الوصف</Label>
+                  <Textarea 
+                    id="segment-description" 
+                    className="col-span-3" 
+                    rows={3}
+                    value={editingSegment.description || ''}
+                    onChange={(e) => setEditingSegment({...editingSegment, description: e.target.value})}
+                    placeholder="وصف اختياري للشريحة"
+                  />
+                </div>
+              </div>
+            )}
+            <DialogFooter className="flex items-center justify-between">
+              {editingSegment?.id && onDeleteSegment && (
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    handleDeleteSegment(editingSegment.id);
+                    setDialogOpen(false);
+                  }}
+                  disabled={isSubmitting}
+                >
+                  حذف الشريحة
+                </Button>
+              )}
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={isSubmitting}>
+                  إلغاء
+                </Button>
+                <Button onClick={handleSaveSegment} disabled={isSubmitting}>
+                  {isSubmitting ? 'جاري الحفظ...' : 'حفظ الشريحة'}
+                </Button>
+              </div>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );

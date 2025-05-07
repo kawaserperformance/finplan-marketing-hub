@@ -1,8 +1,7 @@
 
-import React from 'react';
 import { Slider } from "@/components/ui/slider";
-import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 interface ProjectionControlsProps {
   optimismFactor: number;
@@ -11,46 +10,43 @@ interface ProjectionControlsProps {
   setShowAdvancedMetrics: (show: boolean) => void;
 }
 
-const ProjectionControls = ({
-  optimismFactor,
+const ProjectionControls = ({ 
+  optimismFactor, 
   setOptimismFactor,
   showAdvancedMetrics,
   setShowAdvancedMetrics
 }: ProjectionControlsProps) => {
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="optimism-factor">معامل التفاؤل في التوقعات</Label>
+    <div className="border rounded-md p-4 bg-muted/5 space-y-4">
+      <div className="space-y-2">
+        <div className="flex justify-between items-center">
+          <Label>مستوى التفاؤل في التوقعات</Label>
           <span className="text-sm font-medium">
-            {optimismFactor < 0.3 ? 'متشائم' : optimismFactor < 0.7 ? 'محايد' : 'متفائل'}
+            {optimismFactor < 0.3 ? 'متشائم' : 
+             optimismFactor < 0.7 ? 'معتدل' : 'متفائل'}
           </span>
         </div>
-        <Slider
-          id="optimism-factor"
-          value={[optimismFactor]}
-          onValueChange={([value]) => setOptimismFactor(value)}
-          max={1}
-          step={0.01}
-          className="py-2"
+        <Slider 
+          value={[optimismFactor]} 
+          min={0} 
+          max={1} 
+          step={0.05} 
+          onValueChange={(val) => setOptimismFactor(val[0])}
         />
-        <p className="text-xs text-muted-foreground">
-          يؤثر هذا المعامل على كيفية حساب التوقعات المستقبلية للسوق وحصتك فيه.
-        </p>
-      </div>
-
-      <div className="space-y-3">
-        <div className="flex items-center space-x-2 space-x-reverse">
-          <Switch
-            id="advanced-metrics"
-            checked={showAdvancedMetrics}
-            onCheckedChange={setShowAdvancedMetrics}
-          />
-          <Label htmlFor="advanced-metrics">عرض المقاييس المتقدمة</Label>
+        <div className="flex justify-between text-xs text-muted-foreground">
+          <span>متشائم</span>
+          <span>معتدل</span>
+          <span>متفائل</span>
         </div>
-        <p className="text-xs text-muted-foreground">
-          عرض مقاييس تحليلية متقدمة مثل معدل النمو السنوي المركب (CAGR) ومؤشرات السوق الأخرى.
-        </p>
+      </div>
+      
+      <div className="flex items-center space-x-2 space-x-reverse">
+        <Switch
+          id="advanced-metrics"
+          checked={showAdvancedMetrics}
+          onCheckedChange={setShowAdvancedMetrics}
+        />
+        <Label htmlFor="advanced-metrics">عرض المقاييس المتقدمة</Label>
       </div>
     </div>
   );

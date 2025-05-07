@@ -3,6 +3,14 @@ import React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MarketOverviewTab, MarketAnalysisTab, MarketTrendsTab } from '../tabs';
 import { MarketTrendData } from '../MarketTrends/types';
+import { Competitor } from '../CompetitorsMatrix';
+import { MarketSegment } from "@/hooks/useMarketSegments";
+
+interface MarketAnalysisData {
+  competitors: Competitor[];
+  segments: MarketSegment[];
+  businessName?: string;
+}
 
 interface MarketContentProps {
   formData: any;
@@ -10,6 +18,14 @@ interface MarketContentProps {
   marketTrendData: MarketTrendData[];
   trendLoading: boolean;
   trendError: string | null;
+  marketAnalysisData?: MarketAnalysisData;
+  onSaveCompetitor?: (competitor: Competitor) => void;
+  onDeleteCompetitor?: (id: string) => void;
+  isYourBusiness?: (competitor: Competitor) => boolean;
+  onSaveSegment?: (segment: MarketSegment) => Promise<boolean>;
+  onDeleteSegment?: (id: string) => Promise<boolean>;
+  segmentsLoading?: boolean;
+  businessName?: string;
 }
 
 const MarketContent = ({ 
@@ -17,7 +33,15 @@ const MarketContent = ({
   updateFormField, 
   marketTrendData, 
   trendLoading,
-  trendError
+  trendError,
+  marketAnalysisData,
+  onSaveCompetitor,
+  onDeleteCompetitor,
+  isYourBusiness,
+  onSaveSegment,
+  onDeleteSegment,
+  segmentsLoading,
+  businessName = "نشاطي التجاري"
 }: MarketContentProps) => {
   return (
     <Tabs defaultValue="overview" className="w-full">
@@ -37,7 +61,17 @@ const MarketContent = ({
       
       {/* Tab 2: Advanced Analysis */}
       <TabsContent value="analysis" className="space-y-6">
-        <MarketAnalysisTab />
+        <MarketAnalysisTab 
+          competitors={marketAnalysisData?.competitors || []}
+          onSaveCompetitor={onSaveCompetitor}
+          onDeleteCompetitor={onDeleteCompetitor}
+          isYourBusiness={isYourBusiness}
+          segments={marketAnalysisData?.segments || []}
+          onSaveSegment={onSaveSegment}
+          onDeleteSegment={onDeleteSegment}
+          segmentsLoading={segmentsLoading}
+          businessName={businessName}
+        />
       </TabsContent>
       
       {/* Tab 3: Trends */}

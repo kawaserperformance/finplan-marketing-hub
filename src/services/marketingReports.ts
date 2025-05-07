@@ -1,168 +1,157 @@
 
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from "sonner";
 
-// Enum لأنواع التقارير
+/**
+ * Report types for market analysis
+ */
 export enum ReportType {
   BASIC = 'basic',
-  ADVANCED = 'advanced',
-  COMPREHENSIVE = 'comprehensive'
+  DETAILED = 'detailed',
+  FORECAST = 'forecast'
 }
 
-// Enum للفترات الزمنية
+/**
+ * Time periods for analysis
+ */
 export enum ReportPeriod {
   MONTHLY = 'monthly',
   QUARTERLY = 'quarterly',
   YEARLY = 'yearly'
 }
 
-// واجهة لخيارات التقرير
-export interface ReportOptions {
+/**
+ * Interface for market report parameters
+ */
+interface MarketReportParams {
   businessId: string;
-  reportType: ReportType;
-  period: ReportPeriod;
-  startDate?: Date;
-  endDate?: Date;
+  reportType?: ReportType;
+  period?: ReportPeriod;
+  startDate?: string;
+  endDate?: string;
 }
 
 /**
- * جلب بيانات تقرير التسويق حسب الفئة والخيارات
- * هذه دالة وهمية حالياً للعرض فقط، يتم استبدالها لاحقاً بدالة تجلب البيانات الفعلية
+ * Fetches market report data based on specified parameters
  */
-export const fetchMarketingReportData = async (
-  category: 'channels' | 'conversion' | 'cac' | 'roi',
-  options: ReportOptions
-): Promise<any> => {
+export const fetchMarketReportData = async (reportName: string, params: MarketReportParams) => {
   try {
-    // محاكاة لجلب البيانات من قاعدة البيانات
-    // في التطبيق الفعلي، هنا نقوم بعمليات استعلام على قاعدة البيانات
+    // In a real implementation, this would fetch data from an API
+    // For now, we'll return mock data based on the params
     
-    await new Promise(resolve => setTimeout(resolve, 500)); // تأخير وهمي
+    // Fetch business and market info (can use for customization later)
+    const { data: marketInfo } = await supabase
+      .from('market_info')
+      .select('*')
+      .eq('business_id', params.businessId)
+      .maybeSingle();
     
-    // بيانات وهمية - في التطبيق الفعلي تأتي من قاعدة البيانات
-    return {
-      data: [
-        { name: 'يناير', value: Math.floor(Math.random() * 1000) },
-        { name: 'فبراير', value: Math.floor(Math.random() * 1000) },
-        { name: 'مارس', value: Math.floor(Math.random() * 1000) },
-        { name: 'أبريل', value: Math.floor(Math.random() * 1000) },
-        { name: 'مايو', value: Math.floor(Math.random() * 1000) },
-        { name: 'يونيو', value: Math.floor(Math.random() * 1000) },
-      ],
-      meta: {
-        businessId: options.businessId,
-        period: options.period,
-        type: options.reportType,
-        generatedAt: new Date().toISOString()
-      }
-    };
-  } catch (error: any) {
-    toast.error(`خطأ في جلب بيانات تقرير التسويق: ${error.message}`);
+    let result = null;
+    
+    // Simulating different report types
+    switch (reportName) {
+      case 'trends':
+        result = generateTrendsReport(params, marketInfo);
+        break;
+      case 'competition':
+        result = generateCompetitionReport(params, marketInfo);
+        break;
+      case 'forecast':
+        result = generateForecastReport(params, marketInfo);
+        break;
+      default:
+        throw new Error('Invalid report name');
+    }
+    
+    return result;
+  } catch (error) {
+    console.error('Error fetching market report:', error);
     throw error;
   }
 };
 
 /**
- * جلب بيانات تقرير مالي حسب الفئة والخيارات
+ * Generate trend analysis report
  */
-export const fetchFinancialReportData = async (
-  category: 'cashflow' | 'kpi' | 'comparison',
-  options: ReportOptions
-): Promise<any> => {
-  try {
-    // محاكاة لجلب البيانات
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    // بيانات وهمية - في التطبيق الفعلي تأتي من قاعدة البيانات
-    return {
-      data: [
-        { name: 'الربع الأول', income: 5000, expenses: 3500, profit: 1500 },
-        { name: 'الربع الثاني', income: 7500, expenses: 4500, profit: 3000 },
-        { name: 'الربع الثالث', income: 6000, expenses: 3800, profit: 2200 },
-        { name: 'الربع الرابع', income: 8500, expenses: 5200, profit: 3300 },
-      ],
-      kpis: {
-        roi: 0.32, // نسبة العائد على الاستثمار
-        profitMargin: 0.28, // هامش الربح
-        operatingExpenseRatio: 0.45, // نسبة المصروفات التشغيلية
-        breakEvenPoint: 25000 // نقطة التعادل
-      },
-      meta: {
-        businessId: options.businessId,
-        period: options.period,
-        type: options.reportType,
-        generatedAt: new Date().toISOString()
-      }
-    };
-  } catch (error: any) {
-    toast.error(`خطأ في جلب بيانات التقرير المالي: ${error.message}`);
-    throw error;
-  }
-};
+function generateTrendsReport(params: MarketReportParams, marketInfo: any) {
+  const marketSize = marketInfo?.market_size || 1000000;
+  const marketShare = marketInfo?.market_share || 20;
+  const baseYourShare = marketSize * (marketShare / 100);
 
-/**
- * جلب بيانات تقرير السوق حسب الفئة والخيارات
- */
-export const fetchMarketReportData = async (
-  category: 'competitors' | 'market-share' | 'trends',
-  options: ReportOptions
-): Promise<any> => {
-  try {
-    // محاكاة لجلب البيانات
-    await new Promise(resolve => setTimeout(resolve, 500));
+  // Generate data with some variation based on the market information
+  const baseYears = ['2022', '2023', '2024', '2025'];
+  const trends = baseYears.map((year, index) => {
+    // Add some randomness and growth to the data
+    const yearOffset = index;
+    const growthFactor = 1 + (yearOffset * 0.1) + (Math.random() * 0.05);
+    const shareGrowthFactor = 1 + (yearOffset * 0.15) + (Math.random() * 0.07);
     
-    // بيانات وهمية - في التطبيق الفعلي تأتي من قاعدة البيانات
     return {
-      data: [
-        { name: 'نشاطك التجاري', value: 25 },
-        { name: 'المنافس الأول', value: 35 },
-        { name: 'المنافس الثاني', value: 20 },
-        { name: 'المنافس الثالث', value: 15 },
-        { name: 'آخرون', value: 5 },
-      ],
-      trends: [
-        { name: '2022', marketSize: 10000000, yourShare: 2000000 },
-        { name: '2023', marketSize: 12000000, yourShare: 2500000 },
-        { name: '2024', marketSize: 15000000, yourShare: 3750000 },
-        { name: '2025', marketSize: 18000000, yourShare: 4500000 },
-      ],
-      meta: {
-        businessId: options.businessId,
-        period: options.period,
-        type: options.reportType,
-        generatedAt: new Date().toISOString()
-      }
+      name: year,
+      marketSize: Math.round(marketSize * growthFactor),
+      yourShare: Math.round(baseYourShare * shareGrowthFactor)
     };
-  } catch (error: any) {
-    toast.error(`خطأ في جلب بيانات تقرير السوق: ${error.message}`);
-    throw error;
-  }
-};
-
-/**
- * توليد تقرير PDF (وهمي حالياً)
- */
-export const generatePdfReport = async (
-  reportName: string,
-  data: any
-): Promise<string> => {
-  // محاكاة لعملية توليد PDF
-  await new Promise(resolve => setTimeout(resolve, 1000));
+  });
   
-  // في التطبيق الفعلي، هنا يتم إنشاء ملف PDF وإرجاع رابط له
-  return `data:application/pdf;base64,JVBERi0xLjcKJeLjz9MKNyAwIG9iago8PCAvVHlwZSAvUGFnZSAvUGFyZW50IDEgMCBSIC9MYXN0TW9kaWZpZWQgKEQ6MjAyMzAzMDExMTAyMTVaKSAvUmVzb3VyY2VzIDIgMCBSIC9NZWRpYUJveCBbMC4wMDAwMDAgMC4wMDAwMDAgNTk1LjI3NjAwMCA4NDEuODkwMDAwXSAvQ3JvcEJveCBbMC4wMDAwMDAgMC4wMDAwMDAgNTk1LjI3NjAwMCA4NDEuODkwMDAwXSAvQmxlZWRCb3ggWzAuMDAwMDAwIDAuMDAwMDAwIDU5NS4yNzYwMDAgODQxLjg5MDAwMF0gL1RyaW1Cb3ggWzAuMDAwMDAwIDAuMDAwMDAwIDU5NS4yNzYwMDAgODQxLjg5MDAwMF0gL0FydEJveCBbMC4wMDAwMDAgMC4wMDAwMDAgNTk1LjI3NjAwMCA4NDEuODkwMDAwXSAvQ29udGVudHMgOCAwIFIgL1JvdGF0ZSAwIC9Hcm91cCA8PCAvVHlwZSAvR3JvdXAgL1MgL1RyYW5zcGFyZW5jeSAvQ1MgL0RldmljZVJHQiA+PiAvQW5ub3RzIFsgNiAwIFIgXSAvUFogMSA+PgplbmRvYmoK`;
-};
+  return { 
+    trends,
+    metadata: {
+      reportType: params.reportType,
+      period: params.period,
+      generatedAt: new Date().toISOString()
+    }
+  };
+}
 
 /**
- * توليد ملف Excel (وهمي حالياً)
+ * Generate competition analysis report
  */
-export const generateExcelReport = async (
-  reportName: string,
-  data: any
-): Promise<string> => {
-  // محاكاة لعملية توليد Excel
-  await new Promise(resolve => setTimeout(resolve, 1000));
+function generateCompetitionReport(params: MarketReportParams, marketInfo: any) {
+  // In a real implementation, this would analyze competitor data
+  return {
+    competitors: [
+      { name: 'المنافس أ', marketShare: 35, growthRate: 5.2 },
+      { name: 'المنافس ب', marketShare: 25, growthRate: 3.1 },
+      { name: 'نشاطك', marketShare: marketInfo?.market_share || 20, growthRate: 7.5 },
+      { name: 'المنافس ج', marketShare: 15, growthRate: 2.0 },
+      { name: 'آخرون', marketShare: 5, growthRate: 1.5 }
+    ],
+    metadata: {
+      reportType: params.reportType,
+      generatedAt: new Date().toISOString()
+    }
+  };
+}
+
+/**
+ * Generate forecast report
+ */
+function generateForecastReport(params: MarketReportParams, marketInfo: any) {
+  const marketSize = marketInfo?.market_size || 1000000;
+  const marketShare = marketInfo?.market_share || 20;
+  const baseYourShare = marketSize * (marketShare / 100);
+
+  // Generate forecast data
+  const currentYear = new Date().getFullYear();
+  const forecast = [1, 2, 3, 4, 5].map(yearOffset => {
+    const year = (currentYear + yearOffset).toString();
+    const growthFactor = 1 + (yearOffset * 0.12) + (Math.random() * 0.03);
+    const shareGrowthFactor = 1 + (yearOffset * 0.18) + (Math.random() * 0.05);
+    
+    return {
+      year,
+      marketSize: Math.round(marketSize * growthFactor),
+      expectedShare: Math.round(baseYourShare * shareGrowthFactor),
+      optimisticShare: Math.round(baseYourShare * shareGrowthFactor * 1.2),
+      pessimisticShare: Math.round(baseYourShare * shareGrowthFactor * 0.8)
+    };
+  });
   
-  // في التطبيق الفعلي، هنا يتم إنشاء ملف Excel وإرجاع رابط له
-  return `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,UEsDBBQABgAIAAAAIQD21qXjlQEAAHcGAAATAAgCW0NvbnRlbnRfVHlwZXNdLnhtbCCiBAIooAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=`;
-};
+  return { 
+    forecast,
+    metadata: {
+      reportType: params.reportType,
+      period: params.period,
+      generatedAt: new Date().toISOString()
+    }
+  };
+}

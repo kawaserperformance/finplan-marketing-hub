@@ -1,39 +1,31 @@
 
-import React from 'react';
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GrowthScenario } from './types';
 
 interface GrowthScenarioSelectorProps {
   growthScenario: GrowthScenario;
-  onGrowthScenarioChange: (value: GrowthScenario) => void;
+  onGrowthScenarioChange: (scenario: GrowthScenario) => void;
   showProjections: boolean;
 }
 
 const GrowthScenarioSelector = ({ 
   growthScenario, 
   onGrowthScenarioChange,
-  showProjections 
+  showProjections
 }: GrowthScenarioSelectorProps) => {
   if (!showProjections) return null;
-
+  
   return (
     <div className="flex items-center gap-2">
-      <Label htmlFor="scenario-selector" className="text-sm">سيناريو النمو:</Label>
-      <Select value={growthScenario} onValueChange={(value) => onGrowthScenarioChange(value as GrowthScenario)}>
-        <SelectTrigger className="h-8 w-40">
-          <SelectValue placeholder="اختر سيناريو النمو" />
+      <span className="text-sm text-muted-foreground">سيناريو النمو:</span>
+      <Select value={growthScenario} onValueChange={(val) => onGrowthScenarioChange(val as GrowthScenario)}>
+        <SelectTrigger className="w-[130px]">
+          <SelectValue placeholder="اختر سيناريو" />
         </SelectTrigger>
         <SelectContent>
+          <SelectItem value="pessimistic">متشائم</SelectItem>
           <SelectItem value="normal">معتدل</SelectItem>
           <SelectItem value="optimistic">متفائل</SelectItem>
-          <SelectItem value="pessimistic">متشائم</SelectItem>
         </SelectContent>
       </Select>
     </div>

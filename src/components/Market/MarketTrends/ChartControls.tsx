@@ -1,70 +1,59 @@
 
-import React from 'react';
-import { LineChartIcon, ZoomIn, ZoomOut, RefreshCw } from "lucide-react";
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { CardTitle, CardDescription } from "@/components/ui/card";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Maximize2, Minimize2, LineChart, BarChart, Settings } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 interface ChartControlsProps {
   zoomed: boolean;
   setZoomed: (zoomed: boolean) => void;
   showProjections: boolean;
   setShowProjections: (show: boolean) => void;
+  chartType?: 'line' | 'bar' | 'area';
+  setChartType?: (type: 'line' | 'bar' | 'area') => void;
 }
 
-const ChartControls = ({
-  zoomed,
-  setZoomed,
-  showProjections,
-  setShowProjections
+const ChartControls = ({ 
+  zoomed, 
+  setZoomed, 
+  showProjections, 
+  setShowProjections,
+  chartType = 'area',
+  setChartType
 }: ChartControlsProps) => {
   return (
     <div className="flex items-center justify-between">
+      <h3 className="text-lg font-semibold">اتجاهات وتوقعات السوق</h3>
+      
       <div className="flex items-center space-x-2 space-x-reverse">
-        <LineChartIcon className="h-5 w-5 text-primary" />
-        <CardTitle>تحليل اتجاهات السوق</CardTitle>
-      </div>
-      <div className="flex items-center space-x-2 space-x-reverse">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button 
-                variant="outline" 
-                size="icon" 
-                onClick={() => setZoomed(!zoomed)}
-                className="h-8 w-8"
-              >
-                {zoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{zoomed ? 'تصغير المخطط' : 'تكبير المخطط'}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        {setChartType && (
+          <ToggleGroup type="single" value={chartType} onValueChange={(val) => val && setChartType(val as any)}>
+            <ToggleGroupItem value="line" aria-label="خط">
+              <LineChart className="h-4 w-4" />
+            </ToggleGroupItem>
+            <ToggleGroupItem value="bar" aria-label="أعمدة">
+              <BarChart className="h-4 w-4" />
+            </ToggleGroupItem>
+          </ToggleGroup>
+        )}
         
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button 
-                variant="outline" 
-                size="icon" 
-                onClick={() => setShowProjections(!showProjections)}
-                className={`h-8 w-8 ${showProjections ? 'bg-primary/10' : ''}`}
-              >
-                <RefreshCw className="h-4 w-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{showProjections ? 'إخفاء التوقعات المستقبلية' : 'إظهار التوقعات المستقبلية'}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1"
+          onClick={() => setShowProjections(!showProjections)}
+        >
+          <Settings className="h-4 w-4 ml-1" />
+          {showProjections ? 'إخفاء التوقعات' : 'عرض التوقعات'}
+        </Button>
+        
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={() => setZoomed(!zoomed)}
+        >
+          {zoomed ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+        </Button>
       </div>
     </div>
   );
