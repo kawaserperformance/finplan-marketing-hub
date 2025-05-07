@@ -6,6 +6,7 @@ import { HelpCircle, AlertCircle } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
+  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { ParameterInputProps, BusinessParametersFormData } from "./types";
@@ -24,14 +25,16 @@ const ParameterInput: React.FC<ParameterInputProps> = ({
         <Label htmlFor={id} className="text-foreground/80 group-hover:text-foreground transition-colors">
           {label}
         </Label>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <HelpCircle className="h-4 w-4 text-muted-foreground hover:text-primary/70 transition-colors cursor-help shrink-0" />
-          </TooltipTrigger>
-          <TooltipContent align="start" className="bg-card border-primary/20 shadow-md max-w-[250px] break-words">
-            <p className="text-sm">{tooltip}</p>
-          </TooltipContent>
-        </Tooltip>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <HelpCircle className="h-4 w-4 text-muted-foreground hover:text-primary/70 transition-colors cursor-help shrink-0" />
+            </TooltipTrigger>
+            <TooltipContent align="start" className="bg-card border-primary/20 shadow-md max-w-[250px] break-words">
+              <p className="text-sm">{tooltip}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
       <Input
         id={id}

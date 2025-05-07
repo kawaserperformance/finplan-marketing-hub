@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BarChart3, TrendingUp, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
-import ParameterAnalysis from "@/components/Parameters/ParameterAnalysis";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const BasicParametersTab: React.FC = () => {
   const { formData, errors, setFormData, updateFormData, activeTab } = useParameters();
@@ -89,7 +89,9 @@ const BasicParametersTab: React.FC = () => {
 
         <div className="lg:col-span-1">
           <Card className="p-4 h-full bg-gradient-to-br from-card to-muted/10 hover:shadow-md transition-all">
-            <ParameterTips activeTab={activeTab} />
+            <TooltipProvider>
+              <ParameterTips activeTab={activeTab} />
+            </TooltipProvider>
           </Card>
         </div>
       </div>
