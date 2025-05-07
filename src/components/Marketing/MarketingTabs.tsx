@@ -1,9 +1,9 @@
+
 import React from 'react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { LineChart, PieChart, BarChart2, Target, Users, Activity, Lightbulb, TrendingUp, Briefcase } from "lucide-react";
 import MarketingStrategySection from './MarketingStrategySection';
 import MarketingChannelPerformance from './MarketingChannelPerformance';
-// Update the import path to point to the new location
 import MarketingROIAnalysis from './ROIAnalysis/MarketROIAnalysis';
 import MarketingStrategyComparison from './MarketingStrategyComparison';
 import MarketingCostManager from './MarketingCostManager';
@@ -44,36 +44,38 @@ const MarketingTabs = ({
 }: MarketingTabsProps) => {
   return (
     <Tabs defaultValue="strategy" className="w-full mt-6">
-      <TabsList className="grid grid-cols-3 md:grid-cols-7 mb-6">
-        <TabsTrigger value="strategy" className="flex items-center gap-2">
-          <Target className="h-4 w-4" />
-          <span className="hidden md:inline">الاستراتيجية</span>
-        </TabsTrigger>
-        <TabsTrigger value="channels" className="flex items-center gap-2">
-          <BarChart2 className="h-4 w-4" />
-          <span className="hidden md:inline">أداء القنوات</span>
-        </TabsTrigger>
-        <TabsTrigger value="roi" className="flex items-center gap-2">
-          <LineChart className="h-4 w-4" />
-          <span className="hidden md:inline">تحليل العائد</span>
-        </TabsTrigger>
-        <TabsTrigger value="costs" className="flex items-center gap-2">
-          <PieChart className="h-4 w-4" />
-          <span className="hidden md:inline">التكاليف</span>
-        </TabsTrigger>
-        <TabsTrigger value="market" className="flex items-center gap-2">
-          <Users className="h-4 w-4" />
-          <span className="hidden md:inline">المنافسين</span>
-        </TabsTrigger>
-        <TabsTrigger value="financial" className="flex items-center gap-2">
-          <TrendingUp className="h-4 w-4" />
-          <span className="hidden md:inline">التوقعات</span>
-        </TabsTrigger>
-        <TabsTrigger value="education" className="flex items-center gap-2">
-          <Lightbulb className="h-4 w-4" />
-          <span className="hidden md:inline">نصائح</span>
-        </TabsTrigger>
-      </TabsList>
+      <div className="bg-card p-1 rounded-lg shadow-sm mb-6 border">
+        <TabsList className="w-full h-auto bg-transparent grid grid-cols-3 md:grid-cols-7 gap-1">
+          <TabsTrigger value="strategy" className="flex items-center gap-2 py-2 data-[state=active]:bg-primary/15 data-[state=active]:text-primary">
+            <Target className="h-4 w-4" />
+            <span className="hidden md:inline">الاستراتيجية</span>
+          </TabsTrigger>
+          <TabsTrigger value="channels" className="flex items-center gap-2 py-2 data-[state=active]:bg-primary/15 data-[state=active]:text-primary">
+            <BarChart2 className="h-4 w-4" />
+            <span className="hidden md:inline">أداء القنوات</span>
+          </TabsTrigger>
+          <TabsTrigger value="roi" className="flex items-center gap-2 py-2 data-[state=active]:bg-primary/15 data-[state=active]:text-primary">
+            <LineChart className="h-4 w-4" />
+            <span className="hidden md:inline">تحليل العائد</span>
+          </TabsTrigger>
+          <TabsTrigger value="costs" className="flex items-center gap-2 py-2 data-[state=active]:bg-primary/15 data-[state=active]:text-primary">
+            <PieChart className="h-4 w-4" />
+            <span className="hidden md:inline">التكاليف</span>
+          </TabsTrigger>
+          <TabsTrigger value="market" className="flex items-center gap-2 py-2 data-[state=active]:bg-primary/15 data-[state=active]:text-primary">
+            <Users className="h-4 w-4" />
+            <span className="hidden md:inline">المنافسين</span>
+          </TabsTrigger>
+          <TabsTrigger value="financial" className="flex items-center gap-2 py-2 data-[state=active]:bg-primary/15 data-[state=active]:text-primary">
+            <TrendingUp className="h-4 w-4" />
+            <span className="hidden md:inline">التوقعات</span>
+          </TabsTrigger>
+          <TabsTrigger value="education" className="flex items-center gap-2 py-2 data-[state=active]:bg-primary/15 data-[state=active]:text-primary">
+            <Lightbulb className="h-4 w-4" />
+            <span className="hidden md:inline">نصائح</span>
+          </TabsTrigger>
+        </TabsList>
+      </div>
       
       <TabsContent value="strategy" className="space-y-6 animate-fade-in">
         <MarketingStrategySection

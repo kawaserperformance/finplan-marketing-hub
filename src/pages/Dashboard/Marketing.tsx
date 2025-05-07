@@ -1,11 +1,12 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import MarketingPageHeader from '@/components/Marketing/MarketingPageHeader';
 import MarketingBusinessSelector from '@/components/Marketing/MarketingBusinessSelector';
 import MarketingContent from '@/components/Marketing/MarketingContent';
 import MarketingEmptyState from '@/components/Marketing/MarketingEmptyState';
 import { useBusinesses } from '@/hooks/useBusinesses';
 import MarketingLoading from '@/components/Marketing/MarketingLoading';
+import { Card } from '@/components/ui/card';
 
 const Marketing = () => {
   const { businesses, loading: loadingBusinesses, selectedBusinessId, setSelectedBusinessId } = useBusinesses();
@@ -19,18 +20,20 @@ const Marketing = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <MarketingPageHeader />
 
       {businesses.length === 0 ? (
         <MarketingEmptyState />
       ) : (
         <>
-          <MarketingBusinessSelector 
-            onBusinessChange={handleBusinessChange}
-            titleText="اختر النشاط التجاري"
-            descriptionText="اختر النشاط التجاري لعرض وإدارة استراتيجية التسويق"  
-          />
+          <Card className="p-6 shadow-sm hover:shadow-md transition-all bg-card">
+            <MarketingBusinessSelector 
+              onBusinessChange={handleBusinessChange}
+              titleText="اختر النشاط التجاري"
+              descriptionText="اختر النشاط التجاري لعرض وإدارة استراتيجية التسويق"  
+            />
+          </Card>
           
           {selectedBusinessId && (
             <MarketingContent selectedBusinessId={selectedBusinessId} />

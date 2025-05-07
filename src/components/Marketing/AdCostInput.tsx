@@ -19,14 +19,14 @@ const AdCostInput = ({ adCostPercentage, onAdCostPercentageChange }: AdCostInput
   return (
     <TooltipProvider>
       <div className="space-y-2">
-        <div className="flex items-center">
-          <Label htmlFor="adCostPercentage" className="ml-1">نسبة تكاليف الإعلان (%)</Label>
+        <div className="flex items-center gap-2">
+          <Label htmlFor="adCostPercentage" className="font-medium text-foreground">نسبة تكاليف الإعلان</Label>
           <Tooltip>
             <TooltipTrigger asChild>
-              <HelpCircle className="h-4 w-4 text-muted-foreground" />
+              <HelpCircle className="h-4 w-4 text-muted-foreground cursor-help" />
             </TooltipTrigger>
-            <TooltipContent>
-              <p className="w-[200px]">النسبة المئوية من إيرادات المبيعات التي ستخصصها للإعلان</p>
+            <TooltipContent side="top" align="center">
+              <p className="w-[200px] text-xs">النسبة المئوية من إيرادات المبيعات التي ستخصصها للإعلان</p>
             </TooltipContent>
           </Tooltip>
         </div>
@@ -43,9 +43,10 @@ const AdCostInput = ({ adCostPercentage, onAdCostPercentageChange }: AdCostInput
                 value > 100 ? 100 : value < 0 ? 0 : value || 0
               );
             }}
-            className="pl-8"
+            className="pl-8 bg-card border border-input focus:ring-2 focus:ring-primary/20"
           />
-          <Percent className="absolute left-2 top-2 h-5 w-5 text-muted-foreground" />
+          <Percent className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+          <span className="absolute right-3 top-2.5 text-muted-foreground text-sm">%</span>
         </div>
       </div>
     </TooltipProvider>
