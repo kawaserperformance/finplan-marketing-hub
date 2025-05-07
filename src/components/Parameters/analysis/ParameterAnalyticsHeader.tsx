@@ -6,7 +6,8 @@ import { BarChart2, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 
-const ParameterAnalyticsHeader = () => {
+// Changed to named export to match imports in other files
+export const ParameterAnalyticsHeader = () => {
   const { selectedBusinessId, businesses } = useParameters();
   
   const selectedBusiness = businesses.find(b => b.id === selectedBusinessId);
@@ -44,5 +45,5 @@ const ParameterAnalyticsHeader = () => {
   );
 };
 
-// Change to default export
+// Also add default export for backward compatibility
 export default ParameterAnalyticsHeader;

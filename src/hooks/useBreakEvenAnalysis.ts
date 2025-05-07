@@ -11,7 +11,7 @@ interface UseBreakEvenAnalysisProps {
 export const useBreakEvenAnalysis = ({ selectedBusinessId }: UseBreakEvenAnalysisProps) => {
   const [breakEvenData, setBreakEvenData] = useState<BreakEvenData>({
     ...defaultBreakEvenData,
-    business_id: selectedBusinessId
+    business_id: selectedBusinessId || ''
   });
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -54,6 +54,16 @@ export const useBreakEvenAnalysis = ({ selectedBusinessId }: UseBreakEvenAnalysi
     };
 
     fetchBreakEvenData();
+  }, [selectedBusinessId]);
+
+  // Update business_id when selectedBusinessId changes
+  useEffect(() => {
+    if (selectedBusinessId) {
+      setBreakEvenData(prevData => ({
+        ...prevData,
+        business_id: selectedBusinessId
+      }));
+    }
   }, [selectedBusinessId]);
 
   const saveBreakEvenData = async (data: Partial<BreakEvenData>): Promise<boolean> => {

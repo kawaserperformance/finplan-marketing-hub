@@ -9,6 +9,12 @@ import { Card } from '@/components/ui/card';
 export const BreakEvenHeader = () => {
   const { businesses, selectedBusinessId, setSelectedBusinessId, saving, saveBreakEvenData } = useBreakEven();
 
+  // Fixed: Added event handler wrapper for saveBreakEvenData
+  const handleSaveClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    saveBreakEvenData();
+  };
+
   return (
     <Card className="p-4">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -40,7 +46,7 @@ export const BreakEvenHeader = () => {
             </Select>
           </div>
           
-          <Button onClick={saveBreakEvenData} disabled={saving} className="bg-primary hover:bg-primary/90">
+          <Button onClick={handleSaveClick} disabled={saving} className="bg-primary hover:bg-primary/90">
             {saving ? (
               <>
                 <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white me-2"></div>
@@ -58,3 +64,5 @@ export const BreakEvenHeader = () => {
     </Card>
   );
 };
+
+export default BreakEvenHeader;

@@ -7,10 +7,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import BusinessSelector from '@/components/shared/BusinessSelector';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import ParameterAnalyticsHeader from '@/components/Parameters/analysis/ParameterAnalyticsHeader';
-import BreakEvenAnalysisTab from '@/components/Parameters/analysis/tabs/BreakEvenAnalysisTab';
-import CostAnalysisTab from '@/components/Parameters/analysis/tabs/CostAnalysisTab';
-import ROIAnalysisTab from '@/components/Parameters/analysis/tabs/ROIAnalysisTab';
-import NoParametersWarning from '@/components/Parameters/analysis/NoParametersWarning';
+import { BreakEvenAnalysisTab } from '@/components/Parameters/analysis/tabs/BreakEvenAnalysisTab';
+import { CostAnalysisTab } from '@/components/Parameters/analysis/tabs/CostAnalysisTab';
+import { ROIAnalysisTab } from '@/components/Parameters/analysis/tabs/ROIAnalysisTab';
+import { NoParametersWarning } from '@/components/Parameters/analysis/NoParametersWarning';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 
 const ParameterAnalytics: React.FC = () => {

@@ -1,4 +1,3 @@
-
 export interface BreakEvenData {
   id?: string;
   business_id: string;
@@ -16,7 +15,8 @@ export interface BreakEvenData {
   monthlySales?: number;
 }
 
-export const defaultBreakEvenData: Omit<BreakEvenData, 'id' | 'business_id'> = {
+export const defaultBreakEvenData: BreakEvenData = {
+  business_id: '', // Added business_id to make it a complete BreakEvenData object
   fixed_costs: 10000,
   unit_variable_cost: 40,
   unit_price: 100,
@@ -56,7 +56,7 @@ export interface BreakEvenContextType {
   setBreakEvenData: React.Dispatch<React.SetStateAction<BreakEvenData>>;
   loading: boolean;
   saving: boolean;
-  saveBreakEvenData: (data: Partial<BreakEvenData>) => Promise<boolean>;
+  saveBreakEvenData: () => Promise<boolean>;
   breakEvenPoint: number;
   breakEvenRevenue: number;
   contributionMargin: number;

@@ -7,7 +7,7 @@ import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import { BreakEvenAnalysisTab } from '@/components/Parameters/analysis/tabs/BreakEvenAnalysisTab';
 import { CostAnalysisTab } from '@/components/Parameters/analysis/tabs/CostAnalysisTab';
 import { ROIAnalysisTab } from '@/components/Parameters/analysis/tabs/ROIAnalysisTab';
-import { ParameterAnalyticsHeader } from '@/components/Parameters/analysis/ParameterAnalyticsHeader';
+import ParameterAnalyticsHeader from '@/components/Parameters/analysis/ParameterAnalyticsHeader';
 import { NoParametersWarning } from '@/components/Parameters/analysis/NoParametersWarning';
 
 const ParameterAnalyticsContent = () => {

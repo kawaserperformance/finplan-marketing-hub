@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { 
   fetchBreakEvenData, 
-  saveBreakEvenData,
+  saveBreakEvenData as saveBreakEvenDataAction,
   clearBreakEvenErrors
 } from '@/store/slices/breakEvenSlice';
 import { toast } from 'sonner';
@@ -54,15 +54,16 @@ export const useBreakEvenReduxApi = (businessId: string) => {
         ...(data.monthly_sales !== undefined ? { monthly_sales: data.monthly_sales } : {})
       };
       
-      const resultAction = await dispatch(saveBreakEvenData({
+      const resultAction = await dispatch(saveBreakEvenDataAction({
         businessId,
         breakEvenData: {
           ...(breakEvenData?.id ? { id: breakEvenData.id } : {}),
+          business_id: businessId, // Ensure business_id is always included
           ...mappedData
         }
       }));
       
-      if (saveBreakEvenData.fulfilled.match(resultAction)) {
+      if (saveBreakEvenDataAction.fulfilled.match(resultAction)) {
         toast.success('تم حفظ بيانات نقطة التعادل بنجاح');
         return true;
       } else {
@@ -88,11 +89,15 @@ export const useBreakEvenReduxApi = (businessId: string) => {
   // Create a data object with both snake_case and camelCase properties
   const processedData = breakEvenData ? {
     ...breakEvenData,
+    business_id: businessId, // Ensure business_id is present
     fixedCosts: breakEvenData.fixed_costs,
     unitPrice: breakEvenData.unit_price,
     unitVariableCost: breakEvenData.unit_variable_cost,
     monthlySales: breakEvenData.monthly_sales
-  } : defaultBreakEvenData;
+  } : {
+    ...defaultBreakEvenData,
+    business_id: businessId  // Ensure business_id is present
+  };
 
   return {
     breakEvenData: processedData,

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useBusinessSelector } from '@/hooks/useBusinessSelector';
 import { useBreakEvenReduxApi } from '@/hooks/useBreakEvenReduxApi';
@@ -16,7 +15,6 @@ import { Save } from 'lucide-react';
 import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
 
 const BreakEvenContent = () => {
-  // ... keep existing code (component setup, hooks, state)
   
   const { format: formatCurrency } = useCurrencyFormat();
   const [activeTab, setActiveTab] = useState('analysis');
@@ -38,17 +36,32 @@ const BreakEvenContent = () => {
     formatBreakEvenValue
   } = useBreakEvenReduxApi(selectedBusinessId);
   
-  // إدارة حالة النموذج المحلية
-  const [localBreakEvenData, setLocalBreakEvenData] = useState(defaultBreakEvenData);
+  // إدارة حالة النموذج المحلية - with business_id added
+  const [localBreakEvenData, setLocalBreakEvenData] = useState({
+    ...defaultBreakEvenData,
+    business_id: selectedBusinessId
+  });
   
   // تحديث البيانات المحلية عند تغيير بيانات Redux
   useEffect(() => {
     if (reduxBreakEvenData) {
       setLocalBreakEvenData(reduxBreakEvenData);
     } else {
-      setLocalBreakEvenData(defaultBreakEvenData);
+      // Make sure business_id is included
+      setLocalBreakEvenData({
+        ...defaultBreakEvenData,
+        business_id: selectedBusinessId
+      });
     }
-  }, [reduxBreakEvenData]);
+  }, [reduxBreakEvenData, selectedBusinessId]);
+  
+  // Update business_id whenever selectedBusinessId changes
+  useEffect(() => {
+    setLocalBreakEvenData(prevData => ({
+      ...prevData,
+      business_id: selectedBusinessId
+    }));
+  }, [selectedBusinessId]);
   
   // تحديث حقل معين في البيانات المحلية
   const handleFieldChange = (field: keyof typeof localBreakEvenData, value: number) => {
@@ -67,7 +80,6 @@ const BreakEvenContent = () => {
     }));
   };
   
-  // حساب نقطة التعادل وإيرادات نقطة التعادل
   const breakEvenPoint = localBreakEvenData.unit_price > localBreakEvenData.unit_variable_cost 
     ? Math.ceil(localBreakEvenData.fixed_costs / (localBreakEvenData.unit_price - localBreakEvenData.unit_variable_cost))
     : 0;
