@@ -19,7 +19,7 @@ const BreakEvenContent = () => {
   const { format: formatCurrency } = useCurrencyFormat();
   const [activeTab, setActiveTab] = useState('analysis');
   
-  // 使用 business selector
+  // استخدام business selector
   const { 
     businesses, 
     selectedBusinessId,
@@ -27,7 +27,7 @@ const BreakEvenContent = () => {
     loading: loadingBusinesses 
   } = useBusinessSelector();
   
-  // 使用 Redux API 钩子
+  // استخدام Redux API hook
   const {
     breakEvenData: reduxBreakEvenData,
     loading,
@@ -42,10 +42,10 @@ const BreakEvenContent = () => {
     business_id: selectedBusinessId || ''
   };
 
-  // 初始化本地状态
+  // تهيئة الحالة المحلية
   const [localBreakEvenData, setLocalBreakEvenData] = useState(safeDefaultData);
   
-  // 当 Redux 数据更新时更新本地状态
+  // عندما تتحدث بيانات Redux، نحدث الحالة المحلية
   useEffect(() => {
     if (reduxBreakEvenData) {
       setLocalBreakEvenData(reduxBreakEvenData);
@@ -57,7 +57,7 @@ const BreakEvenContent = () => {
     }
   }, [reduxBreakEvenData, selectedBusinessId]);
   
-  // When business ID changes, update business_id in local data
+  // عندما يتغير معرف النشاط التجاري، نحدث business_id في البيانات المحلية
   useEffect(() => {
     if (selectedBusinessId) {
       setLocalBreakEvenData(prevData => ({
@@ -67,12 +67,12 @@ const BreakEvenContent = () => {
     }
   }, [selectedBusinessId]);
   
-  // 处理表单字段变化
+  // التعامل مع تغيير حقول النموذج
   const handleFieldChange = (field: keyof typeof localBreakEvenData, value: number) => {
     setLocalBreakEvenData(prev => {
       const updated = { ...prev, [field]: value };
       
-      // 同时更新 camelCase 和 snake_case 版本
+      // تحديث كل من إصدارات camelCase و snake_case
       if (field === 'fixedCosts') updated.fixed_costs = value;
       if (field === 'unitPrice') updated.unit_price = value;
       if (field === 'unitVariableCost') updated.unit_variable_cost = value;
@@ -86,7 +86,7 @@ const BreakEvenContent = () => {
     });
   };
   
-  // 计算断点和收入数据
+  // حساب نقطة التعادل والإيرادات
   const unitPrice = localBreakEvenData?.unitPrice || localBreakEvenData?.unit_price || 0;
   const unitVariableCost = localBreakEvenData?.unitVariableCost || localBreakEvenData?.unit_variable_cost || 0;
   const fixedCosts = localBreakEvenData?.fixedCosts || localBreakEvenData?.fixed_costs || 0;
@@ -97,9 +97,9 @@ const BreakEvenContent = () => {
   
   const breakEvenRevenue = breakEvenPoint * unitPrice;
   
-  // 保存数据
+  // حفظ البيانات
   const handleSaveData = async () => {
-    // Ensure business_id exists before saving
+    // تأكد من وجود business_id قبل الحفظ
     const dataToSave = {
       ...localBreakEvenData,
       business_id: selectedBusinessId || localBreakEvenData.business_id
@@ -108,19 +108,19 @@ const BreakEvenContent = () => {
     await handleSave(dataToSave);
   };
 
-  // 加载状态
+  // حالة التحميل
   if (loadingBusinesses && businesses.length === 0) {
     return <LoadingSpinner />;
   }
 
-  // 没有业务数据
+  // لا توجد بيانات نشاط تجاري
   if (!businesses || businesses.length === 0) {
     return <NoBusinessState />;
   }
 
   return (
     <div className="space-y-6">
-      {/* 页面头部 */}
+      {/* رأس الصفحة */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">تحليل نقطة التعادل</h2>
@@ -159,7 +159,7 @@ const BreakEvenContent = () => {
         </div>
       </div>
 
-      {/* 主要内容区域 */}
+      {/* محتوى الصفحة الرئيسي */}
       <Card>
         <CardContent className="pt-6">
           <Tabs

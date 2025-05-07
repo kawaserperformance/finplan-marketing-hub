@@ -88,7 +88,7 @@ export const useBreakEvenReduxApi = (businessId: string) => {
   };
 
   // Format financial values using selected currency
-  const formatBreakEvenValue = (value: number): string => {
+  const formatBreakEvenValue = (value: number | null | undefined): string => {
     // Handle undefined, null or NaN values
     if (value === undefined || value === null || isNaN(value)) {
       return formatCurrency(0);
@@ -135,4 +135,3 @@ export const useBreakEvenReduxApi = (businessId: string) => {
     formatBreakEvenValue
   };
 };
-

@@ -4,43 +4,43 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { BreakEvenData, defaultBreakEvenData } from '@/types/breakEven';
 
-// 定义状态类型
+// تعريف نوع الحالة
 interface BreakEvenState {
   breakEvenData: BreakEvenData | null;
   status: 'idle' | 'loading' | 'succeeded' | 'failed';
   error: string | null;
 }
 
-// 初始状态
+// الحالة الأولية
 const initialState: BreakEvenState = {
   breakEvenData: null,
   status: 'idle',
   error: null
 };
 
-// Helper function to ensure all properties exist in both formats
+// دالة مساعدة لضمان وجود جميع الخصائص بكلا التنسيقين
 const ensureProperties = (data: Partial<BreakEvenData>): BreakEvenData => {
   const result = { ...data } as BreakEvenData;
   
-  // Ensure camelCase from snake_case
+  // ضمان وجود الخصائص بتنسيق camelCase من snake_case
   result.fixedCosts = data.fixed_costs ?? data.fixedCosts ?? defaultBreakEvenData.fixed_costs;
   result.unitPrice = data.unit_price ?? data.unitPrice ?? defaultBreakEvenData.unit_price;
   result.unitVariableCost = data.unit_variable_cost ?? data.unitVariableCost ?? defaultBreakEvenData.unit_variable_cost;
   result.monthlySales = data.monthly_sales ?? data.monthlySales ?? defaultBreakEvenData.monthly_sales;
   
-  // Ensure snake_case from camelCase
+  // ضمان وجود الخصائص بتنسيق snake_case من camelCase
   result.fixed_costs = data.fixed_costs ?? data.fixedCosts ?? defaultBreakEvenData.fixed_costs;
   result.unit_price = data.unit_price ?? data.unitPrice ?? defaultBreakEvenData.unit_price;
   result.unit_variable_cost = data.unit_variable_cost ?? data.unitVariableCost ?? defaultBreakEvenData.unit_variable_cost;
   result.monthly_sales = data.monthly_sales ?? data.monthlySales ?? defaultBreakEvenData.monthly_sales;
   
-  // Ensure business_id exists
+  // ضمان وجود business_id
   result.business_id = data.business_id || '';
   
   return result;
 };
 
-// 获取数据
+// جلب البيانات
 export const fetchBreakEvenData = createAsyncThunk(
   'breakEven/fetchData',
   async (businessId: string, { rejectWithValue }) => {
@@ -60,7 +60,7 @@ export const fetchBreakEvenData = createAsyncThunk(
         throw new Error(error.message);
       }
       
-      // 如果没有找到数据，返回默认值
+      // إذا لم يتم العثور على بيانات، استخدام القيم الافتراضية
       if (!data) {
         const defaultData = ensureProperties({
           ...defaultBreakEvenData,
@@ -70,7 +70,7 @@ export const fetchBreakEvenData = createAsyncThunk(
         return defaultData;
       }
       
-      // 添加驼峰命名属性以兼容组件
+      // معالجة البيانات لضمان توافق التنسيقات
       const processedData = ensureProperties({
         ...data,
         business_id: businessId
@@ -85,19 +85,19 @@ export const fetchBreakEvenData = createAsyncThunk(
   }
 );
 
-// 保存数据
+// حفظ البيانات
 export const saveBreakEvenData = createAsyncThunk(
   'breakEven/saveData',
   async ({ businessId, breakEvenData }: { businessId: string; breakEvenData: Partial<BreakEvenData> }, { rejectWithValue }) => {
     try {
       console.log('Saving break-even data for business:', businessId, breakEvenData);
       
-      // 确保 business_id 存在
+      // التأكد من وجود business_id
       if (!businessId) {
         throw new Error('Business ID is required');
       }
       
-      // 映射驼峰属性到下划线属性
+      // تحويل الخصائص إلى التنسيق المناسب للقاعدة
       const mappedData = {
         business_id: businessId,
         fixed_costs: breakEvenData.fixedCosts ?? breakEvenData.fixed_costs ?? defaultBreakEvenData.fixed_costs,
@@ -106,7 +106,7 @@ export const saveBreakEvenData = createAsyncThunk(
         monthly_sales: breakEvenData.monthlySales ?? breakEvenData.monthly_sales ?? defaultBreakEvenData.monthly_sales
       };
       
-      // 检查数据是否已存在
+      // التحقق مما إذا كانت البيانات موجودة بالفعل
       const { data: existingData, error: checkError } = await supabase
         .from('break_even_analysis')
         .select('id')
@@ -120,7 +120,7 @@ export const saveBreakEvenData = createAsyncThunk(
       let result;
 
       if (existingData?.id) {
-        // 更新现有数据
+        // تحديث البيانات الموجودة
         console.log('Updating existing break-even data with ID:', existingData.id);
         const { data, error } = await supabase
           .from('break_even_analysis')
@@ -140,7 +140,7 @@ export const saveBreakEvenData = createAsyncThunk(
         }
         result = data;
       } else {
-        // 添加新数据
+        // إضافة بيانات جديدة
         console.log('Creating new break-even data');
         const { data, error } = await supabase
           .from('break_even_analysis')
@@ -154,7 +154,7 @@ export const saveBreakEvenData = createAsyncThunk(
         result = data;
       }
 
-      // Process result with our helper function
+      // معالجة النتيجة باستخدام دالة المساعدة
       return ensureProperties({
         ...result, 
         business_id: businessId
@@ -176,7 +176,7 @@ const breakEvenSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // 获取数据
+      // جلب البيانات
       .addCase(fetchBreakEvenData.pending, (state) => {
         state.status = 'loading';
       })
@@ -190,7 +190,7 @@ const breakEvenSlice = createSlice({
         toast.error(`خطأ في جلب بيانات نقطة التعادل: ${action.payload}`);
       })
       
-      // 保存数据
+      // حفظ البيانات
       .addCase(saveBreakEvenData.pending, (state) => {
         state.status = 'loading';
       })

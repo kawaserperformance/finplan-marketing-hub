@@ -8,7 +8,7 @@ export interface BreakEvenStatsProps {
   breakEvenPoint: number;
   breakEvenRevenue: number;
   breakEvenData: BreakEvenData;
-  formatCurrency: (value: number) => string;
+  formatCurrency: (value: number | null | undefined) => string;
 }
 
 export const BreakEvenStats: React.FC<BreakEvenStatsProps> = ({
@@ -43,6 +43,20 @@ export const BreakEvenStats: React.FC<BreakEvenStatsProps> = ({
   const getPercentageDisplay = (value: number): string => {
     if (isNaN(value) || !isFinite(value)) return '0%';
     return `${value.toFixed(1)}%`;
+  };
+
+  // Safe calculations for progress bar
+  const calculatedWidth = (): string => {
+    if (!isProfitable || breakEvenPoint <= 0) {
+      if (breakEvenPoint > 0) {
+        // Not profitable but have valid breakEvenPoint
+        const ratio = Math.min(100, monthlySales / breakEvenPoint * 100);
+        return `${ratio}%`;
+      }
+      return "0%";
+    }
+    // Is profitable with valid breakEvenPoint
+    return "100%";
   };
 
   return (
@@ -84,18 +98,14 @@ export const BreakEvenStats: React.FC<BreakEvenStatsProps> = ({
             <div className="h-2 w-full bg-muted rounded-full mt-2">
               <div 
                 className={`h-2 rounded-full ${isProfitable ? 'bg-green-600' : 'bg-red-600'}`}
-                style={{ 
-                  width: `${Math.min(100, isProfitable && breakEvenPoint > 0
-                    ? (monthlySales / breakEvenPoint) * 100
-                    : breakEvenPoint > 0 ? (monthlySales / breakEvenPoint) * 100 : 0)}%`
-                }}
+                style={{ width: calculatedWidth() }}
               />
             </div>
             
             <p className="text-xs text-muted-foreground">
               {isProfitable
-                ? `أنت تبيع ${(monthlySales - breakEvenPoint).toLocaleString()} وحدة فوق نقطة التعادل (${Math.round(((monthlySales / breakEvenPoint) - 1) * 100)}% زيادة)`
-                : `تحتاج إلى بيع ${(breakEvenPoint - monthlySales).toLocaleString()} وحدة إضافية للوصول إلى نقطة التعادل`
+                ? `أنت تبيع ${Math.max(0, monthlySales - breakEvenPoint).toLocaleString()} وحدة فوق نقطة التعادل ${breakEvenPoint > 0 ? `(${Math.round(((monthlySales / breakEvenPoint) - 1) * 100)}% زيادة)` : ''}`
+                : `تحتاج إلى بيع ${Math.max(0, breakEvenPoint - monthlySales).toLocaleString()} وحدة إضافية للوصول إلى نقطة التعادل`
               }
             </p>
           </div>
