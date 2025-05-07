@@ -34,7 +34,7 @@ export const useDashboardData = () => {
   ], []);
 
   // Quick stats data
-  const quickStats = [
+  const quickStats = useMemo(() => [
     { 
       title: 'إجمالي الإيرادات', 
       value: '157,000 ريال', 
@@ -62,10 +62,10 @@ export const useDashboardData = () => {
       trend: { value: '5%', isUp: false }, 
       bgColor: 'bg-rose-500/10' 
     },
-  ];
+  ], []);
 
   // KPI cards data
-  const kpiCards = [
+  const kpiCards = useMemo(() => [
     { 
       title: 'نسبة الربحية', 
       value: '24.3%',
@@ -93,7 +93,7 @@ export const useDashboardData = () => {
       color: 'bg-blue-500/10',
       link: '/dashboard/market'
     },
-  ];
+  ], []);
 
   return {
     userName,
