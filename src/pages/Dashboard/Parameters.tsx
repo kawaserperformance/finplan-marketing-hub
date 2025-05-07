@@ -11,20 +11,23 @@ import ParametersContent from "@/components/Parameters/layout/ParametersContent"
 
 // Business selector with parameters context
 const ParametersBusinessSelector = () => {
-  const { setSelectedBusinessId } = useParameters();
+  const { setSelectedBusinessId, selectedBusinessId } = useParameters();
   
   return (
-    <FinancialBusinessSelector 
-      onSelect={setSelectedBusinessId}
-      titleText="اختر النشاط التجاري"
-      descriptionText="اختر النشاط التجاري لعرض وإدارة المعلمات الحسابية"
-    />
+    <div className="mb-6">
+      <FinancialBusinessSelector 
+        onSelect={setSelectedBusinessId}
+        selectedBusinessId={selectedBusinessId}
+        titleText="اختر النشاط التجاري"
+        descriptionText="اختر النشاط التجاري لعرض وإدارة المعلمات الحسابية"
+      />
+    </div>
   );
 };
 
 // Main content wrapper with loading state
 const ParametersPageContent = () => {
-  const { loading, businesses } = useParameters();
+  const { loading, businesses, selectedBusinessId } = useParameters();
   
   if (businesses.length === 0 && !loading) {
     return <NoBusinessesState />;
@@ -32,8 +35,17 @@ const ParametersPageContent = () => {
 
   return (
     <LoadingContainer loading={loading}>
-      <ParametersBusinessSelector />
-      <ParametersContent />
+      {selectedBusinessId ? (
+        <>
+          <ParametersBusinessSelector />
+          <ParametersContent />
+        </>
+      ) : businesses.length > 0 ? (
+        <div className="space-y-4">
+          <p className="text-muted-foreground">الرجاء اختيار نشاط تجاري للبدء.</p>
+          <ParametersBusinessSelector />
+        </div>
+      ) : null}
     </LoadingContainer>
   );
 };

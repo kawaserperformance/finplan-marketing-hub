@@ -53,14 +53,14 @@ const ParameterAnalysis = () => {
   };
   
   return (
-    <Card>
-      <CardHeader>
+    <Card className="h-full">
+      <CardHeader className="pb-2">
         <div className="flex items-center space-x-2 space-x-reverse">
           <BarChart3 className="h-5 w-5 text-primary" />
-          <CardTitle>تحليل المعلمات الحسابية</CardTitle>
+          <CardTitle>تحليل المعلمات</CardTitle>
         </div>
         <CardDescription>
-          نتائج حسابية مبنية على المعلمات المدخلة
+          نتائج حسابية بناءً على المعلمات المدخلة
         </CardDescription>
       </CardHeader>
       <CardContent>

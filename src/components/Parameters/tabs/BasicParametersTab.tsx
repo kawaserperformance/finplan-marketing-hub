@@ -6,6 +6,7 @@ import BasicParameters from "@/components/Parameters/BasicParameters";
 import ParameterProgress from "@/components/Parameters/ParameterProgress";
 import ParameterPresets from "@/components/Parameters/tools/ParameterPresets";
 import ParameterTips from "@/components/Parameters/tips/ParameterTips";
+import { Card } from "@/components/ui/card";
 
 // تحميل المكونات بشكل كسول
 const AnalysisCharts = lazy(() => import("./BasicParametersCharts"));
@@ -15,7 +16,7 @@ const BasicParametersTab: React.FC = () => {
   const { formData, errors, setFormData, updateFormData, activeTab } = useParameters();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           <BasicParameters 
@@ -27,47 +28,57 @@ const BasicParametersTab: React.FC = () => {
         </div>
         <div>
           <div className="space-y-6">
-            <ParameterProgress 
-              formData={formData}
-              errors={errors}
-              activeTab={activeTab}
-            />
+            <Card className="p-4 bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+              <ParameterProgress 
+                formData={formData}
+                errors={errors}
+                activeTab={activeTab}
+              />
+            </Card>
             
-            <ParameterPresets
-              formData={formData}
-              setFormData={setFormData}
-              activeTab={activeTab}
-            />
+            <Card className="p-4">
+              <ParameterPresets
+                formData={formData}
+                setFormData={setFormData}
+                activeTab={activeTab}
+              />
+            </Card>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
-            <AnalysisCharts 
-              monthlyUnits={formData.monthly_units}
-              unitDirectCost={formData.unit_direct_cost}
-              monthlyFixedCost={formData.monthly_fixed_cost}
-              profitMarginPercentage={formData.profit_margin_percentage}
-              variableCostPercentage={formData.variable_cost_percentage}
-            />
-          </Suspense>
+          <Card className="p-4">
+            <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
+              <AnalysisCharts 
+                monthlyUnits={formData.monthly_units}
+                unitDirectCost={formData.unit_direct_cost}
+                monthlyFixedCost={formData.monthly_fixed_cost}
+                profitMarginPercentage={formData.profit_margin_percentage}
+                variableCostPercentage={formData.variable_cost_percentage}
+              />
+            </Suspense>
+          </Card>
           
-          <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
-            <InvestmentReturnSection 
-              monthlyUnits={formData.monthly_units}
-              unitDirectCost={formData.unit_direct_cost}
-              monthlyFixedCost={formData.monthly_fixed_cost}
-              profitMarginPercentage={formData.profit_margin_percentage}
-              variableCostPercentage={formData.variable_cost_percentage}
-              initialInvestment={formData.initial_investment}
-            />
-          </Suspense>
+          <Card className="p-4 mt-6">
+            <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
+              <InvestmentReturnSection 
+                monthlyUnits={formData.monthly_units}
+                unitDirectCost={formData.unit_direct_cost}
+                monthlyFixedCost={formData.monthly_fixed_cost}
+                profitMarginPercentage={formData.profit_margin_percentage}
+                variableCostPercentage={formData.variable_cost_percentage}
+                initialInvestment={formData.initial_investment}
+              />
+            </Suspense>
+          </Card>
         </div>
 
         <div className="lg:col-span-1">
-          <ParameterTips activeTab={activeTab} />
+          <Card className="p-4 h-full">
+            <ParameterTips activeTab={activeTab} />
+          </Card>
         </div>
       </div>
     </div>

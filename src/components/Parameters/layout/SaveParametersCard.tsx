@@ -1,6 +1,6 @@
 
 import React from "react";
-import { Card, CardFooter } from "@/components/ui/card";
+import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, CheckCircle, Save } from "lucide-react";
 
@@ -17,17 +17,20 @@ const SaveParametersCard: React.FC<SaveParametersCardProps> = ({
   showSuccess, 
   onSave 
 }) => (
-  <Card className="mt-6">
-    <CardFooter className="flex justify-between pt-6">
+  <Card className="border-2 border-dashed border-muted-foreground/20 bg-muted/10">
+    <CardHeader className="pb-0">
+      <CardTitle className="text-lg">حفظ المعلمات الحسابية</CardTitle>
+    </CardHeader>
+    <CardFooter className="flex flex-col sm:flex-row sm:justify-between gap-4 pt-4">
       <div className="flex items-center">
         {hasErrors ? (
           <div className="flex items-center text-amber-600">
-            <AlertTriangle className="h-5 w-5 mr-1" />
+            <AlertTriangle className="h-5 w-5 ml-2" />
             <span>الرجاء تصحيح الأخطاء قبل حفظ المعلمات</span>
           </div>
         ) : showSuccess ? (
           <div className="flex items-center text-green-600">
-            <CheckCircle className="h-5 w-5 mr-1" />
+            <CheckCircle className="h-5 w-5 ml-2" />
             <span>تم حفظ المعلمات بنجاح</span>
           </div>
         ) : (
@@ -39,7 +42,7 @@ const SaveParametersCard: React.FC<SaveParametersCardProps> = ({
       <Button 
         onClick={onSave} 
         disabled={saving || hasErrors} 
-        className="bg-primary text-white"
+        className="bg-primary text-white self-end sm:self-auto w-full sm:w-auto"
       >
         {saving ? (
           <>

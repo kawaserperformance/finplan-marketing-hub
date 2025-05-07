@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { Card } from '@/components/ui/card';
 
 interface DerivedMetrics {
   monthlySales: number;
@@ -13,27 +14,27 @@ interface DerivedParametersProps {
 
 export const DerivedParameters = ({ derivedMetrics }: DerivedParametersProps) => {
   return (
-    <div className="space-y-2">
-      <h3 className="font-semibold">المعلمات الإضافية المشتقة:</h3>
+    <div className="space-y-4">
+      <h3 className="font-semibold text-sm">المعلمات الإضافية المشتقة:</h3>
       <div className="grid md:grid-cols-3 gap-4">
-        <div>
-          <p className="text-sm font-medium">إجمالي المبيعات الشهرية:</p>
-          <p className="text-lg font-bold">
+        <Card className="p-3 hover:bg-muted/10 transition-colors">
+          <p className="text-xs font-medium text-muted-foreground">إجمالي المبيعات الشهرية:</p>
+          <p className="text-base font-bold text-primary mt-1">
             {derivedMetrics.monthlySales.toFixed(2)} ريال
           </p>
-        </div>
-        <div>
-          <p className="text-sm font-medium">إجمالي التكاليف المباشرة الشهرية:</p>
-          <p className="text-lg font-bold">
+        </Card>
+        <Card className="p-3 hover:bg-muted/10 transition-colors">
+          <p className="text-xs font-medium text-muted-foreground">إجمالي التكاليف المباشرة:</p>
+          <p className="text-base font-bold text-primary mt-1">
             {derivedMetrics.monthlyDirectCosts.toFixed(2)} ريال
           </p>
-        </div>
-        <div>
-          <p className="text-sm font-medium">نسبة هامش الربح الإجمالية:</p>
-          <p className="text-lg font-bold">
+        </Card>
+        <Card className="p-3 hover:bg-muted/10 transition-colors">
+          <p className="text-xs font-medium text-muted-foreground">نسبة هامش الربح الإجمالية:</p>
+          <p className="text-base font-bold text-primary mt-1">
             {derivedMetrics.profitMarginPercentage}%
           </p>
-        </div>
+        </Card>
       </div>
     </div>
   );

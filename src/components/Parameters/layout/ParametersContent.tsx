@@ -4,6 +4,7 @@ import { useParameters } from "@/contexts/ParametersContext";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import SaveParametersCard from "@/components/Parameters/layout/SaveParametersCard";
 import { Card } from "@/components/ui/card";
+import { ArrowDown } from "lucide-react";
 
 // تحميل المكونات الرئيسية بشكل كسول
 const ParametersTabs = lazy(() => import("./ParametersTabs"));
@@ -20,10 +21,14 @@ const ParametersContent: React.FC = () => {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-      <div className="lg:col-span-3">
+      <div className="lg:col-span-3 space-y-6">
         <Suspense fallback={<Card className="p-6"><LoadingSpinner size="medium" /></Card>}>
           <ParametersTabs />
         </Suspense>
+        
+        <div className="flex justify-center">
+          <ArrowDown className="h-6 w-6 text-muted-foreground animate-bounce" />
+        </div>
         
         <SaveParametersCard 
           saving={saving} 
@@ -34,7 +39,7 @@ const ParametersContent: React.FC = () => {
       </div>
       
       <div className="lg:col-span-1">
-        <Suspense fallback={<Card className="p-6"><LoadingSpinner size="medium" /></Card>}>
+        <Suspense fallback={<Card className="p-6 h-full"><LoadingSpinner size="medium" /></Card>}>
           <ParameterAnalysis />
         </Suspense>
       </div>
