@@ -53,7 +53,7 @@ const DesktopNav = ({ mainNavItems, secondaryNavItems }: DesktopNavProps) => {
               <span className="sr-only">المزيد من الخيارات</span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="w-56 bg-card border shadow-md">
             <DropdownMenuLabel>صفحات إضافية</DropdownMenuLabel>
             <DropdownMenuSeparator />
             {mainNavItems.slice(5).map((item) => (

@@ -32,15 +32,16 @@ const MobileNav = ({
     <div className="md:hidden">
       <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
         <SheetTrigger asChild>
-          <Button variant="outline" size="icon">
+          <Button variant="outline" size="icon" className="ml-2">
             <Menu className="h-5 w-5" />
+            <span className="sr-only">القائمة</span>
           </Button>
         </SheetTrigger>
-        <SheetContent side="right" className="p-0">
+        <SheetContent side="right" className="p-0 w-[80%] sm:w-[350px] bg-background">
           <SheetHeader className="border-b p-4">
             <SheetTitle className="text-right">القائمة</SheetTitle>
           </SheetHeader>
-          <div className="py-4 flex flex-col gap-1 px-2">
+          <div className="py-4 flex flex-col gap-1 px-2 max-h-[calc(100vh-5rem)] overflow-y-auto">
             {mainNavItems.map((item) => (
               <NavItem 
                 key={item.path} 
@@ -62,7 +63,7 @@ const MobileNav = ({
             ))}
             <Button
               variant="ghost"
-              className="w-full flex items-center justify-start gap-3 px-3 py-2 text-destructive hover:bg-destructive/10"
+              className="w-full flex items-center justify-start gap-3 px-3 py-2 mt-2 text-destructive hover:bg-destructive/10"
               onClick={handleSignOut}
             >
               <LogOut className="h-5 w-5" />
