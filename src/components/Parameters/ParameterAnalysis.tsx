@@ -3,13 +3,8 @@ import { useState, useEffect, lazy, Suspense } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart3 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { BusinessParametersFormData } from './types';
-import { 
-  calculateSellingPrice,
-  calculateBreakEvenPoint,
-  calculateMonthlyProfit,
-  calculateInvestmentReturn
-} from "@/utils/parameterCalculations";
+import { useParameters } from "@/contexts/ParametersContext";
+import { calculateSellingPrice, calculateBreakEvenPoint, calculateMonthlyProfit, calculateInvestmentReturn } from "@/utils/parameterCalculations";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 // تحميل المكونات بشكل كسول
@@ -17,11 +12,8 @@ const EmptyAnalysisState = lazy(() => import('./analysis/EmptyAnalysisState').th
 const AnalysisCards = lazy(() => import('./analysis/AnalysisCards'));
 const DerivedParameters = lazy(() => import('./analysis/DerivedParameters').then(module => ({ default: module.DerivedParameters })));
 
-interface ParameterAnalysisProps {
-  formData: BusinessParametersFormData;
-}
-
-const ParameterAnalysis = ({ formData }: ParameterAnalysisProps) => {
+const ParameterAnalysis = () => {
+  const { formData } = useParameters();
   const [sellingPrice, setSellingPrice] = useState(0);
   const [breakEvenPoint, setBreakEvenPoint] = useState(0);
   const [monthlyProfit, setMonthlyProfit] = useState(0);
@@ -61,7 +53,7 @@ const ParameterAnalysis = ({ formData }: ParameterAnalysisProps) => {
   };
   
   return (
-    <Card className="mt-6">
+    <Card>
       <CardHeader>
         <div className="flex items-center space-x-2 space-x-reverse">
           <BarChart3 className="h-5 w-5 text-primary" />

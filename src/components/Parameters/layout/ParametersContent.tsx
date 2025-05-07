@@ -1,62 +1,42 @@
 
 import React, { lazy, Suspense } from "react";
-import { BusinessParametersFormData, ValidationErrors } from "@/hooks/useBusinessParametersForm";
+import { useParameters } from "@/contexts/ParametersContext";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import SaveParametersCard from "@/components/Parameters/layout/SaveParametersCard";
+import { Card } from "@/components/ui/card";
 
-// تحميل المكونات بشكل كسول
+// تحميل المكونات الرئيسية بشكل كسول
 const ParametersTabs = lazy(() => import("./ParametersTabs"));
 const ParameterAnalysis = lazy(() => import("@/components/Parameters/ParameterAnalysis"));
 
-interface ParametersContentProps {
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
-  formData: BusinessParametersFormData;
-  errors: ValidationErrors;
-  setFormData: React.Dispatch<React.SetStateAction<BusinessParametersFormData>>;
-  updateFormData: (name: keyof BusinessParametersFormData, value: number) => void;
-  saving: boolean;
-  hasErrors: boolean;
-  showSuccess: boolean;
-  onSave: () => Promise<void>;
-}
+const ParametersContent: React.FC = () => {
+  const { 
+    activeTab, 
+    saving, 
+    hasErrors, 
+    showSuccess, 
+    handleSave 
+  } = useParameters();
 
-const ParametersContent: React.FC<ParametersContentProps> = ({
-  activeTab,
-  setActiveTab,
-  formData,
-  errors,
-  setFormData,
-  updateFormData,
-  saving,
-  hasErrors,
-  showSuccess,
-  onSave
-}) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
       <div className="lg:col-span-3">
-        <Suspense fallback={<LoadingSpinner size="medium" className="py-12" />}>
-          <ParametersTabs
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            formData={formData}
-            errors={errors}
-            setFormData={setFormData}
-            updateFormData={updateFormData}
-          />
+        <Suspense fallback={<Card className="p-6"><LoadingSpinner size="medium" /></Card>}>
+          <ParametersTabs />
         </Suspense>
         
         <SaveParametersCard 
           saving={saving} 
           hasErrors={hasErrors}
           showSuccess={showSuccess}
-          onSave={onSave}
+          onSave={handleSave}
         />
       </div>
       
       <div className="lg:col-span-1">
-        <ParameterAnalysis formData={formData} />
+        <Suspense fallback={<Card className="p-6"><LoadingSpinner size="medium" /></Card>}>
+          <ParameterAnalysis />
+        </Suspense>
       </div>
     </div>
   );

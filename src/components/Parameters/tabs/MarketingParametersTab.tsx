@@ -1,30 +1,18 @@
 
 import React, { lazy, Suspense } from "react";
+import { useParameters } from "@/contexts/ParametersContext";
 import ParameterProgress from "@/components/Parameters/ParameterProgress";
 import ParameterPresets from "@/components/Parameters/tools/ParameterPresets";
 import ParameterTips from "@/components/Parameters/tips/ParameterTips";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { MarketingFunnel } from "@/components/Parameters";
-import { BusinessParametersFormData, ValidationErrors } from "@/hooks/useBusinessParametersForm";
 
 // تحميل المكونات بشكل كسول
 const MarketingFunnelDiagram = lazy(() => import("@/components/Marketing/MarketingFunnelDiagram"));
 
-interface MarketingParametersTabProps {
-  formData: BusinessParametersFormData;
-  errors: ValidationErrors;
-  setFormData: React.Dispatch<React.SetStateAction<BusinessParametersFormData>>;
-  updateFormData: (name: keyof BusinessParametersFormData, value: number) => void;
-  activeTab: string;
-}
+const MarketingParametersTab: React.FC = () => {
+  const { formData, errors, setFormData, updateFormData, activeTab } = useParameters();
 
-const MarketingParametersTab: React.FC<MarketingParametersTabProps> = ({
-  formData,
-  errors,
-  setFormData,
-  updateFormData,
-  activeTab
-}) => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

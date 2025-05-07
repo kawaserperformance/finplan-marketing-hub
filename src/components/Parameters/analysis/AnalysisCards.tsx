@@ -8,7 +8,7 @@ interface AnalysisCardsProps {
   investmentReturn: number;
 }
 
-const AnalysisCards: React.FC<AnalysisCardsProps> = ({
+export const AnalysisCards: React.FC<AnalysisCardsProps> = ({
   sellingPrice,
   breakEvenPoint,
   monthlyProfit,

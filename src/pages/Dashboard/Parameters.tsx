@@ -1,140 +1,54 @@
 
-import React, { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import React, { lazy, Suspense } from "react";
+import { ParametersProvider } from "@/contexts/ParametersContext";
 import { useAuth } from '@/contexts/AuthContext';
-import { toast } from "sonner";
-
-// استيراد المكونات الأساسية
+import { useParameters } from "@/contexts/ParametersContext";
 import ParametersHeader from "@/components/Parameters/layout/ParametersHeader";
 import { LoadingContainer } from "@/components/shared/LoadingStates";
 import NoBusinessesState from "@/components/Parameters/layout/NoBusinessesState";
 import FinancialBusinessSelector from "@/components/Financial/FinancialBusinessSelector";
+import ParametersContent from "@/components/Parameters/layout/ParametersContent";
 
-// استيراد الخطافات (Hooks)
-import { useBusinessParameters } from '@/hooks/useBusinessParameters';
-
-// تحميل المكونات الكبيرة بشكل كسول
-const ParametersContent = lazy(() => import("@/components/Parameters/layout/ParametersContent"));
-
-const Parameters = () => {
-  const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState("basic");
-  const [isSaving, setIsSaving] = useState(false);
-  const [showSaveSuccess, setShowSaveSuccess] = useState(false);
-  const [autoSaveTimer, setAutoSaveTimer] = useState<NodeJS.Timeout | null>(null);
+// Business selector with parameters context
+const ParametersBusinessSelector = () => {
+  const { setSelectedBusinessId } = useParameters();
   
-  const {
-    loading,
-    saving,
-    businesses,
-    selectedBusinessId,
-    businessParams,
-    formData,
-    errors,
-    setSelectedBusinessId,
-    setFormData,
-    updateFormData,
-    handleSave
-  } = useBusinessParameters(user?.id);
+  return (
+    <FinancialBusinessSelector 
+      onSelect={setSelectedBusinessId}
+      titleText="اختر النشاط التجاري"
+      descriptionText="اختر النشاط التجاري لعرض وإدارة المعلمات الحسابية"
+    />
+  );
+};
 
-  // التحقق من وجود تغييرات تستدعي الحفظ التلقائي
-  const hasChanges = useCallback(() => {
-    if (!businessParams) return false;
-    
-    return (
-      businessParams.monthly_units !== formData.monthly_units ||
-      businessParams.unit_direct_cost !== formData.unit_direct_cost ||
-      businessParams.monthly_fixed_cost !== formData.monthly_fixed_cost ||
-      businessParams.profit_margin_percentage !== formData.profit_margin_percentage ||
-      businessParams.variable_cost_percentage !== formData.variable_cost_percentage ||
-      businessParams.initial_investment !== formData.initial_investment ||
-      businessParams.tofu_percentage !== formData.tofu_percentage ||
-      businessParams.mofu_percentage !== formData.mofu_percentage ||
-      businessParams.bofu_percentage !== formData.bofu_percentage
-    );
-  }, [businessParams, formData]);
-
-  // تكوين الحفظ التلقائي عند تغيير بيانات النموذج
-  useEffect(() => {
-    if (autoSaveTimer) {
-      clearTimeout(autoSaveTimer);
-    }
-    
-    if (Object.keys(errors).length === 0 && selectedBusinessId && hasChanges()) {
-      const timer = setTimeout(() => {
-        handleAutoSave();
-      }, 5000);
-      
-      setAutoSaveTimer(timer);
-    }
-    
-    return () => {
-      if (autoSaveTimer) {
-        clearTimeout(autoSaveTimer);
-      }
-    };
-  }, [formData, errors, selectedBusinessId, hasChanges]);
-
-  // التحقق من وجود أخطاء
-  const hasErrors = Object.keys(errors).length > 0;
-
-  // معالجة النقر على زر الحفظ
-  const handleSaveClick = async (): Promise<void> => {
-    setIsSaving(true);
-    try {
-      await handleSave();
-      setShowSaveSuccess(true);
-      setTimeout(() => setShowSaveSuccess(false), 3000);
-    } catch (error) {
-      console.error("Failed to save parameters:", error);
-      toast.error("حدث خطأ أثناء حفظ المعلمات");
-    } finally {
-      setIsSaving(false);
-    }
-  };
+// Main content wrapper with loading state
+const ParametersPageContent = () => {
+  const { loading, businesses } = useParameters();
   
-  // معالجة الحفظ التلقائي
-  const handleAutoSave = async (): Promise<void> => {
-    try {
-      if (!hasErrors) {
-        await handleSave();
-        console.log("تم الحفظ التلقائي بنجاح");
-      }
-    } catch (error) {
-      console.error("Failed to auto-save parameters:", error);
-    }
-  };
-
   if (businesses.length === 0 && !loading) {
     return <NoBusinessesState />;
   }
 
   return (
-    <div className="space-y-6">
-      <ParametersHeader />
-      
-      <FinancialBusinessSelector 
-        onSelect={setSelectedBusinessId}
-        titleText="اختر النشاط التجاري"
-        descriptionText="اختر النشاط التجاري لعرض وإدارة المعلمات الحسابية"
-      />
-      
-      <LoadingContainer loading={loading}>
-        <Suspense fallback={<LoadingContainer loading={true} loadingText="جاري تحميل المحتوى..." />}>
-          <ParametersContent
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            formData={formData}
-            errors={errors}
-            setFormData={setFormData}
-            updateFormData={updateFormData}
-            saving={saving || isSaving}
-            hasErrors={hasErrors}
-            showSuccess={showSaveSuccess}
-            onSave={handleSaveClick}
-          />
-        </Suspense>
-      </LoadingContainer>
-    </div>
+    <LoadingContainer loading={loading}>
+      <ParametersBusinessSelector />
+      <ParametersContent />
+    </LoadingContainer>
+  );
+};
+
+// Main Parameters page component
+const Parameters = () => {
+  const { user } = useAuth();
+  
+  return (
+    <ParametersProvider>
+      <div className="space-y-6">
+        <ParametersHeader />
+        <ParametersPageContent />
+      </div>
+    </ParametersProvider>
   );
 };
 

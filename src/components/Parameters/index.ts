@@ -14,6 +14,7 @@ export * from './analysis/BreakEvenChart';
 export * from './analysis/CostDistributionChart';
 export * from './analysis/InvestmentReturnChart';
 export * from './analysis/DerivedParameters';
+export * from './analysis/AnalysisCards';
 
 // Tips components
 export * from './tips/ParameterTips';
@@ -26,6 +27,11 @@ export * from './layout/ParametersHeader';
 export * from './layout/ParametersLoadingState';
 export * from './layout/NoBusinessesState';
 export * from './layout/SaveParametersCard';
+export * from './layout/ParametersContent';
+export * from './layout/ParametersTabs';
+
+// Context
+export * from '@/contexts/ParametersContext';
 
 // Type definitions
 export * from './types';
