@@ -18,12 +18,38 @@ const initialState: BreakEvenState = {
   error: null
 };
 
+// Helper function to ensure all properties exist in both formats
+const ensureProperties = (data: Partial<BreakEvenData>): BreakEvenData => {
+  const result = { ...data } as BreakEvenData;
+  
+  // Ensure camelCase from snake_case
+  result.fixedCosts = data.fixed_costs ?? data.fixedCosts ?? defaultBreakEvenData.fixed_costs;
+  result.unitPrice = data.unit_price ?? data.unitPrice ?? defaultBreakEvenData.unit_price;
+  result.unitVariableCost = data.unit_variable_cost ?? data.unitVariableCost ?? defaultBreakEvenData.unit_variable_cost;
+  result.monthlySales = data.monthly_sales ?? data.monthlySales ?? defaultBreakEvenData.monthly_sales;
+  
+  // Ensure snake_case from camelCase
+  result.fixed_costs = data.fixed_costs ?? data.fixedCosts ?? defaultBreakEvenData.fixed_costs;
+  result.unit_price = data.unit_price ?? data.unitPrice ?? defaultBreakEvenData.unit_price;
+  result.unit_variable_cost = data.unit_variable_cost ?? data.unitVariableCost ?? defaultBreakEvenData.unit_variable_cost;
+  result.monthly_sales = data.monthly_sales ?? data.monthlySales ?? defaultBreakEvenData.monthly_sales;
+  
+  // Ensure business_id exists
+  result.business_id = data.business_id || '';
+  
+  return result;
+};
+
 // 获取数据
 export const fetchBreakEvenData = createAsyncThunk(
   'breakEven/fetchData',
   async (businessId: string, { rejectWithValue }) => {
     try {
       console.log('Fetching break-even data for business:', businessId);
+      if (!businessId) {
+        throw new Error('Business ID is required');
+      }
+      
       const { data, error } = await supabase
         .from('break_even_analysis')
         .select('*')
@@ -36,25 +62,22 @@ export const fetchBreakEvenData = createAsyncThunk(
       
       // 如果没有找到数据，返回默认值
       if (!data) {
-        const defaultData = {
+        const defaultData = ensureProperties({
           ...defaultBreakEvenData,
           business_id: businessId
-        };
+        });
         console.log('No break-even data found, using default data:', defaultData);
         return defaultData;
       }
       
       // 添加驼峰命名属性以兼容组件
-      const processedData = {
+      const processedData = ensureProperties({
         ...data,
-        fixedCosts: data.fixed_costs,
-        unitPrice: data.unit_price,
-        unitVariableCost: data.unit_variable_cost,
-        monthlySales: data.monthly_sales
-      };
+        business_id: businessId
+      });
       
       console.log('Fetched break-even data:', processedData);
-      return processedData as BreakEvenData;
+      return processedData;
     } catch (error: any) {
       console.error('Error fetching break-even data:', error);
       return rejectWithValue(error.message);
@@ -75,16 +98,12 @@ export const saveBreakEvenData = createAsyncThunk(
       }
       
       // 映射驼峰属性到下划线属性
-      const mappedData: Partial<BreakEvenData> = {
+      const mappedData = {
         business_id: businessId,
-        ...(breakEvenData.fixedCosts !== undefined ? { fixed_costs: breakEvenData.fixedCosts } : {}),
-        ...(breakEvenData.unitPrice !== undefined ? { unit_price: breakEvenData.unitPrice } : {}),
-        ...(breakEvenData.unitVariableCost !== undefined ? { unit_variable_cost: breakEvenData.unitVariableCost } : {}),
-        ...(breakEvenData.monthlySales !== undefined ? { monthly_sales: breakEvenData.monthlySales } : {}),
-        ...(breakEvenData.fixed_costs !== undefined ? { fixed_costs: breakEvenData.fixed_costs } : {}),
-        ...(breakEvenData.unit_price !== undefined ? { unit_price: breakEvenData.unit_price } : {}),
-        ...(breakEvenData.unit_variable_cost !== undefined ? { unit_variable_cost: breakEvenData.unit_variable_cost } : {}),
-        ...(breakEvenData.monthly_sales !== undefined ? { monthly_sales: breakEvenData.monthly_sales } : {})
+        fixed_costs: breakEvenData.fixedCosts ?? breakEvenData.fixed_costs ?? defaultBreakEvenData.fixed_costs,
+        unit_price: breakEvenData.unitPrice ?? breakEvenData.unit_price ?? defaultBreakEvenData.unit_price,
+        unit_variable_cost: breakEvenData.unitVariableCost ?? breakEvenData.unit_variable_cost ?? defaultBreakEvenData.unit_variable_cost,
+        monthly_sales: breakEvenData.monthlySales ?? breakEvenData.monthly_sales ?? defaultBreakEvenData.monthly_sales
       };
       
       // 检查数据是否已存在
@@ -125,13 +144,7 @@ export const saveBreakEvenData = createAsyncThunk(
         console.log('Creating new break-even data');
         const { data, error } = await supabase
           .from('break_even_analysis')
-          .insert({
-            business_id: businessId,
-            fixed_costs: mappedData.fixed_costs || defaultBreakEvenData.fixed_costs,
-            unit_variable_cost: mappedData.unit_variable_cost || defaultBreakEvenData.unit_variable_cost,
-            unit_price: mappedData.unit_price || defaultBreakEvenData.unit_price,
-            monthly_sales: mappedData.monthly_sales || defaultBreakEvenData.monthly_sales
-          })
+          .insert(mappedData)
           .select()
           .single();
 
@@ -141,17 +154,11 @@ export const saveBreakEvenData = createAsyncThunk(
         result = data;
       }
 
-      // 添加驼峰命名属性以兼容组件
-      const processedResult = {
-        ...result,
-        fixedCosts: result.fixed_costs,
-        unitPrice: result.unit_price,
-        unitVariableCost: result.unit_variable_cost,
-        monthlySales: result.monthly_sales
-      };
-
-      console.log('Saved break-even data successfully:', processedResult);
-      return processedResult as BreakEvenData;
+      // Process result with our helper function
+      return ensureProperties({
+        ...result, 
+        business_id: businessId
+      });
     } catch (error: any) {
       console.error('Error saving break-even data:', error);
       return rejectWithValue(error.message);

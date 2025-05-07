@@ -34,7 +34,11 @@ export const formatCurrency = (amount: number, currency: Currency): string => {
 
 // Helper function to convert between currencies (simplified for now)
 export const convertCurrency = (amount: number, fromCurrency: Currency, toCurrency: Currency): number => {
+  // Safely handle edge cases
+  if (amount === undefined || amount === null || isNaN(amount)) {
+    return 0;
+  }
+  
   // This is a simplified implementation. In a real app, you would use exchange rates
-  // For now, we just return the same amount
   return amount;
 };

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useBusinessSelector } from '@/hooks/useBusinessSelector';
 import { useBreakEvenReduxApi } from '@/hooks/useBreakEvenReduxApi';
@@ -15,11 +16,10 @@ import { Save } from 'lucide-react';
 import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
 
 const BreakEvenContent = () => {
-  
   const { format: formatCurrency } = useCurrencyFormat();
   const [activeTab, setActiveTab] = useState('analysis');
   
-  // استخدام selector للأعمال التجارية
+  // 使用 business selector
   const { 
     businesses, 
     selectedBusinessId,
@@ -27,82 +27,100 @@ const BreakEvenContent = () => {
     loading: loadingBusinesses 
   } = useBusinessSelector();
   
-  // استخدام Redux للبيانات المالية
+  // 使用 Redux API 钩子
   const {
     breakEvenData: reduxBreakEvenData,
     loading,
     saving,
     handleSave,
     formatBreakEvenValue
-  } = useBreakEvenReduxApi(selectedBusinessId);
+  } = useBreakEvenReduxApi(selectedBusinessId || '');
   
-  // إدارة حالة النموذج المحلية - with business_id added
-  const [localBreakEvenData, setLocalBreakEvenData] = useState({
+  // Prepare safe default data with business_id
+  const safeDefaultData = {
     ...defaultBreakEvenData,
-    business_id: selectedBusinessId
-  });
+    business_id: selectedBusinessId || ''
+  };
+
+  // 初始化本地状态
+  const [localBreakEvenData, setLocalBreakEvenData] = useState(safeDefaultData);
   
-  // تحديث البيانات المحلية عند تغيير بيانات Redux
+  // 当 Redux 数据更新时更新本地状态
   useEffect(() => {
     if (reduxBreakEvenData) {
       setLocalBreakEvenData(reduxBreakEvenData);
     } else {
-      // Make sure business_id is included
       setLocalBreakEvenData({
         ...defaultBreakEvenData,
-        business_id: selectedBusinessId
+        business_id: selectedBusinessId || ''
       });
     }
   }, [reduxBreakEvenData, selectedBusinessId]);
   
-  // Update business_id whenever selectedBusinessId changes
+  // When business ID changes, update business_id in local data
   useEffect(() => {
-    setLocalBreakEvenData(prevData => ({
-      ...prevData,
-      business_id: selectedBusinessId
-    }));
+    if (selectedBusinessId) {
+      setLocalBreakEvenData(prevData => ({
+        ...prevData,
+        business_id: selectedBusinessId
+      }));
+    }
   }, [selectedBusinessId]);
   
-  // تحديث حقل معين في البيانات المحلية
+  // 处理表单字段变化
   const handleFieldChange = (field: keyof typeof localBreakEvenData, value: number) => {
-    setLocalBreakEvenData(prev => ({
-      ...prev,
-      [field]: value,
-      // Update both camelCase and snake_case versions
-      ...(field === 'fixedCosts' ? { fixed_costs: value } : {}),
-      ...(field === 'unitPrice' ? { unit_price: value } : {}),
-      ...(field === 'unitVariableCost' ? { unit_variable_cost: value } : {}),
-      ...(field === 'monthlySales' ? { monthly_sales: value } : {}),
-      ...(field === 'fixed_costs' ? { fixedCosts: value } : {}),
-      ...(field === 'unit_price' ? { unitPrice: value } : {}),
-      ...(field === 'unit_variable_cost' ? { unitVariableCost: value } : {}),
-      ...(field === 'monthly_sales' ? { monthlySales: value } : {})
-    }));
+    setLocalBreakEvenData(prev => {
+      const updated = { ...prev, [field]: value };
+      
+      // 同时更新 camelCase 和 snake_case 版本
+      if (field === 'fixedCosts') updated.fixed_costs = value;
+      if (field === 'unitPrice') updated.unit_price = value;
+      if (field === 'unitVariableCost') updated.unit_variable_cost = value;
+      if (field === 'monthlySales') updated.monthly_sales = value;
+      if (field === 'fixed_costs') updated.fixedCosts = value;
+      if (field === 'unit_price') updated.unitPrice = value;
+      if (field === 'unit_variable_cost') updated.unitVariableCost = value;
+      if (field === 'monthly_sales') updated.monthlySales = value;
+      
+      return updated;
+    });
   };
   
-  const breakEvenPoint = localBreakEvenData.unit_price > localBreakEvenData.unit_variable_cost 
-    ? Math.ceil(localBreakEvenData.fixed_costs / (localBreakEvenData.unit_price - localBreakEvenData.unit_variable_cost))
+  // 计算断点和收入数据
+  const unitPrice = localBreakEvenData?.unitPrice || localBreakEvenData?.unit_price || 0;
+  const unitVariableCost = localBreakEvenData?.unitVariableCost || localBreakEvenData?.unit_variable_cost || 0;
+  const fixedCosts = localBreakEvenData?.fixedCosts || localBreakEvenData?.fixed_costs || 0;
+  
+  const breakEvenPoint = unitPrice > unitVariableCost 
+    ? Math.ceil(fixedCosts / (unitPrice - unitVariableCost))
     : 0;
   
-  const breakEvenRevenue = breakEvenPoint * localBreakEvenData.unit_price;
+  const breakEvenRevenue = breakEvenPoint * unitPrice;
   
-  // حفظ البيانات
+  // 保存数据
   const handleSaveData = async () => {
-    await handleSave(localBreakEvenData);
+    // Ensure business_id exists before saving
+    const dataToSave = {
+      ...localBreakEvenData,
+      business_id: selectedBusinessId || localBreakEvenData.business_id
+    };
+    
+    await handleSave(dataToSave);
   };
 
+  // 加载状态
   if (loadingBusinesses && businesses.length === 0) {
     return <LoadingSpinner />;
   }
 
-  // إذا لم تكن هناك أعمال تجارية بعد
-  if (businesses.length === 0) {
+  // 没有业务数据
+  if (!businesses || businesses.length === 0) {
     return <NoBusinessState />;
   }
 
   return (
     <div className="space-y-6">
-      {/* رأس الصفحة مع زر الحفظ */}
+      {/* 页面头部 */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">تحليل نقطة التعادل</h2>
@@ -114,8 +132,8 @@ const BreakEvenContent = () => {
         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
           <select 
             className="border border-input bg-background px-3 py-2 text-sm rounded-md"
-            value={selectedBusinessId}
-            onChange={(e) => setSelectedBusiness(e.target.value)}
+            value={selectedBusinessId || ''}
+            onChange={(e) => e.target.value && setSelectedBusiness(e.target.value)}
           >
             {businesses.map((business) => (
               <option key={business.id} value={business.id}>
@@ -141,7 +159,7 @@ const BreakEvenContent = () => {
         </div>
       </div>
 
-      {/* المحتوى الرئيسي */}
+      {/* 主要内容区域 */}
       <Card>
         <CardContent className="pt-6">
           <Tabs

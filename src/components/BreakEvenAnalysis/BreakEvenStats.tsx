@@ -17,24 +17,27 @@ export const BreakEvenStats: React.FC<BreakEvenStatsProps> = ({
   breakEvenData,
   formatCurrency
 }) => {
-  const isProfitable = breakEvenData.monthlySales > breakEvenPoint;
+  // Safely access properties with fallbacks
+  const monthlySales = breakEvenData?.monthlySales || breakEvenData?.monthly_sales || 0;
+  const unitPrice = breakEvenData?.unitPrice || breakEvenData?.unit_price || 0;
+  const unitVariableCost = breakEvenData?.unitVariableCost || breakEvenData?.unit_variable_cost || 0;
+  const fixedCosts = breakEvenData?.fixedCosts || breakEvenData?.fixed_costs || 0;
+
+  const isProfitable = monthlySales > breakEvenPoint;
   
-  // حساب هامش المساهمة
-  const contributionMargin = breakEvenData.unitPrice - breakEvenData.unitVariableCost;
+  // 计算各项指标
+  const contributionMargin = unitPrice - unitVariableCost;
   
-  // حساب نسبة هامش المساهمة
-  const contributionMarginRatio = breakEvenData.unitPrice > 0
-    ? (contributionMargin / breakEvenData.unitPrice) * 100
+  const contributionMarginRatio = unitPrice > 0
+    ? (contributionMargin / unitPrice) * 100
     : 0;
   
-  // حساب هامش الأمان
-  const safetyMargin = breakEvenData.monthlySales > 0 && breakEvenPoint > 0
-    ? (1 - (breakEvenPoint / breakEvenData.monthlySales)) * 100
+  const safetyMargin = monthlySales > 0 && breakEvenPoint > 0
+    ? (1 - (breakEvenPoint / monthlySales)) * 100
     : 0;
   
-  // حساب الربح الحالي
-  const currentProfit = (breakEvenData.monthlySales * breakEvenData.unitPrice) - 
-    (breakEvenData.fixedCosts + (breakEvenData.monthlySales * breakEvenData.unitVariableCost));
+  const currentProfit = (monthlySales * unitPrice) - 
+    (fixedCosts + (monthlySales * unitVariableCost));
 
   return (
     <Card className="h-full">
@@ -64,29 +67,29 @@ export const BreakEvenStats: React.FC<BreakEvenStatsProps> = ({
           <div className="space-y-3">
             <div>
               <p className="text-sm text-muted-foreground">عدد الوحدات:</p>
-              <p className="text-2xl font-bold text-primary">{breakEvenPoint.toLocaleString()} وحدة</p>
+              <p className="text-2xl font-bold text-primary">{isNaN(breakEvenPoint) ? 0 : breakEvenPoint.toLocaleString()} وحدة</p>
             </div>
             
             <div>
               <p className="text-sm text-muted-foreground">الإيرادات عند نقطة التعادل:</p>
-              <p className="text-xl font-bold text-primary">{formatCurrency(breakEvenRevenue)}</p>
+              <p className="text-xl font-bold text-primary">{formatCurrency(breakEvenRevenue || 0)}</p>
             </div>
             
             <div className="h-2 w-full bg-muted rounded-full mt-2">
               <div 
                 className={`h-2 rounded-full ${isProfitable ? 'bg-green-600' : 'bg-red-600'}`}
                 style={{ 
-                  width: isProfitable 
-                    ? `${Math.min(100, (breakEvenData.monthlySales / breakEvenPoint) * 100)}%`
-                    : `${Math.min(100, (breakEvenPoint ? (breakEvenData.monthlySales / breakEvenPoint) * 100 : 0))}%`
+                  width: isProfitable && breakEvenPoint > 0
+                    ? `${Math.min(100, (monthlySales / breakEvenPoint) * 100)}%`
+                    : `${Math.min(100, (breakEvenPoint > 0 ? (monthlySales / breakEvenPoint) * 100 : 0))}%`
                 }}
               />
             </div>
             
             <p className="text-xs text-muted-foreground">
               {isProfitable
-                ? `أنت تبيع ${(breakEvenData.monthlySales - breakEvenPoint).toLocaleString()} وحدة فوق نقطة التعادل (${((breakEvenData.monthlySales / breakEvenPoint - 1) * 100).toFixed(0)}% زيادة)`
-                : `تحتاج إلى بيع ${(breakEvenPoint - breakEvenData.monthlySales).toLocaleString()} وحدة إضافية للوصول إلى نقطة التعادل`
+                ? `أنت تبيع ${(monthlySales - breakEvenPoint).toLocaleString()} وحدة فوق نقطة التعادل (${Math.round(((monthlySales / breakEvenPoint) - 1) * 100)}% زيادة)`
+                : `تحتاج إلى بيع ${(breakEvenPoint - monthlySales).toLocaleString()} وحدة إضافية للوصول إلى نقطة التعادل`
               }
             </p>
           </div>
@@ -95,16 +98,16 @@ export const BreakEvenStats: React.FC<BreakEvenStatsProps> = ({
         <div className="space-y-4">
           <div>
             <p className="text-sm text-muted-foreground">هامش المساهمة للوحدة:</p>
-            <p className="text-lg font-bold">{formatCurrency(contributionMargin)}</p>
+            <p className="text-lg font-bold">{formatCurrency(contributionMargin || 0)}</p>
             <p className="text-xs text-muted-foreground">
-              {`${contributionMarginRatio.toFixed(1)}% من سعر البيع`}
+              {`${isNaN(contributionMarginRatio) ? 0 : contributionMarginRatio.toFixed(1)}% من سعر البيع`}
             </p>
           </div>
           
           <div>
             <p className="text-sm text-muted-foreground">هامش الأمان:</p>
             <p className="text-lg font-bold">
-              {isProfitable ? `${safetyMargin.toFixed(1)}%` : '0%'}
+              {isProfitable ? `${isNaN(safetyMargin) ? 0 : safetyMargin.toFixed(1)}%` : '0%'}
             </p>
             <p className="text-xs text-muted-foreground">
               {isProfitable 

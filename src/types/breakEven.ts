@@ -10,10 +10,10 @@ export interface BreakEvenData {
   updated_at?: string;
   
   // Add camelCase aliases for component compatibility
-  fixedCosts?: number;
-  unitVariableCost?: number;
-  unitPrice?: number;
-  monthlySales?: number;
+  fixedCosts: number;
+  unitVariableCost: number;
+  unitPrice: number;
+  monthlySales: number;
 }
 
 export const defaultBreakEvenData: BreakEvenData = {
@@ -32,70 +32,97 @@ export const defaultBreakEvenData: BreakEvenData = {
 
 // Calculate break-even point
 export const calculateBreakEvenPoint = (data: BreakEvenData): number => {
-  const contributionMargin = data.unit_price - data.unit_variable_cost;
+  // Use both camelCase and snake_case properties to ensure compatibility
+  const price = data.unit_price || data.unitPrice || 0;
+  const variableCost = data.unit_variable_cost || data.unitVariableCost || 0;
+  const fixedCosts = data.fixed_costs || data.fixedCosts || 0;
+  
+  const contributionMargin = price - variableCost;
   
   // Avoid division by zero
   if (contributionMargin <= 0) {
     return 0;
   }
   
-  return data.fixed_costs / contributionMargin;
+  return fixedCosts / contributionMargin;
 };
 
 // Calculate break-even revenue
 export const calculateBreakEvenRevenue = (data: BreakEvenData): number => {
   const breakEvenPoint = calculateBreakEvenPoint(data);
-  return breakEvenPoint * data.unit_price;
+  const price = data.unit_price || data.unitPrice || 0;
+  return breakEvenPoint * price;
 };
 
 // Calculate contribution margin
 export const calculateContributionMargin = (data: BreakEvenData): number => {
-  return data.unit_price - data.unit_variable_cost;
+  const price = data.unit_price || data.unitPrice || 0;
+  const variableCost = data.unit_variable_cost || data.unitVariableCost || 0;
+  return price - variableCost;
 };
 
 // Calculate contribution margin ratio
 export const calculateContributionMarginRatio = (data: BreakEvenData): number => {
-  if (data.unit_price <= 0) return 0;
-  return ((data.unit_price - data.unit_variable_cost) / data.unit_price) * 100;
+  const price = data.unit_price || data.unitPrice || 0;
+  const contributionMargin = calculateContributionMargin(data);
+  
+  if (price <= 0) return 0;
+  return (contributionMargin / price) * 100;
 };
 
 // Calculate safety margin
 export const calculateSafetyMargin = (data: BreakEvenData): number => {
   const breakEvenPoint = calculateBreakEvenPoint(data);
-  if (data.monthly_sales <= 0 || breakEvenPoint <= 0) return 0;
+  const sales = data.monthly_sales || data.monthlySales || 0;
   
-  return (1 - (breakEvenPoint / data.monthly_sales)) * 100;
+  if (sales <= 0 || breakEvenPoint <= 0) return 0;
+  return (1 - (breakEvenPoint / sales)) * 100;
 };
 
 // Calculate current profit
 export const calculateCurrentProfit = (data: BreakEvenData): number => {
-  return (data.monthly_sales * data.unit_price) - 
-    (data.fixed_costs + (data.monthly_sales * data.unit_variable_cost));
+  const sales = data.monthly_sales || data.monthlySales || 0;
+  const price = data.unit_price || data.unitPrice || 0;
+  const variableCost = data.unit_variable_cost || data.unitVariableCost || 0;
+  const fixedCosts = data.fixed_costs || data.fixedCosts || 0;
+  
+  return (sales * price) - (fixedCosts + (sales * variableCost));
 };
 
 // Calculate variable cost ratio
 export const calculateVariableCostRatio = (data: BreakEvenData): number => {
-  if (data.unit_price <= 0) return 0;
-  return (data.unit_variable_cost / data.unit_price) * 100;
+  const price = data.unit_price || data.unitPrice || 0;
+  const variableCost = data.unit_variable_cost || data.unitVariableCost || 0;
+  
+  if (price <= 0) return 0;
+  return (variableCost / price) * 100;
 };
 
 // Calculate fixed cost ratio
 export const calculateFixedCostRatio = (data: BreakEvenData): number => {
-  const totalRevenue = data.monthly_sales * data.unit_price;
+  const sales = data.monthly_sales || data.monthlySales || 0;
+  const price = data.unit_price || data.unitPrice || 0;
+  const fixedCosts = data.fixed_costs || data.fixedCosts || 0;
+  
+  const totalRevenue = sales * price;
   if (totalRevenue <= 0) return 0;
-  return (data.fixed_costs / totalRevenue) * 100;
+  return (fixedCosts / totalRevenue) * 100;
 };
 
 // Calculate units needed to achieve target profit
 export const calculateUnitsForTargetProfit = (data: BreakEvenData, targetProfit: number): number => {
-  const contributionMargin = data.unit_price - data.unit_variable_cost;
+  const price = data.unit_price || data.unitPrice || 0;
+  const variableCost = data.unit_variable_cost || data.unitVariableCost || 0;
+  const fixedCosts = data.fixed_costs || data.fixedCosts || 0;
+  
+  const contributionMargin = price - variableCost;
   
   // Avoid division by zero
   if (contributionMargin <= 0) {
     return 0;
   }
   
-  return (data.fixed_costs + targetProfit) / contributionMargin;
+  return (fixedCosts + targetProfit) / contributionMargin;
 };
 
 // Update BreakEvenAnalysis interface to match BreakEvenData for consistency

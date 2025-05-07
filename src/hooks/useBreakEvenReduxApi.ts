@@ -79,18 +79,26 @@ export const useBreakEvenReduxApi = (businessId: string) => {
     return formatCurrency(value);
   };
 
+  // Prepare default data with business_id
+  const defaultData = {
+    ...defaultBreakEvenData,
+    business_id: businessId
+  };
+
   // 创建包含snake_case和camelCase属性的数据对象
   const processedData = breakEvenData ? {
     ...breakEvenData,
     business_id: businessId, // 确保business_id存在
-    fixedCosts: breakEvenData.fixed_costs,
-    unitPrice: breakEvenData.unit_price,
-    unitVariableCost: breakEvenData.unit_variable_cost,
-    monthlySales: breakEvenData.monthly_sales
-  } : {
-    ...defaultBreakEvenData,
-    business_id: businessId  // 确保business_id存在
-  };
+    fixedCosts: breakEvenData.fixed_costs || defaultData.fixed_costs,
+    unitPrice: breakEvenData.unit_price || defaultData.unit_price,
+    unitVariableCost: breakEvenData.unit_variable_cost || defaultData.unit_variable_cost,
+    monthlySales: breakEvenData.monthly_sales || defaultData.monthly_sales,
+    // Ensure snake_case properties also exist
+    fixed_costs: breakEvenData.fixed_costs || breakEvenData.fixedCosts || defaultData.fixed_costs,
+    unit_price: breakEvenData.unit_price || breakEvenData.unitPrice || defaultData.unit_price,
+    unit_variable_cost: breakEvenData.unit_variable_cost || breakEvenData.unitVariableCost || defaultData.unit_variable_cost, 
+    monthly_sales: breakEvenData.monthly_sales || breakEvenData.monthlySales || defaultData.monthly_sales
+  } : defaultData;
 
   return {
     breakEvenData: processedData,
