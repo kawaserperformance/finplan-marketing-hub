@@ -16,9 +16,10 @@ import { calculateProfitMargin } from "../utils";
 
 interface ProductFormDialogProps {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
-  editingProduct: ProductService | null;
-  onSave: (product: NewProduct) => void;
+  onOpenChange?: (open: boolean) => void;
+  onClose: () => void;
+  product: ProductService | null;
+  onSave: (product: NewProduct) => Promise<boolean> | boolean;
 }
 
 const emptyProduct: NewProduct = {
@@ -32,24 +33,25 @@ const emptyProduct: NewProduct = {
 const ProductFormDialog: React.FC<ProductFormDialogProps> = ({
   open,
   onOpenChange,
-  editingProduct,
+  onClose,
+  product,
   onSave
 }) => {
   const [formData, setFormData] = useState<NewProduct>(emptyProduct);
 
   useEffect(() => {
-    if (editingProduct) {
+    if (product) {
       setFormData({
-        name: editingProduct.name,
-        description: editingProduct.description || '',
-        type: editingProduct.type || 'منتج',
-        price: editingProduct.price,
-        cost: editingProduct.cost,
+        name: product.name,
+        description: product.description || '',
+        type: product.type || 'منتج',
+        price: product.price,
+        cost: product.cost,
       });
     } else {
       setFormData(emptyProduct);
     }
-  }, [editingProduct, open]);
+  }, [product, open]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { id, value } = e.target;
@@ -66,12 +68,12 @@ const ProductFormDialog: React.FC<ProductFormDialogProps> = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange || onClose}>
       <DialogContent className="sm:max-w-[500px] animate-scale-in">
         <DialogHeader>
-          <DialogTitle>{editingProduct ? 'تحرير المنتج/الخدمة' : 'إضافة منتج/خدمة جديد'}</DialogTitle>
+          <DialogTitle>{product ? 'تحرير المنتج/الخدمة' : 'إضافة منتج/خدمة جديد'}</DialogTitle>
           <DialogDescription>
-            {editingProduct ? 'تحرير معلومات المنتج/الخدمة' : 'أدخل معلومات المنتج/الخدمة الجديد'}
+            {product ? 'تحرير معلومات المنتج/الخدمة' : 'أدخل معلومات المنتج/الخدمة الجديد'}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
@@ -159,9 +161,9 @@ const ProductFormDialog: React.FC<ProductFormDialogProps> = ({
           )}
         </div>
         <DialogFooter className="flex justify-between">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>إلغاء</Button>
+          <Button variant="outline" onClick={onClose}>إلغاء</Button>
           <Button onClick={handleSubmit} className="bg-primary hover:bg-primary/90 text-white btn-primary">
-            {editingProduct ? 'تحديث' : 'إضافة'}
+            {product ? 'تحديث' : 'إضافة'}
           </Button>
         </DialogFooter>
       </DialogContent>
