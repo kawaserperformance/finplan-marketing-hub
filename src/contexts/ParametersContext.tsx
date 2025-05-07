@@ -59,7 +59,7 @@ export const ParametersProvider = ({ children }: { children: ReactNode }) => {
     if (!hasErrors && selectedBusinessId) {
       const timer = setTimeout(() => {
         handleAutoSave();
-      }, 5000);
+      }, 50);
       
       setAutoSaveTimer(timer);
     }
