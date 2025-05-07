@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { PlusCircle, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LoadingContainer } from "@/components/shared/LoadingStates";
+import { Business } from '@/contexts/BusinessesContext';
 
-interface BusinessInfo {
+// Updated interface to match the Business type from contexts/BusinessesContext
+interface BusinessInfo extends Business {
   id: string;
   name: string;
   description: string | null;
