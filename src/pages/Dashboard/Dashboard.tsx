@@ -33,7 +33,17 @@ const Dashboard = () => {
     kpiCards
   } = useDashboardData();
 
-  if (businesses?.length === 0 && !loading) {
+  // عرض حالة التحميل
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center p-8 min-h-[60vh]">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  // إذا لم يكن هناك أي نشاط تجاري، اعرض شاشة إضافة نشاط جديد
+  if (businesses?.length === 0) {
     return (
       <div className="space-y-6 animate-fade-in px-2 md:px-0">
         <DashboardHeader userName={userName} />
@@ -66,7 +76,7 @@ const Dashboard = () => {
       <div className="space-y-6 animate-fade-in px-2 md:px-0">
         <DashboardHeader userName={userName} />
         
-        <BusinessSection businessList={businesses} loading={loading} />
+        <BusinessSection businessList={businesses} loading={false} />
         
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
