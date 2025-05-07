@@ -1,10 +1,8 @@
-
 import React, { Suspense, lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { BusinessesProvider } from "@/contexts/BusinessesContext";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
-import { ParametersProvider } from "@/contexts/ParametersContext";
 import ProtectedRoute from "@/components/Auth/ProtectedRoute";
 import DashboardLayout from "@/components/Layout/DashboardLayout";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
@@ -21,6 +19,7 @@ const Products = lazy(() => import("@/pages/Dashboard/Products"));
 const Market = lazy(() => import("@/pages/Dashboard/Market"));
 const Financial = lazy(() => import("@/pages/Dashboard/Financial"));
 const Marketing = lazy(() => import("@/pages/Dashboard/Marketing"));
+const Parameters = lazy(() => import("@/pages/Dashboard/Parameters"));
 const ParameterAnalytics = lazy(() => import("@/pages/Dashboard/ParameterAnalytics"));
 const BreakEvenAnalysis = lazy(() => import("@/pages/Dashboard/BreakEvenAnalysis"));
 const Settings = lazy(() => import("@/pages/Dashboard/Settings"));
@@ -42,93 +41,96 @@ const AppRoutes = () => {
     <AuthProvider>
       <BusinessesProvider>
         <CurrencyProvider>
-          <ParametersProvider>
-            <Routes>
-              {/* Public routes */}
-              <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route 
-                path="/auth" 
-                element={
-                  <Suspense fallback={<PageLoading />}>
-                    <Auth />
-                  </Suspense>
-                } 
-              />
-              
-              {/* Protected dashboard routes */}
-              <Route path="/dashboard" element={
-                <ProtectedRoute>
-                  <DashboardLayout />
-                </ProtectedRoute>
-              }>
-                <Route index element={
-                  <Suspense fallback={<PageLoading />}>
-                    <Dashboard />
-                  </Suspense>
-                } />
-                <Route path="products" element={
-                  <Suspense fallback={<PageLoading />}>
-                    <Products />
-                  </Suspense>
-                } />
-                <Route path="market" element={
-                  <Suspense fallback={<PageLoading />}>
-                    <Market />
-                  </Suspense>
-                } />
-                <Route path="financial" element={
-                  <Suspense fallback={<PageLoading />}>
-                    <Financial />
-                  </Suspense>
-                } />
-                <Route path="marketing" element={
-                  <Suspense fallback={<PageLoading />}>
-                    <Marketing />
-                  </Suspense>
-                } />
-                <Route path="parameter-analytics" element={
-                  <Suspense fallback={<PageLoading />}>
-                    <ParameterAnalytics />
-                  </Suspense>
-                } />
-                <Route path="breakeven" element={
-                  <Suspense fallback={<PageLoading />}>
-                    <BreakEvenAnalysis />
-                  </Suspense>
-                } />
-                <Route path="reports" element={
-                  <Suspense fallback={<PageLoading />}>
-                    <Reports />
-                  </Suspense>
-                } />
-                <Route path="analytics" element={
-                  <Suspense fallback={<PageLoading />}>
-                    <Analytics />
-                  </Suspense>
-                } />
-                <Route path="tools" element={
-                  <Suspense fallback={<PageLoading />}>
-                    <Tools />
-                  </Suspense>
-                } />
-                <Route path="settings" element={
-                  <Suspense fallback={<PageLoading />}>
-                    <Settings />
-                  </Suspense>
-                } />
-                <Route path="new-business" element={
-                  <Suspense fallback={<PageLoading />}>
-                    <NewBusiness />
-                  </Suspense>
-                } />
-              </Route>
-              
-              {/* Catch all route */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </ParametersProvider>
+          <Routes>
+            {/* Public routes */}
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route 
+              path="/auth" 
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <Auth />
+                </Suspense>
+              } 
+            />
+            
+            {/* Protected dashboard routes */}
+            <Route path="/dashboard" element={
+              <ProtectedRoute>
+                <DashboardLayout />
+              </ProtectedRoute>
+            }>
+              <Route index element={
+                <Suspense fallback={<PageLoading />}>
+                  <Dashboard />
+                </Suspense>
+              } />
+              <Route path="products" element={
+                <Suspense fallback={<PageLoading />}>
+                  <Products />
+                </Suspense>
+              } />
+              <Route path="market" element={
+                <Suspense fallback={<PageLoading />}>
+                  <Market />
+                </Suspense>
+              } />
+              <Route path="financial" element={
+                <Suspense fallback={<PageLoading />}>
+                  <Financial />
+                </Suspense>
+              } />
+              <Route path="marketing" element={
+                <Suspense fallback={<PageLoading />}>
+                  <Marketing />
+                </Suspense>
+              } />
+              <Route path="parameters" element={
+                <Suspense fallback={<PageLoading />}>
+                  <Parameters />
+                </Suspense>
+              } />
+              <Route path="parameter-analytics" element={
+                <Suspense fallback={<PageLoading />}>
+                  <ParameterAnalytics />
+                </Suspense>
+              } />
+              <Route path="breakeven" element={
+                <Suspense fallback={<PageLoading />}>
+                  <BreakEvenAnalysis />
+                </Suspense>
+              } />
+              <Route path="reports" element={
+                <Suspense fallback={<PageLoading />}>
+                  <Reports />
+                </Suspense>
+              } />
+              <Route path="analytics" element={
+                <Suspense fallback={<PageLoading />}>
+                  <Analytics />
+                </Suspense>
+              } />
+              <Route path="tools" element={
+                <Suspense fallback={<PageLoading />}>
+                  <Tools />
+                </Suspense>
+              } />
+              <Route path="settings" element={
+                <Suspense fallback={<PageLoading />}>
+                  <Settings />
+                </Suspense>
+              } />
+              <Route path="new-business" element={
+                <Suspense fallback={<PageLoading />}>
+                  <NewBusiness />
+                </Suspense>
+              } />
+            </Route>
+            
+            {/* Catch all route */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
         </CurrencyProvider>
       </BusinessesProvider>
     </AuthProvider>

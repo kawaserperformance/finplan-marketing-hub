@@ -21,9 +21,9 @@ export const ParameterAnalyticsHeader: React.FC = () => {
             تحليلات متقدمة للمعلمات الأساسية ونقطة التعادل والتكاليف والعائد على الاستثمار
           </p>
         </div>
-        <Link to="/dashboard">
+        <Link to="/dashboard/parameters">
           <Button variant="outline" size="sm" className="flex items-center gap-1">
-            العودة للوحة التحكم
+            العودة للمعلمات
             <ChevronRight className="h-4 w-4" />
           </Button>
         </Link>
@@ -45,4 +45,5 @@ export const ParameterAnalyticsHeader: React.FC = () => {
   );
 };
 
+// Also add default export for backward compatibility
 export default ParameterAnalyticsHeader;

@@ -1,80 +1,147 @@
-
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { useBusiness } from '@/hooks/useBusiness';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { BusinessParametersFormData, ValidationErrors, defaultFormData } from '@/hooks/useBusinessParametersForm';
+import { useBusinessParameters } from '@/hooks/useBusinessParameters';
 import { useAuth } from '@/contexts/AuthContext';
-import { BusinessParameters } from '@/hooks/useBusinessParameters';
+import { toast } from 'sonner';
 
-// Определяем типы для контекста
 interface ParametersContextType {
+  // State
+  businesses: { id: string; name: string }[];
   selectedBusinessId: string;
-  setSelectedBusinessId: (id: string) => void;
-  businesses: Array<{ id: string; name: string }>;
+  formData: BusinessParametersFormData;
+  errors: ValidationErrors;
+  activeTab: string;
   loading: boolean;
-  formData: BusinessParameters | null;
-  setFormData: (data: BusinessParameters | null) => void;
+  saving: boolean;
+  showSuccess: boolean;
+  hasErrors: boolean;
+  hasUnsavedChanges: boolean;
+  
+  // Actions
+  setSelectedBusinessId: (id: string) => void;
+  setFormData: React.Dispatch<React.SetStateAction<BusinessParametersFormData>>;
+  updateFormData: (name: keyof BusinessParametersFormData, value: number) => void;
+  setActiveTab: (tab: string) => void;
+  handleSave: () => Promise<void>;
 }
 
-// Создаем контекст с значениями по умолчанию
-const defaultContextValue: ParametersContextType = {
-  selectedBusinessId: '',
-  setSelectedBusinessId: () => {},
-  businesses: [],
-  loading: false,
-  formData: null,
-  setFormData: () => {}
-};
+const ParametersContext = createContext<ParametersContextType | undefined>(undefined);
 
-// Создаем контекст
-const ParametersContext = createContext<ParametersContextType>(defaultContextValue);
-
-// Поставщик контекста
-export const ParametersProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const ParametersProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
-  const { businesses, loading: businessLoading, selectedBusinessId, setSelectedBusinessId } = useBusiness(user?.id);
-  const [formData, setFormData] = useState<BusinessParameters | null>(null);
-  
-  // Инициализация формы с значениями по умолчанию, когда выбран бизнес
+  const [activeTab, setActiveTab] = useState("basic");
+  const [isSaving, setIsSaving] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [autoSaveTimer, setAutoSaveTimer] = useState<NodeJS.Timeout | null>(null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+
+  const {
+    loading,
+    saving,
+    businesses,
+    selectedBusinessId,
+    formData,
+    errors,
+    setSelectedBusinessId,
+    setFormData,
+    updateFormData: updateBusinessParameters,
+    handleSave: saveParameters
+  } = useBusinessParameters(user?.id);
+
+  // Check if there are any validation errors
+  const hasErrors = Object.keys(errors).length > 0;
+
+  // Wrapped updateFormData to track unsaved changes
+  const updateFormData = (name: keyof BusinessParametersFormData, value: number) => {
+    updateBusinessParameters(name, value);
+    setHasUnsavedChanges(true);
+  };
+
+  // Check if there are any changes to be saved automatically
   useEffect(() => {
-    if (selectedBusinessId && !formData) {
-      setFormData({
-        business_id: selectedBusinessId,
-        monthly_units: 100,
-        unit_direct_cost: 50,
-        monthly_fixed_cost: 5000,
-        unit_price: 100,
-        profit_margin_percentage: 20,
-        variable_cost_percentage: 60,
-        initial_investment: 50000,
-        tofu_percentage: 40,
-        mofu_percentage: 40,
-        bofu_percentage: 20
-      });
+    if (autoSaveTimer) {
+      clearTimeout(autoSaveTimer);
     }
-  }, [selectedBusinessId, formData]);
+    
+    if (!hasErrors && selectedBusinessId && hasUnsavedChanges) {
+      const timer = setTimeout(() => {
+        handleAutoSave();
+      }, 2000); // Increased to 2 seconds (2000ms) from 50ms
+      
+      setAutoSaveTimer(timer);
+    }
+    
+    return () => {
+      if (autoSaveTimer) {
+        clearTimeout(autoSaveTimer);
+      }
+    };
+  }, [formData, errors, selectedBusinessId, hasUnsavedChanges]);
+
+  // Handler for save button click
+  const handleSave = async (): Promise<void> => {
+    setIsSaving(true);
+    try {
+      await saveParameters();
+      setShowSuccess(true);
+      setHasUnsavedChanges(false);
+      toast.success("تم حفظ المعلمات بنجاح");
+      setTimeout(() => setShowSuccess(false), 3000);
+    } catch (error) {
+      console.error("Failed to save parameters:", error);
+      toast.error("حدث خطأ أثناء حفظ المعلمات");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+  
+  // Handler for auto-saving
+  const handleAutoSave = async (): Promise<void> => {
+    try {
+      if (!hasErrors && selectedBusinessId) {
+        await saveParameters();
+        setHasUnsavedChanges(false);
+        // Only show a subtle indicator of success rather than a toast for auto-save
+        console.log("تم الحفظ التلقائي بنجاح");
+      }
+    } catch (error) {
+      console.error("Failed to auto-save parameters:", error);
+      // Show error toast for auto-save failures
+      toast.error("فشل الحفظ التلقائي للمعلمات");
+      // Keep the unsavedChanges flag true since save failed
+      setHasUnsavedChanges(true);
+    }
+  };
+
+  const value = {
+    businesses,
+    selectedBusinessId,
+    formData,
+    errors,
+    activeTab,
+    loading,
+    saving: saving || isSaving,
+    showSuccess,
+    hasErrors,
+    hasUnsavedChanges,
+    setSelectedBusinessId,
+    setFormData,
+    updateFormData,
+    setActiveTab,
+    handleSave
+  };
 
   return (
-    <ParametersContext.Provider 
-      value={{ 
-        selectedBusinessId, 
-        setSelectedBusinessId, 
-        businesses, 
-        loading: businessLoading, 
-        formData,
-        setFormData
-      }}
-    >
+    <ParametersContext.Provider value={value}>
       {children}
     </ParametersContext.Provider>
   );
 };
 
-// Пользовательский хук для использования контекста параметров
 export const useParameters = (): ParametersContextType => {
   const context = useContext(ParametersContext);
-  if (!context) {
-    throw new Error('useParameters должен использоваться внутри ParametersProvider');
+  if (context === undefined) {
+    throw new Error("useParameters must be used within a ParametersProvider");
   }
   return context;
 };
-
-export default ParametersContext;
