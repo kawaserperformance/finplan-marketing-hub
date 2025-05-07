@@ -1,7 +1,7 @@
 
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart3 } from "lucide-react";
+import { BarChart3, TrendingUp, PieChart } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useParameters } from "@/contexts/ParametersContext";
 import { calculateSellingPrice, calculateBreakEvenPoint, calculateMonthlyProfit, calculateInvestmentReturn } from "@/utils/parameterCalculations";
@@ -53,24 +53,24 @@ const ParameterAnalysis = () => {
   };
   
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
+    <Card className="h-full shadow-lg bg-gradient-to-br from-background to-muted/30 border-none">
+      <CardHeader className="pb-2 bg-muted/20 rounded-t-lg">
         <div className="flex items-center space-x-2 space-x-reverse">
-          <BarChart3 className="h-5 w-5 text-primary" />
-          <CardTitle>تحليل المعلمات</CardTitle>
+          <TrendingUp className="h-5 w-5 text-primary" />
+          <CardTitle className="text-xl">تحليل المعلمات</CardTitle>
         </div>
-        <CardDescription>
+        <CardDescription className="text-sm">
           نتائج حسابية بناءً على المعلمات المدخلة
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-4">
         {!showAnalysis ? (
-          <Suspense fallback={<LoadingSpinner size="small" className="h-24" />}>
+          <Suspense fallback={<div className="flex justify-center py-6"><LoadingSpinner size="small" /></div>}>
             <EmptyAnalysisState />
           </Suspense>
         ) : (
-          <div className="space-y-6">
-            <Suspense fallback={<LoadingSpinner size="small" className="h-48" />}>
+          <div className="space-y-6 animate-fade-in">
+            <Suspense fallback={<div className="flex justify-center py-6"><LoadingSpinner size="small" /></div>}>
               <AnalysisCards 
                 sellingPrice={sellingPrice}
                 breakEvenPoint={breakEvenPoint}
@@ -79,9 +79,9 @@ const ParameterAnalysis = () => {
               />
             </Suspense>
             
-            <Separator />
+            <Separator className="my-4 bg-primary/20" />
             
-            <Suspense fallback={<LoadingSpinner size="small" className="h-24" />}>
+            <Suspense fallback={<div className="flex justify-center py-6"><LoadingSpinner size="small" /></div>}>
               <DerivedParameters 
                 derivedMetrics={derivedMetrics}
               />

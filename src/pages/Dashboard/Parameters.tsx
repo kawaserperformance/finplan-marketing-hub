@@ -14,7 +14,7 @@ const ParametersBusinessSelector = () => {
   const { setSelectedBusinessId, selectedBusinessId } = useParameters();
   
   return (
-    <div className="mb-6">
+    <div className="mb-6 animate-fade-in">
       <FinancialBusinessSelector 
         onSelect={setSelectedBusinessId}
         selectedBusinessId={selectedBusinessId}
@@ -41,8 +41,8 @@ const ParametersPageContent = () => {
           <ParametersContent />
         </>
       ) : businesses.length > 0 ? (
-        <div className="space-y-4">
-          <p className="text-muted-foreground">الرجاء اختيار نشاط تجاري للبدء.</p>
+        <div className="space-y-4 py-8 px-4 bg-muted/20 rounded-lg border border-muted animate-fade-in">
+          <p className="text-xl text-center font-medium">الرجاء اختيار نشاط تجاري للبدء.</p>
           <ParametersBusinessSelector />
         </div>
       ) : null}
@@ -56,7 +56,7 @@ const Parameters = () => {
   
   return (
     <ParametersProvider>
-      <div className="space-y-6">
+      <div className="space-y-6 max-w-7xl mx-auto px-4">
         <ParametersHeader />
         <ParametersPageContent />
       </div>

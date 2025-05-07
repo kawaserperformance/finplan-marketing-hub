@@ -16,7 +16,7 @@ const BasicParametersTab: React.FC = () => {
   const { formData, errors, setFormData, updateFormData, activeTab } = useParameters();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-fade-in">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           <BasicParameters 
@@ -28,7 +28,7 @@ const BasicParametersTab: React.FC = () => {
         </div>
         <div>
           <div className="space-y-6">
-            <Card className="p-4 bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+            <Card className="p-4 bg-gradient-to-br from-card to-muted/20 hover:shadow-md transition-all">
               <ParameterProgress 
                 formData={formData}
                 errors={errors}
@@ -36,7 +36,7 @@ const BasicParametersTab: React.FC = () => {
               />
             </Card>
             
-            <Card className="p-4">
+            <Card className="p-4 bg-muted/10 hover:shadow-md transition-all">
               <ParameterPresets
                 formData={formData}
                 setFormData={setFormData}
@@ -49,8 +49,8 @@ const BasicParametersTab: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <Card className="p-4">
-            <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
+          <Card className="p-4 shadow-sm hover:shadow-md transition-all">
+            <Suspense fallback={<div className="flex justify-center py-12"><LoadingSpinner size="small" /></div>}>
               <AnalysisCharts 
                 monthlyUnits={formData.monthly_units}
                 unitDirectCost={formData.unit_direct_cost}
@@ -61,8 +61,8 @@ const BasicParametersTab: React.FC = () => {
             </Suspense>
           </Card>
           
-          <Card className="p-4 mt-6">
-            <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
+          <Card className="p-4 mt-6 shadow-sm hover:shadow-md transition-all">
+            <Suspense fallback={<div className="flex justify-center py-12"><LoadingSpinner size="small" /></div>}>
               <InvestmentReturnSection 
                 monthlyUnits={formData.monthly_units}
                 unitDirectCost={formData.unit_direct_cost}
@@ -76,7 +76,7 @@ const BasicParametersTab: React.FC = () => {
         </div>
 
         <div className="lg:col-span-1">
-          <Card className="p-4 h-full">
+          <Card className="p-4 h-full bg-gradient-to-br from-card to-muted/10 hover:shadow-md transition-all">
             <ParameterTips activeTab={activeTab} />
           </Card>
         </div>

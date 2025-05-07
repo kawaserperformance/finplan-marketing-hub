@@ -17,24 +17,27 @@ const SaveParametersCard: React.FC<SaveParametersCardProps> = ({
   showSuccess, 
   onSave 
 }) => (
-  <Card className="border-2 border-dashed border-muted-foreground/20 bg-muted/10">
+  <Card className="border-2 border-dashed border-primary/20 bg-muted/10 shadow-md hover:shadow-lg transition-all">
     <CardHeader className="pb-0">
-      <CardTitle className="text-lg">حفظ المعلمات الحسابية</CardTitle>
+      <CardTitle className="text-lg flex items-center">
+        <Save className="h-5 w-5 mr-2 text-primary" />
+        حفظ المعلمات الحسابية
+      </CardTitle>
     </CardHeader>
     <CardFooter className="flex flex-col sm:flex-row sm:justify-between gap-4 pt-4">
       <div className="flex items-center">
         {hasErrors ? (
-          <div className="flex items-center text-amber-600">
-            <AlertTriangle className="h-5 w-5 ml-2" />
+          <div className="flex items-center text-amber-600 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 rounded-md">
+            <AlertTriangle className="h-5 w-5 ml-2 animate-pulse" />
             <span>الرجاء تصحيح الأخطاء قبل حفظ المعلمات</span>
           </div>
         ) : showSuccess ? (
-          <div className="flex items-center text-green-600">
+          <div className="flex items-center text-green-600 bg-green-50 dark:bg-green-900/20 px-3 py-2 rounded-md animate-scale-in">
             <CheckCircle className="h-5 w-5 ml-2" />
             <span>تم حفظ المعلمات بنجاح</span>
           </div>
         ) : (
-          <span className="text-sm text-muted-foreground">
+          <span className="text-sm text-muted-foreground bg-muted/50 px-3 py-2 rounded-md">
             يتم حفظ التغييرات تلقائيًا بعد 5 ثوانٍ من التوقف عن الكتابة
           </span>
         )}
@@ -42,7 +45,7 @@ const SaveParametersCard: React.FC<SaveParametersCardProps> = ({
       <Button 
         onClick={onSave} 
         disabled={saving || hasErrors} 
-        className="bg-primary text-white self-end sm:self-auto w-full sm:w-auto"
+        className="bg-primary text-white self-end sm:self-auto w-full sm:w-auto hover:bg-primary/90 transition-all shadow-sm"
       >
         {saving ? (
           <>
