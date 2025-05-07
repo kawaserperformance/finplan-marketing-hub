@@ -6,4 +6,7 @@ export interface Business {
   user_id?: string;
   created_at?: string;
   updated_at?: string;
+  business_type?: string;
+  monthly_revenue?: number;
+  monthly_expenses?: number;
 }
