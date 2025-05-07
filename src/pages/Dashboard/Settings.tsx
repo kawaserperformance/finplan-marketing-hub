@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import ProfileTab from '@/components/Settings/ProfileTab';
 import PasswordTab from '@/components/Settings/PasswordTab';
 import NotificationsTab from '@/components/Settings/NotificationsTab';
+import CurrencyTab from '@/components/Settings/CurrencyTab';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 
 const Settings = () => {
@@ -69,6 +70,7 @@ const Settings = () => {
           <TabsTrigger value="profile">الملف الشخصي</TabsTrigger>
           <TabsTrigger value="password">كلمة المرور</TabsTrigger>
           <TabsTrigger value="notifications">الإشعارات</TabsTrigger>
+          <TabsTrigger value="currency">العملة</TabsTrigger>
         </TabsList>
         
         <TabsContent value="profile" className="space-y-4">
@@ -101,6 +103,18 @@ const Settings = () => {
         
         <TabsContent value="notifications" className="space-y-4">
           <NotificationsTab />
+        </TabsContent>
+
+        <TabsContent value="currency" className="space-y-4">
+          {user ? (
+            <CurrencyTab />
+          ) : (
+            <Card>
+              <CardContent className="p-6 text-center text-muted-foreground">
+                يرجى تسجيل الدخول لتغيير إعدادات العملة
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
       </Tabs>
     </div>
