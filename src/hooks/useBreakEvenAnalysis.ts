@@ -1,26 +1,25 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from "sonner";
-import { BreakEvenAnalysis, BreakEvenData, defaultBreakEvenData } from '@/types/breakEven';
+import { BreakEvenData, defaultBreakEvenData, BreakEvenAnalysis } from '@/types/breakEven';
+import { toast } from 'sonner';
 
 interface UseBreakEvenAnalysisProps {
   selectedBusinessId: string;
 }
 
 export const useBreakEvenAnalysis = ({ selectedBusinessId }: UseBreakEvenAnalysisProps) => {
-  const [breakEvenData, setBreakEvenData] = useState<BreakEvenData>(defaultBreakEvenData);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [saving, setSaving] = useState<boolean>(false);
+  const [breakEvenData, setBreakEvenData] = useState<BreakEvenData>({
+    ...defaultBreakEvenData,
+    business_id: selectedBusinessId
+  });
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  // جلب بيانات نقطة التعادل عند اختيار نشاط تجاري
   useEffect(() => {
     const fetchBreakEvenData = async () => {
-      if (!selectedBusinessId) {
-        setLoading(false);
-        return;
-      }
-      
+      if (!selectedBusinessId) return;
+
       setLoading(true);
       try {
         const { data, error } = await supabase
@@ -29,23 +28,26 @@ export const useBreakEvenAnalysis = ({ selectedBusinessId }: UseBreakEvenAnalysi
           .eq('business_id', selectedBusinessId)
           .maybeSingle();
 
-        if (error) {
-          throw error;
-        }
+        if (error) throw error;
 
         if (data) {
+          // Add camelCase properties for component compatibility
           setBreakEvenData({
-            fixedCosts: data.fixed_costs || defaultBreakEvenData.fixedCosts,
-            unitPrice: data.unit_price || defaultBreakEvenData.unitPrice,
-            unitVariableCost: data.unit_variable_cost || defaultBreakEvenData.unitVariableCost,
-            monthlySales: data.monthly_sales || defaultBreakEvenData.monthlySales
+            ...data,
+            fixedCosts: data.fixed_costs,
+            unitPrice: data.unit_price,
+            unitVariableCost: data.unit_variable_cost,
+            monthlySales: data.monthly_sales
           });
         } else {
-          setBreakEvenData(defaultBreakEvenData);
+          setBreakEvenData({
+            ...defaultBreakEvenData,
+            business_id: selectedBusinessId
+          });
         }
       } catch (error: any) {
+        console.error('Error fetching break-even data:', error);
         toast.error(`خطأ في جلب بيانات نقطة التعادل: ${error.message}`);
-        setBreakEvenData(defaultBreakEvenData);
       } finally {
         setLoading(false);
       }
@@ -54,63 +56,78 @@ export const useBreakEvenAnalysis = ({ selectedBusinessId }: UseBreakEvenAnalysi
     fetchBreakEvenData();
   }, [selectedBusinessId]);
 
-  const saveBreakEvenData = async () => {
+  const saveBreakEvenData = async (data: Partial<BreakEvenData>): Promise<boolean> => {
     if (!selectedBusinessId) {
-      toast.error('الرجاء اختيار نشاط تجاري أولاً');
-      return;
+      toast.error('يرجى اختيار نشاط تجاري أولاً');
+      return false;
     }
 
     setSaving(true);
     try {
-      // التحقق مما إذا كانت البيانات موجودة بالفعل
-      const { data: existingData, error: fetchError } = await supabase
+      // Map camelCase to snake_case if needed
+      const mappedData: Partial<BreakEvenData> = {
+        business_id: selectedBusinessId,
+        ...(data.fixedCosts !== undefined ? { fixed_costs: data.fixedCosts } : {}),
+        ...(data.unitPrice !== undefined ? { unit_price: data.unitPrice } : {}),
+        ...(data.unitVariableCost !== undefined ? { unit_variable_cost: data.unitVariableCost } : {}),
+        ...(data.monthlySales !== undefined ? { monthly_sales: data.monthlySales } : {}),
+        ...(data.fixed_costs !== undefined ? { fixed_costs: data.fixed_costs } : {}),
+        ...(data.unit_price !== undefined ? { unit_price: data.unit_price } : {}),
+        ...(data.unit_variable_cost !== undefined ? { unit_variable_cost: data.unit_variable_cost } : {}),
+        ...(data.monthly_sales !== undefined ? { monthly_sales: data.monthly_sales } : {})
+      };
+
+      const { data: existingData, error: checkError } = await supabase
         .from('break_even_analysis')
         .select('id')
         .eq('business_id', selectedBusinessId)
         .maybeSingle();
 
-      if (fetchError) {
-        throw fetchError;
-      }
+      if (checkError) throw checkError;
 
-      if (existingData) {
-        // تحديث البيانات الموجودة
-        const { error } = await supabase
+      let result;
+      if (existingData?.id) {
+        const { data: updatedData, error } = await supabase
           .from('break_even_analysis')
-          .update({
-            fixed_costs: breakEvenData.fixedCosts,
-            unit_price: breakEvenData.unitPrice,
-            unit_variable_cost: breakEvenData.unitVariableCost,
-            monthly_sales: breakEvenData.monthlySales,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', existingData.id);
+          .update(mappedData)
+          .eq('id', existingData.id)
+          .select()
+          .single();
 
-        if (error) {
-          throw error;
-        }
-
-        toast.success('تم تحديث بيانات نقطة التعادل بنجاح');
+        if (error) throw error;
+        result = updatedData;
       } else {
-        // إنشاء بيانات جديدة
-        const { error } = await supabase
+        const { data: newData, error } = await supabase
           .from('break_even_analysis')
           .insert({
             business_id: selectedBusinessId,
-            fixed_costs: breakEvenData.fixedCosts,
-            unit_price: breakEvenData.unitPrice,
-            unit_variable_cost: breakEvenData.unitVariableCost,
-            monthly_sales: breakEvenData.monthlySales
-          });
+            fixed_costs: mappedData.fixed_costs || defaultBreakEvenData.fixed_costs,
+            unit_price: mappedData.unit_price || defaultBreakEvenData.unit_price,
+            unit_variable_cost: mappedData.unit_variable_cost || defaultBreakEvenData.unit_variable_cost,
+            monthly_sales: mappedData.monthly_sales || defaultBreakEvenData.monthly_sales
+          })
+          .select()
+          .single();
 
-        if (error) {
-          throw error;
-        }
-
-        toast.success('تم حفظ بيانات نقطة التعادل بنجاح');
+        if (error) throw error;
+        result = newData;
       }
+
+      // Add camelCase properties for component compatibility
+      setBreakEvenData({
+        ...result,
+        fixedCosts: result.fixed_costs,
+        unitPrice: result.unit_price,
+        unitVariableCost: result.unit_variable_cost,
+        monthlySales: result.monthly_sales
+      });
+
+      toast.success('تم حفظ بيانات نقطة التعادل بنجاح');
+      return true;
     } catch (error: any) {
+      console.error('Error saving break-even data:', error);
       toast.error(`خطأ في حفظ بيانات نقطة التعادل: ${error.message}`);
+      return false;
     } finally {
       setSaving(false);
     }

@@ -42,11 +42,23 @@ export const useBreakEvenReduxApi = (businessId: string) => {
         return false;
       }
       
+      // Map camelCase to snake_case if needed
+      const mappedData: Partial<BreakEvenData> = {
+        ...(data.fixedCosts !== undefined ? { fixed_costs: data.fixedCosts } : {}),
+        ...(data.unitPrice !== undefined ? { unit_price: data.unitPrice } : {}),
+        ...(data.unitVariableCost !== undefined ? { unit_variable_cost: data.unitVariableCost } : {}),
+        ...(data.monthlySales !== undefined ? { monthly_sales: data.monthlySales } : {}),
+        ...(data.fixed_costs !== undefined ? { fixed_costs: data.fixed_costs } : {}),
+        ...(data.unit_price !== undefined ? { unit_price: data.unit_price } : {}),
+        ...(data.unit_variable_cost !== undefined ? { unit_variable_cost: data.unit_variable_cost } : {}),
+        ...(data.monthly_sales !== undefined ? { monthly_sales: data.monthly_sales } : {})
+      };
+      
       const resultAction = await dispatch(saveBreakEvenData({
         businessId,
         breakEvenData: {
           ...(breakEvenData?.id ? { id: breakEvenData.id } : {}),
-          ...data
+          ...mappedData
         }
       }));
       
@@ -73,8 +85,17 @@ export const useBreakEvenReduxApi = (businessId: string) => {
     return formatCurrency(value);
   };
 
+  // Create a data object with both snake_case and camelCase properties
+  const processedData = breakEvenData ? {
+    ...breakEvenData,
+    fixedCosts: breakEvenData.fixed_costs,
+    unitPrice: breakEvenData.unit_price,
+    unitVariableCost: breakEvenData.unit_variable_cost,
+    monthlySales: breakEvenData.monthly_sales
+  } : defaultBreakEvenData;
+
   return {
-    breakEvenData: breakEvenData || defaultBreakEvenData,
+    breakEvenData: processedData,
     loading: status === 'loading',
     saving: status === 'loading',
     error,

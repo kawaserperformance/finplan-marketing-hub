@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useBusinessSelector } from '@/hooks/useBusinessSelector';
 import { useBreakEvenReduxApi } from '@/hooks/useBreakEvenReduxApi';
@@ -53,16 +54,25 @@ const BreakEvenContent = () => {
   const handleFieldChange = (field: keyof typeof localBreakEvenData, value: number) => {
     setLocalBreakEvenData(prev => ({
       ...prev,
-      [field]: value
+      [field]: value,
+      // Update both camelCase and snake_case versions
+      ...(field === 'fixedCosts' ? { fixed_costs: value } : {}),
+      ...(field === 'unitPrice' ? { unit_price: value } : {}),
+      ...(field === 'unitVariableCost' ? { unit_variable_cost: value } : {}),
+      ...(field === 'monthlySales' ? { monthly_sales: value } : {}),
+      ...(field === 'fixed_costs' ? { fixedCosts: value } : {}),
+      ...(field === 'unit_price' ? { unitPrice: value } : {}),
+      ...(field === 'unit_variable_cost' ? { unitVariableCost: value } : {}),
+      ...(field === 'monthly_sales' ? { monthlySales: value } : {})
     }));
   };
   
   // حساب نقطة التعادل وإيرادات نقطة التعادل
-  const breakEvenPoint = localBreakEvenData.unitPrice > localBreakEvenData.unitVariableCost 
-    ? Math.ceil(localBreakEvenData.fixedCosts / (localBreakEvenData.unitPrice - localBreakEvenData.unitVariableCost))
+  const breakEvenPoint = localBreakEvenData.unit_price > localBreakEvenData.unit_variable_cost 
+    ? Math.ceil(localBreakEvenData.fixed_costs / (localBreakEvenData.unit_price - localBreakEvenData.unit_variable_cost))
     : 0;
   
-  const breakEvenRevenue = breakEvenPoint * localBreakEvenData.unitPrice;
+  const breakEvenRevenue = breakEvenPoint * localBreakEvenData.unit_price;
   
   // حفظ البيانات
   const handleSaveData = async () => {

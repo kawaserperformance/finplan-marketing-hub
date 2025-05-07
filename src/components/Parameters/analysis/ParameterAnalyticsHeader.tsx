@@ -6,7 +6,7 @@ import { BarChart2, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 
-export const ParameterAnalyticsHeader = () => {
+const ParameterAnalyticsHeader = () => {
   const { selectedBusinessId, businesses } = useParameters();
   
   const selectedBusiness = businesses.find(b => b.id === selectedBusinessId);
@@ -43,3 +43,6 @@ export const ParameterAnalyticsHeader = () => {
     </div>
   );
 };
+
+// Change to default export
+export default ParameterAnalyticsHeader;

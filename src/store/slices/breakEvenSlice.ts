@@ -35,10 +35,24 @@ export const fetchBreakEvenData = createAsyncThunk(
       
       // إذا لم يتم العثور على بيانات، نعيد البيانات الافتراضية
       if (!data) {
-        return { ...defaultBreakEvenData, business_id: businessId };
+        const defaultData = {
+          ...defaultBreakEvenData,
+          business_id: businessId
+        };
+        
+        return defaultData;
       }
       
-      return data as BreakEvenData;
+      // Add camelCase properties for component compatibility
+      const processedData = {
+        ...data,
+        fixedCosts: data.fixed_costs,
+        unitPrice: data.unit_price,
+        unitVariableCost: data.unit_variable_cost,
+        monthlySales: data.monthly_sales
+      };
+      
+      return processedData as BreakEvenData;
     } catch (error: any) {
       return rejectWithValue(error.message);
     }
@@ -50,6 +64,18 @@ export const saveBreakEvenData = createAsyncThunk(
   'breakEven/saveData',
   async ({ businessId, breakEvenData }: { businessId: string; breakEvenData: Partial<BreakEvenData> }, { rejectWithValue }) => {
     try {
+      // Map camelCase to snake_case if needed
+      const mappedData: Partial<BreakEvenData> = {
+        ...(breakEvenData.fixedCosts !== undefined ? { fixed_costs: breakEvenData.fixedCosts } : {}),
+        ...(breakEvenData.unitPrice !== undefined ? { unit_price: breakEvenData.unitPrice } : {}),
+        ...(breakEvenData.unitVariableCost !== undefined ? { unit_variable_cost: breakEvenData.unitVariableCost } : {}),
+        ...(breakEvenData.monthlySales !== undefined ? { monthly_sales: breakEvenData.monthlySales } : {}),
+        ...(breakEvenData.fixed_costs !== undefined ? { fixed_costs: breakEvenData.fixed_costs } : {}),
+        ...(breakEvenData.unit_price !== undefined ? { unit_price: breakEvenData.unit_price } : {}),
+        ...(breakEvenData.unit_variable_cost !== undefined ? { unit_variable_cost: breakEvenData.unit_variable_cost } : {}),
+        ...(breakEvenData.monthly_sales !== undefined ? { monthly_sales: breakEvenData.monthly_sales } : {})
+      };
+      
       // التحقق مما إذا كانت البيانات موجودة بالفعل
       const { data: existingData, error: checkError } = await supabase
         .from('break_even_analysis')
@@ -68,10 +94,10 @@ export const saveBreakEvenData = createAsyncThunk(
         const { data, error } = await supabase
           .from('break_even_analysis')
           .update({
-            fixed_costs: breakEvenData.fixed_costs,
-            unit_variable_cost: breakEvenData.unit_variable_cost,
-            unit_price: breakEvenData.unit_price,
-            monthly_sales: breakEvenData.monthly_sales,
+            fixed_costs: mappedData.fixed_costs,
+            unit_variable_cost: mappedData.unit_variable_cost,
+            unit_price: mappedData.unit_price,
+            monthly_sales: mappedData.monthly_sales,
             updated_at: new Date().toISOString()
           })
           .eq('id', existingData.id)
@@ -88,10 +114,10 @@ export const saveBreakEvenData = createAsyncThunk(
           .from('break_even_analysis')
           .insert({
             business_id: businessId,
-            fixed_costs: breakEvenData.fixed_costs || 10000,
-            unit_variable_cost: breakEvenData.unit_variable_cost || 40,
-            unit_price: breakEvenData.unit_price || 100,
-            monthly_sales: breakEvenData.monthly_sales || 500
+            fixed_costs: mappedData.fixed_costs || defaultBreakEvenData.fixed_costs,
+            unit_variable_cost: mappedData.unit_variable_cost || defaultBreakEvenData.unit_variable_cost,
+            unit_price: mappedData.unit_price || defaultBreakEvenData.unit_price,
+            monthly_sales: mappedData.monthly_sales || defaultBreakEvenData.monthly_sales
           })
           .select()
           .single();
@@ -102,7 +128,16 @@ export const saveBreakEvenData = createAsyncThunk(
         result = data;
       }
 
-      return result as BreakEvenData;
+      // Add camelCase properties for component compatibility
+      const processedResult = {
+        ...result,
+        fixedCosts: result.fixed_costs,
+        unitPrice: result.unit_price,
+        unitVariableCost: result.unit_variable_cost,
+        monthlySales: result.monthly_sales
+      };
+
+      return processedResult as BreakEvenData;
     } catch (error: any) {
       return rejectWithValue(error.message);
     }
