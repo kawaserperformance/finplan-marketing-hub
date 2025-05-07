@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { ChartContainer } from "@/components/ui/chart";
@@ -82,7 +81,7 @@ export const FunnelPieChart = ({
     );
   };
 
-  const renderTooltipContent = ({ payload, label }: any) => {
+  const renderTooltipContent = ({ payload }: any) => {
     if (!payload || !payload.length) return null;
     
     return (

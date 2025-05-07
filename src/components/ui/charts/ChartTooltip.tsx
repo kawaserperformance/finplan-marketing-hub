@@ -12,12 +12,13 @@ interface ChartTooltipContentProps extends React.HTMLAttributes<HTMLDivElement>,
   Pick<RechartsPrimitive.TooltipProps<any, any>, "payload" | "label"> {
   hideIcon?: boolean;
   nameKey?: string;
+  formatter?: (value: any, name?: string, props?: any) => any;
 }
 
 const ChartTooltipContent = React.forwardRef<
   HTMLDivElement,
   ChartTooltipContentProps
->(({ className, hideIcon = false, payload, label, nameKey, ...props }, ref) => {
+>(({ className, hideIcon = false, payload, label, nameKey, formatter, ...props }, ref) => {
   const { config } = useChart()
 
   if (!payload?.length) {
@@ -40,6 +41,8 @@ const ChartTooltipContent = React.forwardRef<
         {payload.map((item: any, index: number) => {
           const key = `${nameKey || item.dataKey || "value"}`
           const itemConfig = getPayloadConfigFromPayload(config, item, key)
+          
+          const formattedValue = formatter ? formatter(item.value, item.name, item) : item.value
 
           return (
             <div
@@ -62,7 +65,7 @@ const ChartTooltipContent = React.forwardRef<
                 {itemConfig?.label ?? item.name ?? item.dataKey}
               </span>
               <span className="font-medium tabular-nums">
-                {item.value}
+                {formattedValue}
               </span>
             </div>
           )

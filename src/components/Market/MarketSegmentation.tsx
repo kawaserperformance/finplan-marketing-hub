@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { CardDescription, CardHeader, CardTitle, Card, CardContent } from "@/components/ui/card";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
@@ -179,6 +178,31 @@ const MarketSegmentation = ({
     return Math.abs(100 - total) < 1; // Allow small rounding errors
   };
 
+  const renderTooltipContent = ({ payload }: any) => {
+    if (!payload || !payload.length) return null;
+    
+    return (
+      <div className="rounded-lg border bg-background p-2 shadow-sm">
+        <div className="grid gap-1.5 p-2">
+          {payload.map((entry: any, index: number) => (
+            <div key={`item-${index}`} className="flex items-center gap-2">
+              <div
+                className="h-3 w-3 shrink-0 rounded-full"
+                style={{ backgroundColor: entry.color }}
+              />
+              <span className="min-w-24 flex-1 font-medium text-muted-foreground">
+                {entry.name}
+              </span>
+              <span className="font-medium tabular-nums">
+                {`${entry.value}%`}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <Card className="h-full">
       <CardHeader>
@@ -274,13 +298,7 @@ const MarketSegmentation = ({
                     ))}
                   </Pie>
                   <Legend />
-                  <ChartTooltip
-                    content={
-                      <ChartTooltipContent 
-                        formatter={(value) => [`${value}%`, 'نسبة الشريحة']}
-                      />
-                    }
-                  />
+                  <ChartTooltip content={renderTooltipContent} />
                 </PieChart>
               </ResponsiveContainer>
             </ChartContainer>

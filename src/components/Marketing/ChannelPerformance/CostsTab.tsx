@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Bar, ComposedChart, CartesianGrid, Legend, ResponsiveContainer, XAxis, YAxis, Line } from "recharts";
+import { Bar, ComposedChart, CartesianGrid, Legend, ResponsiveContainer, XAxis, YAxis, Line, Tooltip } from "recharts";
 import { ChartContainer } from "@/components/ui/chart";
 import { Badge } from "@/components/ui/badge";
 import { CostAnalysisDataItem } from './types';

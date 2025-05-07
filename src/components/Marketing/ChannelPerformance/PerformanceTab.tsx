@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
 import { ChartContainer } from "@/components/ui/chart";
 import { ChannelPerformanceData, ConversionRateItem } from './types';
 import { getBestPerformingChannel, getWorstPerformingChannel } from './helpers';

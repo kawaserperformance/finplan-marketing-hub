@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { BarChart2, TrendingUp } from "lucide-react";
-import { Bar, ComposedChart, CartesianGrid, Legend, ResponsiveContainer, XAxis, YAxis, Line } from "recharts";
+import { Bar, ComposedChart, CartesianGrid, Legend, ResponsiveContainer, XAxis, YAxis, Line, Tooltip } from "recharts";
 import { ChartContainer } from "@/components/ui/chart";
 import { TrendDataItem } from './types';
 

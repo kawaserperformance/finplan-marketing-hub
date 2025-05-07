@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { ChartContainer } from "@/components/ui/chart";
@@ -53,8 +52,8 @@ const PieChartDisplay = ({ data, hasError = false }: PieChartDisplayProps) => {
       </text>
     );
   };
-  
-  const renderTooltipContent = ({ payload, label }: any) => {
+
+  const renderTooltipContent = ({ payload }: any) => {
     if (!payload || !payload.length) return null;
     
     return (
