@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useMarketInfo } from '@/hooks/useMarketInfo';
 import { useMarketTrends } from '@/hooks/useMarketTrends';

@@ -1,18 +1,14 @@
 
 import { Outlet } from 'react-router-dom';
-import DashboardSidebar from './DashboardSidebar';
-import Navbar from './Navbar';
+import DashboardTopNav from './DashboardTopNav';
 
 const DashboardLayout = () => {
   return (
-    <div className="flex min-h-screen bg-muted/30">
-      <DashboardSidebar />
-      <div className="flex flex-col flex-1">
-        <Navbar />
-        <main className="flex-1 p-4 md:p-6">
-          <Outlet />
-        </main>
-      </div>
+    <div className="flex flex-col min-h-screen bg-muted/30">
+      <DashboardTopNav />
+      <main className="flex-1 p-4 md:p-6 container mx-auto">
+        <Outlet />
+      </main>
     </div>
   );
 };
