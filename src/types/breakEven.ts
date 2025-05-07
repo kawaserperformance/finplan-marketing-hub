@@ -30,11 +30,11 @@ export const defaultBreakEvenData: BreakEvenData = {
   monthlySales: 500
 };
 
-// اشتقاق نقطة التعادل
+// Calculate break-even point
 export const calculateBreakEvenPoint = (data: BreakEvenData): number => {
   const contributionMargin = data.unit_price - data.unit_variable_cost;
   
-  // تجنب القسمة على صفر
+  // Avoid division by zero
   if (contributionMargin <= 0) {
     return 0;
   }
@@ -42,13 +42,61 @@ export const calculateBreakEvenPoint = (data: BreakEvenData): number => {
   return data.fixed_costs / contributionMargin;
 };
 
-// حساب إيرادات نقطة التعادل
+// Calculate break-even revenue
 export const calculateBreakEvenRevenue = (data: BreakEvenData): number => {
   const breakEvenPoint = calculateBreakEvenPoint(data);
   return breakEvenPoint * data.unit_price;
 };
 
+// Calculate contribution margin
+export const calculateContributionMargin = (data: BreakEvenData): number => {
+  return data.unit_price - data.unit_variable_cost;
+};
+
+// Calculate contribution margin ratio
+export const calculateContributionMarginRatio = (data: BreakEvenData): number => {
+  if (data.unit_price <= 0) return 0;
+  return ((data.unit_price - data.unit_variable_cost) / data.unit_price) * 100;
+};
+
+// Calculate safety margin
+export const calculateSafetyMargin = (data: BreakEvenData): number => {
+  const breakEvenPoint = calculateBreakEvenPoint(data);
+  if (data.monthly_sales <= 0 || breakEvenPoint <= 0) return 0;
+  
+  return (1 - (breakEvenPoint / data.monthly_sales)) * 100;
+};
+
+// Calculate current profit
+export const calculateCurrentProfit = (data: BreakEvenData): number => {
+  return (data.monthly_sales * data.unit_price) - 
+    (data.fixed_costs + (data.monthly_sales * data.unit_variable_cost));
+};
+
+// Calculate variable cost ratio
+export const calculateVariableCostRatio = (data: BreakEvenData): number => {
+  if (data.unit_price <= 0) return 0;
+  return (data.unit_variable_cost / data.unit_price) * 100;
+};
+
+// Calculate fixed cost ratio
+export const calculateFixedCostRatio = (data: BreakEvenData): number => {
+  const totalRevenue = data.monthly_sales * data.unit_price;
+  if (totalRevenue <= 0) return 0;
+  return (data.fixed_costs / totalRevenue) * 100;
+};
+
+// Calculate units needed to achieve target profit
+export const calculateUnitsForTargetProfit = (data: BreakEvenData, targetProfit: number): number => {
+  const contributionMargin = data.unit_price - data.unit_variable_cost;
+  
+  // Avoid division by zero
+  if (contributionMargin <= 0) {
+    return 0;
+  }
+  
+  return (data.fixed_costs + targetProfit) / contributionMargin;
+};
+
 // Update BreakEvenAnalysis interface to match BreakEvenData for consistency
 export interface BreakEvenAnalysis extends BreakEvenData {}
-
-// Add the missing BreakEvenContextType - Moved to BreakEvenContext.tsx for better organization

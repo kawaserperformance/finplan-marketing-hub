@@ -14,27 +14,28 @@ export const useBreakEvenReduxApi = (businessId: string) => {
   const dispatch = useAppDispatch();
   const { format: formatCurrency } = useCurrencyFormat();
   
-  // مسار الوصول المصحح لبيانات نقطة التعادل من متجر Redux مع التعامل مع حالة undefined
+  // 从Redux存储中获取断点分析状态
   const breakEvenState = useAppSelector(state => state.breakEven);
   
-  // استخراج القيم بطريقة آمنة مع قيم افتراضية
+  // 安全地提取值并提供默认值
   const breakEvenData = breakEvenState?.breakEvenData || null;
   const status = breakEvenState?.status || 'idle';
   const error = breakEvenState?.error || null;
 
-  // جلب بيانات نقطة التعادل عند تغير معرف النشاط التجاري
+  // 当业务ID变化时获取断点数据
   useEffect(() => {
     if (businessId) {
+      console.log('Dispatching fetchBreakEvenData for business:', businessId);
       dispatch(fetchBreakEvenData(businessId));
     }
     
-    // تنظيف الأخطاء عند الخروج من الصفحة
+    // 离开页面时清除错误
     return () => {
       dispatch(clearBreakEvenErrors());
     };
   }, [dispatch, businessId]);
 
-  // حفظ بيانات نقطة التعادل
+  // 保存断点数据
   const handleSaveBreakEvenData = async (data: Partial<BreakEvenData>): Promise<boolean> => {
     try {
       if (!businessId) {
@@ -42,25 +43,17 @@ export const useBreakEvenReduxApi = (businessId: string) => {
         return false;
       }
       
-      // Map camelCase to snake_case if needed
-      const mappedData: Partial<BreakEvenData> = {
-        ...(data.fixedCosts !== undefined ? { fixed_costs: data.fixedCosts } : {}),
-        ...(data.unitPrice !== undefined ? { unit_price: data.unitPrice } : {}),
-        ...(data.unitVariableCost !== undefined ? { unit_variable_cost: data.unitVariableCost } : {}),
-        ...(data.monthlySales !== undefined ? { monthly_sales: data.monthlySales } : {}),
-        ...(data.fixed_costs !== undefined ? { fixed_costs: data.fixed_costs } : {}),
-        ...(data.unit_price !== undefined ? { unit_price: data.unit_price } : {}),
-        ...(data.unit_variable_cost !== undefined ? { unit_variable_cost: data.unit_variable_cost } : {}),
-        ...(data.monthly_sales !== undefined ? { monthly_sales: data.monthly_sales } : {})
+      console.log('Saving break-even data:', data);
+      
+      // 确保包含business_id
+      const dataToSave = {
+        ...data,
+        business_id: businessId
       };
       
       const resultAction = await dispatch(saveBreakEvenDataAction({
         businessId,
-        breakEvenData: {
-          ...(breakEvenData?.id ? { id: breakEvenData.id } : {}),
-          business_id: businessId, // Ensure business_id is always included
-          ...mappedData
-        }
+        breakEvenData: dataToSave
       }));
       
       if (saveBreakEvenDataAction.fulfilled.match(resultAction)) {
@@ -77,7 +70,7 @@ export const useBreakEvenReduxApi = (businessId: string) => {
     }
   };
 
-  // تنسيق القيم المالية باستخدام العملة المحددة
+  // 使用选定的货币格式化财务值
   const formatBreakEvenValue = (value: number): string => {
     // Handle undefined, null or NaN values
     if (value === undefined || value === null || isNaN(value)) {
@@ -86,17 +79,17 @@ export const useBreakEvenReduxApi = (businessId: string) => {
     return formatCurrency(value);
   };
 
-  // Create a data object with both snake_case and camelCase properties
+  // 创建包含snake_case和camelCase属性的数据对象
   const processedData = breakEvenData ? {
     ...breakEvenData,
-    business_id: businessId, // Ensure business_id is present
+    business_id: businessId, // 确保business_id存在
     fixedCosts: breakEvenData.fixed_costs,
     unitPrice: breakEvenData.unit_price,
     unitVariableCost: breakEvenData.unit_variable_cost,
     monthlySales: breakEvenData.monthly_sales
   } : {
     ...defaultBreakEvenData,
-    business_id: businessId  // Ensure business_id is present
+    business_id: businessId  // 确保business_id存在
   };
 
   return {
