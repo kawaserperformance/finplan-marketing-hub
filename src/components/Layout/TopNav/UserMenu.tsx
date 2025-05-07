@@ -27,8 +27,8 @@ const UserMenu = ({ user, handleSignOut }: UserMenuProps) => {
       <DropdownMenuTrigger asChild>
         <Button 
           variant="ghost" 
-          size={isMobile ? "xs" : "sm"} 
-          className="gap-2 text-sm truncate max-w-[150px] px-2"
+          size="sm"
+          className={`gap-2 text-sm truncate ${isMobile ? "max-w-[120px] px-1.5" : "max-w-[150px] px-2"}`}
         >
           {user?.user_metadata?.name || 'المستخدم'}
         </Button>
