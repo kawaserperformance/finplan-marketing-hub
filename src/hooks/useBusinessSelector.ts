@@ -12,6 +12,7 @@ export interface UseBusinessSelectorResult {
   businesses: {id: string, name: string}[];
   selectedBusinessId: string;
   handleBusinessChange: (businessId: string) => void;
+  setSelectedBusiness: (businessId: string) => void; // Added this line
   loading: boolean;
   error: string | null;
 }
@@ -60,6 +61,7 @@ export const useBusinessSelector = ({
     businesses,
     selectedBusinessId: contextSelectedBusinessId,
     handleBusinessChange,
+    setSelectedBusiness: handleBusinessChange, // Added alias for backward compatibility
     loading,
     error
   };

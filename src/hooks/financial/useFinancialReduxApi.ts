@@ -86,7 +86,7 @@ export const useFinancialReduxApi = (businessId: string) => {
     products,
     costBreakdown,
     loading: status === 'loading',
-    saving: status === 'saving',
+    saving: status === 'loading', // Fixed: Changed from 'saving' to 'loading'
     error,
     handleSave: handleSaveFinancialData,
     formatFinancialValue

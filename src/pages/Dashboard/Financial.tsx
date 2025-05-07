@@ -76,7 +76,7 @@ const Financial = () => {
       const forecast = generateFinancialForecast(12); // توليد توقعات لـ 12 شهر
       setForecastData(forecast);
     }
-  }, [products, costBreakdown, formData, loadingFinancials]);
+  }, [products, costBreakdown, formData, loadingFinancials, generateFinancialForecast]);
 
   if (loadingBusinesses && businesses.length === 0) {
     return <LoadingSpinner />;
