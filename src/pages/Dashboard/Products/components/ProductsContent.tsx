@@ -1,12 +1,12 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { ProductService } from "../types";
-import { filterProducts, sortProducts, exportProductsToCSV } from "../utils";
+import { exportProductsToCSV } from "../utils";
 import ProductsTableHeader from "./ProductsTableHeader";
 import ProductsTable from "./ProductsTable";
 import EmptyProductsState from "./EmptyProductsState";
-import LoadingSpinner from "./LoadingSpinner";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 interface ProductsContentProps {
   products: ProductService[];
@@ -33,10 +33,6 @@ const ProductsContent: React.FC<ProductsContentProps> = ({
   onDelete,
   onAddClick
 }) => {
-  // Filter and sort products
-  const filteredProducts = filterProducts(products, searchTerm);
-  const sortedProducts = sortProducts(filteredProducts, sortField, sortDirection);
-
   // Handle export to CSV
   const handleExport = () => {
     exportProductsToCSV(products);
@@ -54,12 +50,14 @@ const ProductsContent: React.FC<ProductsContentProps> = ({
       </CardHeader>
       <CardContent>
         {loading ? (
-          <LoadingSpinner />
+          <div className="flex justify-center py-6">
+            <LoadingSpinner size="medium" />
+          </div>
         ) : products.length === 0 ? (
           <EmptyProductsState onAddProductClick={onAddClick} />
         ) : (
           <ProductsTable
-            products={sortedProducts}
+            products={products}
             sortField={sortField}
             sortDirection={sortDirection}
             onSort={onSort}

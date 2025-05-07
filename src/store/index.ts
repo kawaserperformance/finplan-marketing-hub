@@ -1,19 +1,21 @@
 
 import { configureStore } from '@reduxjs/toolkit';
+import financeReducer from './slices/financeSlice';
 import businessReducer from './slices/businessSlice';
 import marketingReducer from './slices/marketingSlice';
-import financeReducer from './slices/financeSlice';
 import syncReducer from './slices/syncSlice';
+import productsReducer from './slices/productsSlice';
 
 export const store = configureStore({
   reducer: {
+    finance: financeReducer,
     business: businessReducer,
     marketing: marketingReducer,
-    finance: financeReducer,
-    sync: syncReducer
+    sync: syncReducer,
+    products: productsReducer,
   },
+  // إضافة middleware إذا لزم الأمر
 });
 
-// استخراج أنواع RootState و AppDispatch من المتجر
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

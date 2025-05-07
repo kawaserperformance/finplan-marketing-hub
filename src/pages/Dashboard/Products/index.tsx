@@ -1,114 +1,93 @@
 
-import { useState } from 'react';
-import { ProductService, NewProduct } from './types';
-import { useBusinesses } from './hooks/useBusinesses';
-import { useProducts } from './hooks/useProducts';
-
+import React, { useState } from 'react';
+import { useProductsData } from '@/hooks/useProductsData';
 import ProductsHeader from './components/ProductsHeader';
-import NoBusinessState from './components/NoBusinessState';
-import BusinessSelector from './components/BusinessSelector';
 import ProductsContent from './components/ProductsContent';
 import ProductFormDialog from './components/ProductFormDialog';
-import LoadingSpinner from './components/LoadingSpinner';
+import NoBusinessState from './components/NoBusinessState';
+import { ProductService, NewProduct } from './types';
 
 const Products = () => {
-  const [openDialog, setOpenDialog] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductService | null>(null);
   
-  // Custom hooks for business and product data
   const { 
-    businesses, 
-    selectedBusinessId, 
-    setSelectedBusinessId, 
-    loading: businessesLoading, 
-    hasBusinesses 
-  } = useBusinesses();
-  
-  const { 
-    products, 
-    loading: productsLoading, 
-    searchTerm, 
+    loading, 
+    businesses,
+    selectedBusinessId,
+    setSelectedBusinessId,
+    products,
+    searchTerm,
     setSearchTerm,
     sortField,
     sortDirection,
     handleSort,
     addProduct,
     updateProduct,
-    deleteProduct 
-  } = useProducts(selectedBusinessId);
+    deleteProduct
+  } = useProductsData();
 
-  // Dialog handlers
-  const openAddDialog = () => {
+  const handleOpenForm = () => {
     setEditingProduct(null);
-    setOpenDialog(true);
+    setIsFormOpen(true);
   };
 
-  const openEditDialog = (product: ProductService) => {
+  const handleCloseForm = () => {
+    setIsFormOpen(false);
+    setEditingProduct(null);
+  };
+
+  const handleEditProduct = (product: ProductService) => {
     setEditingProduct(product);
-    setOpenDialog(true);
+    setIsFormOpen(true);
   };
 
-  const handleSaveProduct = async (productData: NewProduct) => {
+  const handleSaveProduct = async (product: NewProduct) => {
     let success = false;
     
     if (editingProduct) {
-      success = await updateProduct(editingProduct.id, productData);
+      success = await updateProduct(editingProduct.id, product);
     } else {
-      success = await addProduct(productData);
+      success = await addProduct(product);
     }
     
     if (success) {
-      setOpenDialog(false);
-      setEditingProduct(null);
+      handleCloseForm();
+      return true;
     }
+    return false;
   };
 
-  if (businessesLoading && businesses.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-pulse-brand rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-      </div>
-    );
+  if (businesses.length === 0) {
+    return <NoBusinessState />;
   }
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <ProductsHeader />
+    <div className="space-y-6">
+      <ProductsHeader 
+        onAddClick={handleOpenForm}
+        selectedBusinessId={selectedBusinessId} 
+      />
 
-      {!hasBusinesses ? (
-        <NoBusinessState />
-      ) : (
-        <>
-          <BusinessSelector 
-            businesses={businesses}
-            selectedBusinessId={selectedBusinessId}
-            onBusinessChange={setSelectedBusinessId}
-            onAddProductClick={openAddDialog}
-          />
+      <ProductsContent
+        products={products}
+        loading={loading}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        sortField={sortField}
+        sortDirection={sortDirection}
+        onSort={handleSort}
+        onEdit={handleEditProduct}
+        onDelete={deleteProduct}
+        onAddClick={handleOpenForm}
+      />
 
-          {selectedBusinessId && (
-            <ProductsContent 
-              products={products}
-              loading={productsLoading}
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              sortField={sortField}
-              sortDirection={sortDirection}
-              onSort={handleSort}
-              onEdit={openEditDialog}
-              onDelete={deleteProduct}
-              onAddClick={openAddDialog}
-            />
-          )}
-
-          <ProductFormDialog 
-            open={openDialog}
-            onOpenChange={setOpenDialog}
-            editingProduct={editingProduct}
-            onSave={handleSaveProduct}
-          />
-        </>
-      )}
+      <ProductFormDialog
+        open={isFormOpen}
+        onClose={handleCloseForm}
+        onSave={handleSaveProduct}
+        product={editingProduct}
+      />
     </div>
   );
 };
