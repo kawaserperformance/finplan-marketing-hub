@@ -5,6 +5,7 @@ import businessReducer from './slices/businessSlice';
 import marketingReducer from './slices/marketingSlice';
 import syncReducer from './slices/syncSlice';
 import productsReducer from './slices/productsSlice';
+import breakEvenReducer from './slices/breakEvenSlice';
 
 export const store = configureStore({
   reducer: {
@@ -13,6 +14,7 @@ export const store = configureStore({
     marketing: marketingReducer,
     sync: syncReducer,
     products: productsReducer,
+    breakEven: breakEvenReducer,
   },
   // إضافة middleware إذا لزم الأمر
 });

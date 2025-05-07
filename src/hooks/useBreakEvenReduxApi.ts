@@ -7,19 +7,20 @@ import {
   clearBreakEvenErrors
 } from '@/store/slices/breakEvenSlice';
 import { toast } from 'sonner';
-import { BreakEvenData } from '@/types/breakEven';
+import { BreakEvenData, defaultBreakEvenData } from '@/types/breakEven';
 import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
 
 export const useBreakEvenReduxApi = (businessId: string) => {
   const dispatch = useAppDispatch();
   const { format: formatCurrency } = useCurrencyFormat();
   
-  // مسار الوصول المصحح لبيانات نقطة التعادل من متجر Redux
-  const { 
-    breakEvenData,
-    status, 
-    error 
-  } = useAppSelector(state => (state as any).breakEven);
+  // مسار الوصول المصحح لبيانات نقطة التعادل من متجر Redux مع التعامل مع حالة undefined
+  const breakEvenState = useAppSelector(state => state.breakEven);
+  
+  // استخراج القيم بطريقة آمنة مع قيم افتراضية
+  const breakEvenData = breakEvenState?.breakEvenData || null;
+  const status = breakEvenState?.status || 'idle';
+  const error = breakEvenState?.error || null;
 
   // جلب بيانات نقطة التعادل عند تغير معرف النشاط التجاري
   useEffect(() => {
@@ -69,9 +70,9 @@ export const useBreakEvenReduxApi = (businessId: string) => {
   };
 
   return {
-    breakEvenData,
+    breakEvenData: breakEvenData || defaultBreakEvenData,
     loading: status === 'loading',
-    saving: status === 'loading', // تصحيح: استخدام نوع البيانات المطابق للحالة
+    saving: status === 'loading',
     error,
     handleSave: handleSaveBreakEvenData,
     formatBreakEvenValue
