@@ -44,7 +44,8 @@ const MarketingContent = ({ selectedBusinessId }: MarketingContentProps) => {
   // Calculate market share impact (simplified example)
   const calculateMarketShareImpact = () => {
     const currentMarketShare = marketData?.market_share || 5;
-    const competitorsShare = marketData?.competitors_share || 40;
+    // Use default value for competitors share since the property doesn't exist in the type
+    const competitorsShare = 40; // Default value
     const marketingEffectiveness = (formData.budget / 10000) * 2; // Simple formula for example
     
     return {

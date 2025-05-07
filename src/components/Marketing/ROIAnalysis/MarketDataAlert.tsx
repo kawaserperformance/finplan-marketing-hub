@@ -10,15 +10,16 @@ interface MarketDataAlertProps {
     target_market?: string;
     competitors?: string;
   };
+  className?: string;
 }
 
-const MarketDataAlert = ({ marketData }: MarketDataAlertProps) => {
+const MarketDataAlert = ({ marketData, className }: MarketDataAlertProps) => {
   if (!marketData || (!marketData.market_size && !marketData.market_share)) {
     return null;
   }
   
   return (
-    <Alert className="mb-4 bg-blue-50">
+    <Alert className={`mb-4 bg-blue-50 ${className || ''}`}>
       <InfoIcon className="h-4 w-4" />
       <AlertTitle>معلومات السوق</AlertTitle>
       <AlertDescription className="text-sm">

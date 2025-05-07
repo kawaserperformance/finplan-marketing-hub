@@ -5,13 +5,14 @@ import { InfoIcon } from "lucide-react";
 
 interface MarketDataAlertProps {
   marketData: any;
+  className?: string;
 }
 
-const MarketDataAlert = ({ marketData }: MarketDataAlertProps) => {
+const MarketDataAlert = ({ marketData, className }: MarketDataAlertProps) => {
   if (!marketData) return null;
   
   return (
-    <Alert className="mb-4 bg-blue-50">
+    <Alert className={`mb-4 bg-blue-50 ${className || ''}`}>
       <InfoIcon className="h-4 w-4" />
       <AlertTitle>تكامل مع بيانات السوق</AlertTitle>
       <AlertDescription className="text-sm">
