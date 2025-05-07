@@ -79,9 +79,18 @@ export default {
         "slide-in-right": "slideInRight 0.3s ease-out",
         "slide-in-left": "slideInLeft 0.3s ease-out",
         "pulse-slow": "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        "slide-up": "slideUp 0.5s ease-out",
+        "pulse-brand": "pulseBrand 2s infinite",
+      },
+      boxShadow: {
+        'brand': '0 0 15px rgba(41, 228, 92, 0.3)',
+        'brand-sm': '0 0 10px rgba(41, 228, 92, 0.2)',
+        'brand-lg': '0 0 20px rgba(41, 228, 92, 0.4)',
+      },
+      backgroundImage: {
+        'gradient-brand': 'linear-gradient(to bottom right, #29e45c, #03062f)',
       },
     },
   },
   plugins: [require("tailwindcss-animate")],
 } satisfies Config;
-

@@ -1,16 +1,5 @@
 
-/* التنسيقات الأساسية */
-body {
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* دعم الانتقالات السلسة */
-.page-transition {
-  animation: fadeIn 0.3s ease-out;
-}
-
+/* التأثيرات الحركية الأساسية - Basic Animations */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -22,7 +11,17 @@ body {
   }
 }
 
-/* تأثيرات حركية إضافية */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes slideInRight {
   from {
     transform: translateX(100%);
@@ -50,6 +49,15 @@ body {
   }
 }
 
+/* تطبيق التأثيرات الحركية - Animation Classes */
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s ease-out;
+}
+
 .animate-slide-in-right {
   animation: slideInRight 0.3s ease-out;
 }
@@ -60,4 +68,95 @@ body {
 
 .animate-pulse-slow {
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* تأثيرات انتقالية - Transitions */
+.transition-standard {
+  transition: all 0.3s ease;
+}
+
+.transition-fast {
+  transition: all 0.15s ease;
+}
+
+.transition-slow {
+  transition: all 0.5s ease;
+}
+
+/* تأثيرات تفاعلية متقدمة - Advanced Interaction Effects */
+.hover-elevate {
+  transition: all 0.3s ease;
+}
+
+.hover-elevate:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.hover-grow {
+  transition: transform 0.3s ease;
+}
+
+.hover-grow:hover {
+  transform: scale(1.05);
+}
+
+/* تأثيرات خاصة بالعلامة التجارية - Brand-specific Effects */
+.hover-brand-glow {
+  transition: box-shadow 0.3s ease;
+}
+
+.hover-brand-glow:hover {
+  box-shadow: 0 0 15px rgba(41, 228, 92, 0.3);
+}
+
+.pulse-brand {
+  animation: pulseBrand 2s infinite;
+}
+
+@keyframes pulseBrand {
+  0% {
+    box-shadow: 0 0 0 0 rgba(41, 228, 92, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(41, 228, 92, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(41, 228, 92, 0);
+  }
+}
+
+/* تحسينات تجربة المستخدم - UX Improvements */
+.page-transition {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.content-load {
+  opacity: 0;
+  animation: contentLoad 0.5s ease-out forwards;
+  animation-delay: 0.2s;
+}
+
+@keyframes contentLoad {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* تأثيرات الصور - Image Effects */
+.image-scale {
+  overflow: hidden;
+}
+
+.image-scale img {
+  transition: transform 0.6s ease;
+}
+
+.image-scale:hover img {
+  transform: scale(1.05);
 }

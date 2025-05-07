@@ -49,7 +49,7 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        // إضافة ألوان العلامة التجارية بشكل مباشر
+        // ألوان العلامة التجارية بشكل مباشر
         brand: {
           green: "#29e45c",
           navy: "#03062f",
@@ -92,15 +92,36 @@ export default {
           "0%": { transform: "translateX(100%)" },
           "100%": { transform: "translateX(0)" }
         },
+        "slide-up": {
+          "0%": { 
+            opacity: 0,
+            transform: "translateY(20px)" 
+          },
+          "100%": { 
+            opacity: 1,
+            transform: "translateY(0)" 
+          }
+        },
+        "pulse-brand": {
+          "0%": { boxShadow: "0 0 0 0 rgba(41, 228, 92, 0.4)" },
+          "70%": { boxShadow: "0 0 0 10px rgba(41, 228, 92, 0)" },
+          "100%": { boxShadow: "0 0 0 0 rgba(41, 228, 92, 0)" }
+        }
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.3s ease-out",
         "slide-in-right": "slide-in-right 0.3s ease-out",
+        "slide-up": "slide-up 0.5s ease-out",
+        "pulse-brand": "pulse-brand 2s infinite"
+      },
+      boxShadow: {
+        'brand': '0 0 15px rgba(41, 228, 92, 0.3)',
+        'brand-sm': '0 0 10px rgba(41, 228, 92, 0.2)',
+        'brand-lg': '0 0 20px rgba(41, 228, 92, 0.4)',
       },
     },
   },
   plugins: [require("tailwindcss-animate")],
 }
-

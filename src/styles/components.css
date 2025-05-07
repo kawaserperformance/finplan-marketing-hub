@@ -1,5 +1,6 @@
 
 @layer components {
+  /* البطاقات - Cards */
   .card-standard {
     @apply rounded-lg border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md;
   }
@@ -12,14 +13,32 @@
     @apply card-standard flex flex-col space-y-4;
   }
   
+  .card-feature {
+    @apply card-standard hover:border-primary/50 transition-all duration-300;
+  }
+  
+  /* الأزرار - Buttons */
   .btn-primary {
-    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-colors px-4 py-2 rounded-md;
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-colors px-4 py-2 rounded-md font-medium;
   }
   
   .btn-secondary {
-    @apply bg-transparent border border-secondary text-secondary hover:bg-secondary hover:text-secondary-foreground transition-colors px-4 py-2 rounded-md;
+    @apply bg-transparent border border-secondary text-secondary hover:bg-secondary hover:text-secondary-foreground transition-colors px-4 py-2 rounded-md font-medium;
   }
   
+  .btn-ghost {
+    @apply bg-transparent hover:bg-muted/50 text-foreground transition-colors px-4 py-2 rounded-md;
+  }
+  
+  .btn-outline {
+    @apply bg-transparent border border-input hover:border-primary hover:text-primary transition-colors px-4 py-2 rounded-md;
+  }
+  
+  .btn-danger {
+    @apply bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors px-4 py-2 rounded-md font-medium;
+  }
+  
+  /* أحجام الأزرار - Button Sizes */
   .btn-lg {
     @apply px-6 py-3 text-lg;
   }
@@ -28,8 +47,47 @@
     @apply px-3 py-1.5 text-sm;
   }
   
-  /* تأثيرات التفاعل */
+  .btn-xs {
+    @apply px-2 py-1 text-xs;
+  }
+  
+  /* حاويات العناصر - Containers */
+  .container-page {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+  
+  .container-card {
+    @apply bg-card rounded-lg border border-border p-6 shadow-sm;
+  }
+  
+  /* تأثيرات التفاعل - Interaction Effects */
   .hover-scale {
     @apply transition-transform duration-200 hover:scale-105;
+  }
+  
+  .hover-lift {
+    @apply transition-all duration-200 hover:-translate-y-1 hover:shadow-md;
+  }
+  
+  .hover-glow {
+    @apply transition-all duration-300 hover:shadow-[0_0_15px_rgba(41,228,92,0.3)];
+  }
+  
+  /* قسم الرأس - Header Sections */
+  .section-header {
+    @apply mb-8 space-y-2;
+  }
+  
+  .section-title {
+    @apply text-2xl font-bold md:text-3xl;
+  }
+  
+  .section-description {
+    @apply text-muted-foreground max-w-3xl;
+  }
+  
+  /* عناصر الإدخال - Form Inputs */
+  .input-standard {
+    @apply w-full rounded-md border border-input bg-background px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50;
   }
 }
