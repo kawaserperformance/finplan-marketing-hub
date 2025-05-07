@@ -120,6 +120,7 @@ export const useCompetitorAnalysis = (businessId: string) => {
     } catch (error: any) {
       console.error('Error saving competitor analysis:', error);
       toast.error(`خطأ في حفظ بيانات تحليل المنافسين: ${error.message}`);
+      throw error; // Re-throw the error so the component can handle it
     } finally {
       setSaving(false);
     }

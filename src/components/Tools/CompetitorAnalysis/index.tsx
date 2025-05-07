@@ -74,20 +74,19 @@ const CompetitorAnalysis = () => {
       
       setCompetitors([...competitors, newCompetitor]);
       
-      // Save all competitors
-      const result = await saveCompetitorAnalysis();
-
-      if (result) {
-        setCompetitorData({
-          name: '',
-          pricing: 0,
-          quality: 0,
-          marketing: 0,
-          innovation: 0,
-          customerService: 0
-        });
-        toast.success('تم حفظ بيانات المنافس بنجاح');
-      }
+      // Save all competitors - don't check return value, just await the promise
+      await saveCompetitorAnalysis();
+      
+      // Reset form after successful save
+      setCompetitorData({
+        name: '',
+        pricing: 0,
+        quality: 0,
+        marketing: 0,
+        innovation: 0,
+        customerService: 0
+      });
+      toast.success('تم حفظ بيانات المنافس بنجاح');
     } catch (err) {
       console.error('حدث خطأ أثناء حفظ بيانات المنافس:', err);
       toast.error('فشل حفظ بيانات المنافس');
@@ -103,7 +102,11 @@ const CompetitorAnalysis = () => {
   }
 
   // Map to simplified business type for BusinessSelector
-  const businessOptions = businesses.map(b => ({ id: b.id, name: b.name }));
+  const businessOptions = businesses.map(b => ({ 
+    id: b.id, 
+    name: b.name,
+    user_id: b.user_id // Add the required user_id property
+  }));
 
   return (
     <Card className="border shadow-sm">

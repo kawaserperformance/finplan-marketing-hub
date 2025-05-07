@@ -6,10 +6,10 @@ import { Business } from "@/types/business";
 interface BusinessSelectorProps {
   businesses: Business[];
   selectedBusinessId: string;
-  handleBusinessChange: (businessId: string) => void;
+  onSelectBusiness: (businessId: string) => void;
 }
 
-const BusinessSelector = ({ businesses, selectedBusinessId, handleBusinessChange }: BusinessSelectorProps) => {
+const BusinessSelector = ({ businesses, selectedBusinessId, onSelectBusiness }: BusinessSelectorProps) => {
   if (businesses.length <= 1) {
     return null;
   }
@@ -21,7 +21,7 @@ const BusinessSelector = ({ businesses, selectedBusinessId, handleBusinessChange
         id="business-selector"
         className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm mt-1"
         value={selectedBusinessId}
-        onChange={(e) => handleBusinessChange(e.target.value)}
+        onChange={(e) => onSelectBusiness(e.target.value)}
       >
         {businesses.map(business => (
           <option key={business.id} value={business.id}>
