@@ -1,3 +1,4 @@
+
 import React, { Suspense, lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -19,7 +20,6 @@ const Products = lazy(() => import("@/pages/Dashboard/Products"));
 const Market = lazy(() => import("@/pages/Dashboard/Market"));
 const Financial = lazy(() => import("@/pages/Dashboard/Financial"));
 const Marketing = lazy(() => import("@/pages/Dashboard/Marketing"));
-const Parameters = lazy(() => import("@/pages/Dashboard/Parameters"));
 const ParameterAnalytics = lazy(() => import("@/pages/Dashboard/ParameterAnalytics"));
 const BreakEvenAnalysis = lazy(() => import("@/pages/Dashboard/BreakEvenAnalysis"));
 const Settings = lazy(() => import("@/pages/Dashboard/Settings"));
@@ -84,11 +84,6 @@ const AppRoutes = () => {
               <Route path="marketing" element={
                 <Suspense fallback={<PageLoading />}>
                   <Marketing />
-                </Suspense>
-              } />
-              <Route path="parameters" element={
-                <Suspense fallback={<PageLoading />}>
-                  <Parameters />
                 </Suspense>
               } />
               <Route path="parameter-analytics" element={
