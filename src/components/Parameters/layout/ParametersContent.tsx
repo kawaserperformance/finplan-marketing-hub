@@ -1,11 +1,11 @@
 
 import React from 'react';
 import { useParameters } from '@/contexts/ParametersContext';
-import { ParametersHeader } from './ParametersHeader';
-import { ParametersTabs } from './ParametersTabs';
+import ParametersHeader from './ParametersHeader';
+import ParametersTabs from './ParametersTabs';
 import SaveParametersCard from './SaveParametersCard';
-import { ParametersLoadingState } from './ParametersLoadingState';
-import { NoBusinessesState } from './NoBusinessesState';
+import ParametersLoadingState from './ParametersLoadingState';
+import NoBusinessesState from './NoBusinessesState';
 import BasicParametersTab from '../tabs/BasicParametersTab';
 import MarketingParametersTab from '../tabs/MarketingParametersTab';
 
