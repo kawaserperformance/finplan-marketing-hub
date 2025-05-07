@@ -6,8 +6,8 @@ import BarChartComponent from './Charts/ChartTypes/BarChartComponent';
 import AreaChartComponent from './Charts/ChartTypes/AreaChartComponent';
 import { PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { translateKey } from './Charts/chartUtils';
-import { ChartHeader } from './Charts/ChartHeader';
-import { ChartPeriodSelector } from './Charts/ChartPeriodSelector';
+import ChartHeader from './Charts/ChartHeader';
+import ChartPeriodSelector from './Charts/ChartPeriodSelector';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export type ReportPeriod = 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
@@ -24,6 +24,7 @@ export interface FinancialReportsChartProps {
   allowPeriodToggle?: boolean;
   height?: number | string;
   className?: string;
+  legendLabels?: Record<string, string>;
 }
 
 export const FinancialReportsChart = ({
@@ -36,7 +37,8 @@ export const FinancialReportsChart = ({
   yAxisLabel = '',
   allowPeriodToggle = true,
   height = 350,
-  className = ''
+  className = '',
+  legendLabels = {}
 }: FinancialReportsChartProps) => {
   const [period, setPeriod] = useState<ReportPeriod>('monthly');
   const isMobile = useIsMobile();
@@ -90,10 +92,10 @@ export const FinancialReportsChart = ({
         );
       case 'pie':
         // تكييف البيانات للرسم البياني الدائري
-        const pieData = dataKeys.map((key, index) => {
-          const sum = data.reduce((acc, curr) => acc + curr[key], 0);
-          return { name: translateKey(key), value: sum, color: colors[index % colors.length] };
-        });
+        const pieData = data.map((item) => ({
+          name: item.name,
+          value: item.value || Object.values(item)[1]
+        }));
         
         return (
           <ResponsiveContainer width="100%" height="100%">
@@ -110,7 +112,7 @@ export const FinancialReportsChart = ({
                 dataKey="value"
               >
                 {pieData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
+                  <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
                 ))}
               </Pie>
               <Tooltip 
@@ -146,7 +148,7 @@ export const FinancialReportsChart = ({
               {dataKeys.map((key, index) => (
                 <Radar
                   key={key}
-                  name={translateKey(key)}
+                  name={legendLabels[key] || translateKey(key)}
                   dataKey={key}
                   stroke={colors[index % colors.length]}
                   fill={colors[index % colors.length]}
@@ -170,11 +172,11 @@ export const FinancialReportsChart = ({
   return (
     <Card className={`overflow-hidden ${className}`}>
       <CardHeader className="pb-3">
-        <ChartHeader title={title} />
+        <ChartHeader title={title} type={type as any} />
         {description && <CardDescription>{description}</CardDescription>}
         {allowPeriodToggle && (
           <div className="mt-2">
-            <ChartPeriodSelector period={period} setPeriod={setPeriod} />
+            <ChartPeriodSelector period={period} onPeriodChange={setPeriod} />
           </div>
         )}
       </CardHeader>
@@ -186,3 +188,5 @@ export const FinancialReportsChart = ({
     </Card>
   );
 };
+
+export default FinancialReportsChart;

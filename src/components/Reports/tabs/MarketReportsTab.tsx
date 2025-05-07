@@ -1,6 +1,6 @@
 
 import React from 'react';
-import FinancialReportsChart from '@/components/Financial/FinancialReportsChart';
+import { FinancialReportsChart } from '@/components/Financial/FinancialReportsChart';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { TrendingUp, UserCheck, Award } from "lucide-react";
 
@@ -107,3 +107,5 @@ export const MarketReportsTab = ({ marketShareData }: MarketReportsTabProps) => 
     </div>
   );
 };
+
+export default MarketReportsTab;

@@ -2,7 +2,11 @@
 import React from "react";
 import { FinancialReportsChart } from "@/components/Financial/FinancialReportsChart";
 
-const FinancialReportsTab = () => {
+interface FinancialReportsTabProps {
+  cashFlowData: any[];
+}
+
+const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cashFlowData }) => {
   // بيانات تجريبية للرسوم البيانية
   const financialData = [
     { name: "يناير", إيرادات: 120000, تكاليف: 90000, أرباح: 30000 },

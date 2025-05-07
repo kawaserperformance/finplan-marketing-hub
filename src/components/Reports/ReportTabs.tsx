@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MarketingExportOptions from '@/components/Marketing/MarketingExportOptions';
-import { FinancialReportsTab } from './tabs/FinancialReportsTab';
+import FinancialReportsTab from './tabs/FinancialReportsTab';
 import { MarketingReportsTab } from './tabs/MarketingReportsTab';
 import { MarketReportsTab } from './tabs/MarketReportsTab';
 

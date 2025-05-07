@@ -1,5 +1,5 @@
 
-import FinancialReportsChart from '@/components/Financial/FinancialReportsChart';
+import { FinancialReportsChart } from '@/components/Financial/FinancialReportsChart';
 
 interface MarketingReportsTabProps {
   channelPerformanceData: any[];
@@ -37,3 +37,5 @@ export const MarketingReportsTab = ({ channelPerformanceData }: MarketingReports
     </>
   );
 };
+
+export default MarketingReportsTab;

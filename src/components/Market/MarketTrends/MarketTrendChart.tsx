@@ -29,13 +29,14 @@ export const MarketTrendChart = ({ data, isLoading, error }: MarketTrendChartPro
   const tickInterval = getOptimalInterval(data);
 
   // التهيئة للرسوم البيانية
-  const formatYAxis = (value: number) => {
-    if (value >= 1000000) {
-      return `${(value / 1000000).toFixed(1)} مليون`;
-    } else if (value >= 1000) {
-      return `${(value / 1000).toFixed(0)}ألف`;
+  const formatYAxis = (value: any): string => {
+    const numValue = Number(value);
+    if (numValue >= 1000000) {
+      return `${(numValue / 1000000).toFixed(1)} مليون`;
+    } else if (numValue >= 1000) {
+      return `${(numValue / 1000).toFixed(0)}ألف`;
     }
-    return value;
+    return String(value);
   };
 
   // تخصيص ألوان القطاعات
@@ -161,3 +162,5 @@ export const MarketTrendChart = ({ data, isLoading, error }: MarketTrendChartPro
     </ChartTabs>
   );
 };
+
+export default MarketTrendChart;
