@@ -48,7 +48,6 @@ export const useBusinessParametersSave = () => {
           throw error;
         }
         console.log("Parameters updated successfully:", businessParams.id);
-        toast.success('تم تحديث معلمات النشاط التجاري بنجاح');
       } else {
         // Create new parameters
         const { data, error } = await createNewParameters(selectedBusinessId, formData);
@@ -57,7 +56,6 @@ export const useBusinessParametersSave = () => {
           throw error;
         }
         console.log("Parameters created successfully:", data);
-        toast.success('تم حفظ معلمات النشاط التجاري بنجاح');
       }
       return true;
     } catch (error: any) {

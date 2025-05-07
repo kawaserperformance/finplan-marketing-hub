@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from "sonner";
 import { validateField, validateFunnelTotal, validateAllFields } from '@/utils/parameterValidation';
+import { BusinessParametersFormData, ValidationErrors } from '@/components/Parameters/types';
 
 export interface BusinessParameters {
   id: string;
@@ -18,32 +19,7 @@ export interface BusinessParameters {
   bofu_percentage: number | null;
 }
 
-export interface BusinessParametersFormData {
-  monthly_units: number;
-  unit_direct_cost: number;
-  monthly_fixed_cost: number;
-  profit_margin_percentage: number;
-  variable_cost_percentage: number;
-  initial_investment: number;
-  tofu_percentage: number;
-  mofu_percentage: number;
-  bofu_percentage: number;
-}
-
-export interface ValidationErrors {
-  monthly_units?: string;
-  unit_direct_cost?: string;
-  monthly_fixed_cost?: string;
-  profit_margin_percentage?: string;
-  variable_cost_percentage?: string;
-  initial_investment?: string;
-  tofu_percentage?: string;
-  mofu_percentage?: string;
-  bofu_percentage?: string;
-  funnelTotal?: string;
-}
-
-export const defaultFormData = {
+export const defaultFormData: BusinessParametersFormData = {
   monthly_units: 0,
   unit_direct_cost: 0,
   monthly_fixed_cost: 0,
@@ -148,10 +124,12 @@ export const useBusinessParametersForm = (selectedBusinessId: string) => {
   return {
     businessParams,
     formData,
-    setFormData: (newData: BusinessParametersFormData) => setFormData(newData),
+    setFormData,
     updateFormData,
     loading,
     errors,
     validateAll,
   };
 };
+
+export type { BusinessParameters, BusinessParametersFormData, ValidationErrors };

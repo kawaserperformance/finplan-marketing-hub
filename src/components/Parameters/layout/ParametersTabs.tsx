@@ -7,7 +7,6 @@ import { useParameters } from "@/contexts/ParametersContext";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Calculator, Settings, TrendingUp } from "lucide-react";
 
-// تحميل المكونات بشكل كسول
 const BasicParametersTab = lazy(() => import("@/components/Parameters/tabs/BasicParametersTab"));
 const MarketingParametersTab = lazy(() => import("@/components/Parameters/tabs/MarketingParametersTab"));
 

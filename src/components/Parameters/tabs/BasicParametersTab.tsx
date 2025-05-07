@@ -10,9 +10,15 @@ import { Button } from "@/components/ui/button";
 import { BarChart3, TrendingUp, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import BasicParametersCharts from "./BasicParametersCharts";
 
 const BasicParametersTab: React.FC = () => {
   const { formData, errors, setFormData, updateFormData, activeTab } = useParameters();
+
+  // Check if we have enough data to show charts
+  const hasChartData = formData.monthly_units > 0 && 
+                        formData.unit_direct_cost > 0 && 
+                        formData.monthly_fixed_cost > 0;
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -46,6 +52,7 @@ const BasicParametersTab: React.FC = () => {
         </div>
       </div>
 
+      {/* تحليلات المعلمات */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <Card className="p-6 shadow-sm hover:shadow-md transition-all bg-gradient-to-br from-background to-muted/10">
@@ -61,10 +68,20 @@ const BasicParametersTab: React.FC = () => {
                 </Button>
               </Link>
             </div>
-            <p className="text-muted-foreground mb-4">تحليل البيانات المالية يساعد على اتخاذ قرارات أفضل للنشاط التجاري.</p>
-            <div className="bg-muted/20 rounded-md p-4 text-center">
-              <span className="text-sm">لعرض تحليلات متقدمة، قم بإدخال المعلمات الأساسية أولاً</span>
-            </div>
+            
+            {hasChartData ? (
+              <BasicParametersCharts 
+                monthlyUnits={formData.monthly_units}
+                unitDirectCost={formData.unit_direct_cost}
+                monthlyFixedCost={formData.monthly_fixed_cost}
+                profitMarginPercentage={formData.profit_margin_percentage}
+                variableCostPercentage={formData.variable_cost_percentage}
+              />
+            ) : (
+              <div className="bg-muted/20 rounded-md p-4 text-center">
+                <span className="text-sm">لعرض تحليلات متقدمة، قم بإدخال المعلمات الأساسية أولاً</span>
+              </div>
+            )}
           </Card>
           
           <Card className="p-6 shadow-sm hover:shadow-md transition-all bg-gradient-to-br from-background to-muted/10">
@@ -80,10 +97,16 @@ const BasicParametersTab: React.FC = () => {
                 </Button>
               </Link>
             </div>
-            <p className="text-muted-foreground mb-4">حساب الوقت اللازم لاسترداد الاستثمار الأولي.</p>
-            <div className="bg-muted/20 rounded-md p-4 text-center">
-              <span className="text-sm">أدخل قيمة الاستثمار الأولي لحساب فترة الاسترداد</span>
-            </div>
+            
+            {formData.initial_investment > 0 && hasChartData ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Chart */}
+              </div>
+            ) : (
+              <div className="bg-muted/20 rounded-md p-4 text-center">
+                <span className="text-sm">أدخل قيمة الاستثمار الأولي لحساب فترة الاسترداد</span>
+              </div>
+            )}
           </Card>
         </div>
 

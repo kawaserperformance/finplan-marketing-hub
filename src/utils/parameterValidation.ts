@@ -1,5 +1,5 @@
 
-import { BusinessParametersFormData, ValidationErrors } from "@/hooks/useBusinessParametersForm";
+import { BusinessParametersFormData, ValidationErrors } from "@/components/Parameters/types";
 
 // التحقق من صحة حقل واحد
 export const validateField = (field: string, value: number): string | undefined => {

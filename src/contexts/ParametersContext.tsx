@@ -1,5 +1,6 @@
+
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { BusinessParametersFormData, ValidationErrors, defaultFormData } from '@/hooks/useBusinessParametersForm';
+import { BusinessParametersFormData, ValidationErrors } from '@/components/Parameters/types';
 import { useBusinessParameters } from '@/hooks/useBusinessParameters';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -25,6 +26,18 @@ interface ParametersContextType {
   handleSave: () => Promise<void>;
 }
 
+const defaultFormData: BusinessParametersFormData = {
+  monthly_units: 0,
+  unit_direct_cost: 0,
+  monthly_fixed_cost: 0,
+  profit_margin_percentage: 0,
+  variable_cost_percentage: 0,
+  initial_investment: 0,
+  tofu_percentage: 40,
+  mofu_percentage: 30,
+  bofu_percentage: 30,
+};
+
 const ParametersContext = createContext<ParametersContextType | undefined>(undefined);
 
 export const ParametersProvider = ({ children }: { children: ReactNode }) => {
@@ -40,6 +53,7 @@ export const ParametersProvider = ({ children }: { children: ReactNode }) => {
     saving,
     businesses,
     selectedBusinessId,
+    businessParams,
     formData,
     errors,
     setSelectedBusinessId,
@@ -66,7 +80,7 @@ export const ParametersProvider = ({ children }: { children: ReactNode }) => {
     if (!hasErrors && selectedBusinessId && hasUnsavedChanges) {
       const timer = setTimeout(() => {
         handleAutoSave();
-      }, 2000); // Increased to 2 seconds (2000ms) from 50ms
+      }, 2000); // 2 seconds delay for auto-saving
       
       setAutoSaveTimer(timer);
     }
@@ -106,9 +120,7 @@ export const ParametersProvider = ({ children }: { children: ReactNode }) => {
       }
     } catch (error) {
       console.error("Failed to auto-save parameters:", error);
-      // Show error toast for auto-save failures
       toast.error("فشل الحفظ التلقائي للمعلمات");
-      // Keep the unsavedChanges flag true since save failed
       setHasUnsavedChanges(true);
     }
   };

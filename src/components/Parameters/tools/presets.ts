@@ -7,111 +7,104 @@ export interface ParameterPreset {
   params: Partial<BusinessParametersFormData>;
 }
 
-/**
- * Basic parameter presets for business fundamentals
- */
+// أمثلة جاهزة للمعلمات الأساسية
 export const basicPresets: ParameterPreset[] = [
   {
-    name: "مبتدئ - هامش ربح منخفض",
-    description: "نموذج عمل بهامش ربح منخفض وحجم مبيعات مرتفع",
+    name: 'مشروع تجاري صغير',
+    description: 'نموذج لمشروع تجاري صغير بتكاليف منخفضة',
     params: {
-      profit_margin_percentage: 15,
-      variable_cost_percentage: 5,
-      monthly_units: 500
-    }
-  },
-  {
-    name: "متوسط - متوازن",
-    description: "توازن بين هامش الربح وحجم المبيعات",
-    params: {
+      monthly_units: 100,
+      unit_direct_cost: 50,
+      monthly_fixed_cost: 5000,
       profit_margin_percentage: 30,
-      variable_cost_percentage: 10,
-      monthly_units: 250
+      variable_cost_percentage: 15,
+      initial_investment: 30000,
     }
   },
   {
-    name: "متقدم - هامش ربح مرتفع",
-    description: "نموذج عمل بهامش ربح مرتفع وحجم مبيعات منخفض",
+    name: 'مشروع متوسط',
+    description: 'نموذج لمشروع متوسط الحجم',
     params: {
+      monthly_units: 500,
+      unit_direct_cost: 80,
+      monthly_fixed_cost: 20000,
+      profit_margin_percentage: 40,
+      variable_cost_percentage: 20,
+      initial_investment: 100000,
+    }
+  },
+  {
+    name: 'مشروع كبير',
+    description: 'نموذج لمشروع كبير بهامش ربح عالي',
+    params: {
+      monthly_units: 1000,
+      unit_direct_cost: 120,
+      monthly_fixed_cost: 50000,
       profit_margin_percentage: 50,
-      variable_cost_percentage: 15,
-      monthly_units: 100
+      variable_cost_percentage: 25,
+      initial_investment: 300000,
     }
   }
 ];
 
-/**
- * Marketing funnel distribution presets
- */
+// أمثلة جاهزة لمعلمات التسويق
 export const marketingPresets: ParameterPreset[] = [
   {
-    name: "عمل جديد - بناء الوعي",
-    description: "تركيز على بناء الوعي بالعلامة التجارية",
+    name: 'نموذج متوازن',
+    description: 'توزيع متوازن للقمع التسويقي',
+    params: {
+      tofu_percentage: 40,
+      mofu_percentage: 30,
+      bofu_percentage: 30,
+    }
+  },
+  {
+    name: 'نموذج الوعي بالعلامة التجارية',
+    description: 'تركيز على الوعي بالعلامة التجارية',
     params: {
       tofu_percentage: 60,
-      mofu_percentage: 30,
-      bofu_percentage: 10
+      mofu_percentage: 25,
+      bofu_percentage: 15,
     }
   },
   {
-    name: "عمل متوسط - تنمية العلاقات",
-    description: "تركيز على تنمية العلاقات مع العملاء المحتملين",
+    name: 'نموذج المبيعات الفوري',
+    description: 'تركيز على التحويلات والمبيعات',
     params: {
-      tofu_percentage: 30,
-      mofu_percentage: 50,
-      bofu_percentage: 20
-    }
-  },
-  {
-    name: "عمل ناضج - تحويل العملاء",
-    description: "تركيز على تحويل العملاء المحتملين إلى عملاء فعليين",
-    params: {
-      tofu_percentage: 20,
-      mofu_percentage: 30,
-      bofu_percentage: 50
+      tofu_percentage: 25,
+      mofu_percentage: 25,
+      bofu_percentage: 50,
     }
   }
 ];
 
 /**
- * Apply a business growth simulation to form data
- * @param formData Current business parameters
- * @param activeTab Current active tab (basic or marketing)
- * @returns Updated form data with growth simulation applied
+ * تطبيق سيناريو نمو على البيانات
  */
-export const applyGrowthSimulation = (
-  formData: BusinessParametersFormData,
-  activeTab: string
-): BusinessParametersFormData => {
-  if (activeTab === "basic") {
+export const applyGrowthSimulation = (formData: BusinessParametersFormData, activeTab: string): BusinessParametersFormData => {
+  if (activeTab === 'basic') {
     return {
       ...formData,
-      monthly_units: Math.round(formData.monthly_units * 1.2), // 20% growth in units sold
-      unit_direct_cost: Math.round(formData.unit_direct_cost * 0.9), // 10% reduction in costs due to scale
-      profit_margin_percentage: Math.min(50, formData.profit_margin_percentage + 5) // 5% increase in margin
+      monthly_units: formData.monthly_units * 1.5,
+      monthly_fixed_cost: formData.monthly_fixed_cost * 1.2,
+      profit_margin_percentage: Math.min(formData.profit_margin_percentage * 1.1, 70),
     };
   } else {
-    // For marketing, shift focus more towards bottom of funnel as business matures
+    // Marketing tab simulation
     return {
       ...formData,
-      tofu_percentage: Math.max(20, formData.tofu_percentage - 10),
-      mofu_percentage: formData.mofu_percentage,
-      bofu_percentage: Math.min(60, formData.bofu_percentage + 10)
+      tofu_percentage: 50,
+      mofu_percentage: 30,
+      bofu_percentage: 20,
     };
   }
 };
 
 /**
- * Reset form data to default values based on active tab
- * @param formData Current form data
- * @param activeTab Current active tab
- * @returns Form data with reset values for the active tab
+ * إعادة تعيين المعلمات إلى القيم الافتراضية
  */
-export const getResetValues = (
-  formData: BusinessParametersFormData,
-  activeTab: string
-): BusinessParametersFormData => {
-  if (activeTab === "basic") {
+export const getResetValues = (formData: BusinessParametersFormData, activeTab: string): BusinessParametersFormData => {
+  if (activeTab === 'basic') {
     return {
       ...formData,
       monthly_units: 0,
@@ -122,6 +115,7 @@ export const getResetValues = (
       initial_investment: 0,
     };
   } else {
+    // Marketing tab reset
     return {
       ...formData,
       tofu_percentage: 40,
