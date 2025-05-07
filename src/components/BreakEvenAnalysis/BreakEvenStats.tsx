@@ -1,110 +1,129 @@
 
 import React from 'react';
-import { useBreakEven } from '@/contexts/BreakEvenContext';
-import { Card } from '@/components/ui/card';
-import { ArrowDown, ArrowUp, BarChart3, DollarSign, LineChart } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ArrowDown, ArrowUp, BarChart3, DollarSign } from 'lucide-react';
+import { BreakEvenData } from '@/types/breakEven';
 
-export const BreakEvenStats = () => {
-  const { 
-    breakEvenPoint, 
-    breakEvenRevenue, 
-    contributionMargin, 
-    contributionMarginRatio,
-    safetyMargin,
-    currentProfit,
-    breakEvenData
-  } = useBreakEven();
+interface BreakEvenStatsProps {
+  breakEvenPoint: number;
+  breakEvenRevenue: number;
+  breakEvenData: BreakEvenData;
+  formatCurrency: (value: number) => string;
+}
 
+export const BreakEvenStats: React.FC<BreakEvenStatsProps> = ({
+  breakEvenPoint,
+  breakEvenRevenue,
+  breakEvenData,
+  formatCurrency
+}) => {
   const isProfitable = breakEvenData.monthlySales > breakEvenPoint;
+  
+  // حساب هامش المساهمة
+  const contributionMargin = breakEvenData.unitPrice - breakEvenData.unitVariableCost;
+  
+  // حساب نسبة هامش المساهمة
+  const contributionMarginRatio = breakEvenData.unitPrice > 0
+    ? (contributionMargin / breakEvenData.unitPrice) * 100
+    : 0;
+  
+  // حساب هامش الأمان
+  const safetyMargin = breakEvenData.monthlySales > 0 && breakEvenPoint > 0
+    ? (1 - (breakEvenPoint / breakEvenData.monthlySales)) * 100
+    : 0;
+  
+  // حساب الربح الحالي
+  const currentProfit = (breakEvenData.monthlySales * breakEvenData.unitPrice) - 
+    (breakEvenData.fixedCosts + (breakEvenData.monthlySales * breakEvenData.unitVariableCost));
 
   return (
-    <>
-      <Card className="p-4 col-span-1 md:col-span-1 bg-muted/10 hover:bg-muted/20 transition-colors">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-medium flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-primary" />
-            نقطة التعادل
-          </h3>
-          {isProfitable ? (
-            <span className="text-green-600 text-sm flex items-center">
-              <ArrowUp className="h-4 w-4 me-1" />
-              متجاوزة
-            </span>
-          ) : (
-            <span className="text-red-600 text-sm flex items-center">
-              <ArrowDown className="h-4 w-4 me-1" />
-              غير متحققة
-            </span>
-          )}
-        </div>
-        <div className="space-y-3">
-          <div>
-            <p className="text-sm text-muted-foreground">عدد الوحدات:</p>
-            <p className="text-2xl font-bold text-primary">{breakEvenPoint.toLocaleString()} وحدة</p>
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <BarChart3 className="h-5 w-5 text-primary" />
+          ملخص نقطة التعادل
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="p-4 bg-muted/30 rounded-lg border border-muted">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="font-medium">نقطة التعادل</h3>
+            {isProfitable ? (
+              <span className="text-green-600 text-sm flex items-center">
+                <ArrowUp className="h-4 w-4 me-1" />
+                متجاوزة
+              </span>
+            ) : (
+              <span className="text-red-600 text-sm flex items-center">
+                <ArrowDown className="h-4 w-4 me-1" />
+                غير متحققة
+              </span>
+            )}
           </div>
-          <div>
-            <p className="text-sm text-muted-foreground">الإيرادات عند نقطة التعادل:</p>
-            <p className="text-2xl font-bold text-primary">{breakEvenRevenue.toLocaleString()} ريال</p>
-          </div>
-          {safetyMargin > 0 && (
-            <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded-md text-sm">
-              <p>
-                لديك هامش أمان بنسبة{' '}
-                <span className="font-bold text-green-600 dark:text-green-400">{safetyMargin.toFixed(1)}%</span>
-              </p>
+          
+          <div className="space-y-3">
+            <div>
+              <p className="text-sm text-muted-foreground">عدد الوحدات:</p>
+              <p className="text-2xl font-bold text-primary">{breakEvenPoint.toLocaleString()} وحدة</p>
             </div>
-          )}
+            
+            <div>
+              <p className="text-sm text-muted-foreground">الإيرادات عند نقطة التعادل:</p>
+              <p className="text-xl font-bold text-primary">{formatCurrency(breakEvenRevenue)}</p>
+            </div>
+            
+            <div className="h-2 w-full bg-muted rounded-full mt-2">
+              <div 
+                className={`h-2 rounded-full ${isProfitable ? 'bg-green-600' : 'bg-red-600'}`}
+                style={{ 
+                  width: isProfitable 
+                    ? `${Math.min(100, (breakEvenData.monthlySales / breakEvenPoint) * 100)}%`
+                    : `${Math.min(100, (breakEvenPoint ? (breakEvenData.monthlySales / breakEvenPoint) * 100 : 0))}%`
+                }}
+              />
+            </div>
+            
+            <p className="text-xs text-muted-foreground">
+              {isProfitable
+                ? `أنت تبيع ${(breakEvenData.monthlySales - breakEvenPoint).toLocaleString()} وحدة فوق نقطة التعادل (${((breakEvenData.monthlySales / breakEvenPoint - 1) * 100).toFixed(0)}% زيادة)`
+                : `تحتاج إلى بيع ${(breakEvenPoint - breakEvenData.monthlySales).toLocaleString()} وحدة إضافية للوصول إلى نقطة التعادل`
+              }
+            </p>
+          </div>
         </div>
-      </Card>
-
-      <Card className="p-4 col-span-1 md:col-span-2 bg-muted/10 hover:bg-muted/20 transition-colors">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-medium flex items-center gap-2">
-            <LineChart className="h-5 w-5 text-primary" />
-            معلومات إضافية
-          </h3>
-          {currentProfit > 0 ? (
-            <span className="text-green-600 flex items-center text-sm">
-              <DollarSign className="h-4 w-4" />
-              {currentProfit.toLocaleString()} ريال ربح
-            </span>
-          ) : currentProfit < 0 ? (
-            <span className="text-red-600 flex items-center text-sm">
-              <DollarSign className="h-4 w-4" />
-              {Math.abs(currentProfit).toLocaleString()} ريال خسارة
-            </span>
-          ) : (
-            <span className="text-amber-600 flex items-center text-sm">
-              لا ربح ولا خسارة
-            </span>
-          )}
-        </div>
-        <div className="grid grid-cols-2 gap-4">
+        
+        <div className="space-y-4">
           <div>
             <p className="text-sm text-muted-foreground">هامش المساهمة للوحدة:</p>
-            <p className="text-xl font-bold text-primary">{contributionMargin.toLocaleString()} ريال</p>
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground">نسبة هامش المساهمة:</p>
-            <p className="text-xl font-bold text-primary">{contributionMarginRatio.toFixed(1)}%</p>
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground">نسبة التكاليف المتغيرة للوحدة:</p>
-            <p className="text-xl font-bold text-primary">
-              {((contributionMarginRatio > 0) ? 100 - contributionMarginRatio : 0).toFixed(1)}%
+            <p className="text-lg font-bold">{formatCurrency(contributionMargin)}</p>
+            <p className="text-xs text-muted-foreground">
+              {`${contributionMarginRatio.toFixed(1)}% من سعر البيع`}
             </p>
           </div>
+          
           <div>
-            <p className="text-sm text-muted-foreground">المبيعات الشهرية الحالية:</p>
-            <p className="text-xl font-bold text-primary">{breakEvenData.monthlySales.toLocaleString()} وحدة</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              {breakEvenData.monthlySales > breakEvenPoint
-                ? `أعلى من نقطة التعادل بـ ${(breakEvenData.monthlySales - breakEvenPoint).toLocaleString()} وحدة`
-                : `أقل من نقطة التعادل بـ ${(breakEvenPoint - breakEvenData.monthlySales).toLocaleString()} وحدة`}
+            <p className="text-sm text-muted-foreground">هامش الأمان:</p>
+            <p className="text-lg font-bold">
+              {isProfitable ? `${safetyMargin.toFixed(1)}%` : '0%'}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {isProfitable 
+                ? 'نسبة الانخفاض الممكن في المبيعات قبل الوصول إلى نقطة التعادل'
+                : 'لا يوجد هامش أمان حالياً'}
+            </p>
+          </div>
+          
+          <div>
+            <p className="text-sm text-muted-foreground">الربح/الخسارة الشهرية:</p>
+            <p className={`text-lg font-bold ${currentProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+              {currentProfit >= 0 
+                ? formatCurrency(currentProfit)
+                : `-${formatCurrency(Math.abs(currentProfit))}`
+              }
             </p>
           </div>
         </div>
-      </Card>
-    </>
+      </CardContent>
+    </Card>
   );
 };

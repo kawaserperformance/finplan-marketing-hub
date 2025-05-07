@@ -1,55 +1,48 @@
 
-import axios from 'axios';
-import { supabase } from '@/integrations/supabase/client';
+import axios from "axios";
 
-// إنشاء نسخة axios مع الإعدادات الافتراضية
+// إنشاء نسخة مخصصة من axios مع الإعدادات الافتراضية
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'https://api.yourdomain.com',
-  timeout: 10000,
+  baseURL: "/api",  // القاعدة الافتراضية لجميع الطلبات
+  timeout: 10000,   // الحد الزمني للطلبات بالمللي ثانية
   headers: {
-    'Content-Type': 'application/json'
+    "Content-Type": "application/json"
   }
 });
 
-// إضافة اعتراض (interceptor) للطلبات لإضافة توكن المصادقة إن وجد
-api.interceptors.request.use(async (config) => {
-  const { data } = await supabase.auth.getSession();
-  if (data.session?.access_token) {
-    config.headers.Authorization = `Bearer ${data.session.access_token}`;
+// اعتراض الطلبات لإضافة رأس التوثيق إذا كان المستخدم مسجل الدخول
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      config.headers["Authorization"] = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
   }
-  return config;
-}, (error) => {
-  return Promise.reject(error);
-});
+);
 
-// إضافة اعتراض للاستجابات للتعامل مع أخطاء HTTP بشكل موحد
+// اعتراض الاستجابات للتعامل مع الأخطاء الشائعة
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // التعامل مع الأخطاء المختلفة (401, 403, 404, 500)
     if (error.response) {
-      switch (error.response.status) {
-        case 401:
-          // يمكن التعامل مع خطأ عدم المصادقة هنا (مثل تسجيل الخروج)
-          console.error('غير مصرح، يرجى تسجيل الدخول مجدداً');
-          break;
-        case 403:
-          console.error('ليس لديك صلاحية الوصول إلى هذا المورد');
-          break;
-        case 404:
-          console.error('المورد المطلوب غير موجود');
-          break;
-        case 500:
-          console.error('خطأ في الخادم');
-          break;
-        default:
-          console.error(`حدث خطأ: ${error.message}`);
+      // الاستجابة تم استلامها ولكن الخادم رد بكود خطأ
+      if (error.response.status === 401) {
+        // التعامل مع أخطاء عدم التصريح (مثلاً، تسجيل الخروج)
+        localStorage.removeItem("token");
+        window.location.href = "/login";
       }
     } else if (error.request) {
-      console.error('لم يتم استلام استجابة من الخادم');
+      // الطلب تم إرساله ولكن لم يتم استلام استجابة
+      console.error("No response received:", error.request);
     } else {
-      console.error('حدث خطأ أثناء إعداد الطلب:', error.message);
+      // حدث خطأ عند إعداد الطلب
+      console.error("Request setup error:", error.message);
     }
+    
     return Promise.reject(error);
   }
 );
