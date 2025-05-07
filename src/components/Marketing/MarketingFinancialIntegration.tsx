@@ -1,10 +1,10 @@
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertCircle, DollarSign, TrendingUp, BarChart2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { MarketingFormData } from "@/types/marketing";
 import CustomTooltip from '@/components/Financial/Charts/CustomTooltip';
+import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
 
 interface MarketingFinancialIntegrationProps {
   marketingData: MarketingFormData;
@@ -17,6 +17,8 @@ const MarketingFinancialIntegration = ({
   marketData, 
   expectedRevenue 
 }: MarketingFinancialIntegrationProps) => {
+  const { format } = useCurrencyFormat();
+
   // تقدير نقطة التعادل (عدد الشهور للوصول إلى العائد المطلوب)
   const estimateBreakEven = () => {
     const monthlyProfit = expectedRevenue * 0.2; // تقدير 20% هامش ربح
@@ -101,7 +103,7 @@ const MarketingFinancialIntegration = ({
             <TrendingUp className="h-4 w-4" />
             <AlertDescription className="text-sm">
               تحليل نقطة التعادل: من المتوقع تحقيق نقطة التعادل بعد {breakEvenData.breakEvenMonths} شهر، 
-              بمتوسط ربح شهري {breakEvenData.monthlyProfit.toLocaleString()} ريال.
+              بمتوسط ربح شهري {format(breakEvenData.monthlyProfit)}.
             </AlertDescription>
           </Alert>
         ) : (
@@ -142,10 +144,10 @@ const MarketingFinancialIntegration = ({
                   <YAxis 
                     tick={{ fill: '#3e3f5f' }}
                     tickFormatter={(value) => `${value >= 0 ? '+' : ''}${value.toLocaleString()}`}
-                    label={{ value: 'الربح التراكمي (ريال)', angle: -90, position: 'insideLeft', style: { textAnchor: 'middle' } }}
+                    label={{ value: 'الربح التراكمي', angle: -90, position: 'insideLeft', style: { textAnchor: 'middle' } }}
                   />
                   <CartesianGrid strokeDasharray="3 3" />
-                  <Tooltip content={<CustomTooltip formatter={(value) => `${value >= 0 ? '+' : ''}${value.toLocaleString()} ريال`} />} />
+                  <Tooltip content={<CustomTooltip formatter={(value) => format(value)} />} />
                   <Legend />
                   <ReferenceLine y={0} stroke="#000" strokeDasharray="3 3" />
                   <ReferenceLine 
@@ -190,8 +192,8 @@ const MarketingFinancialIntegration = ({
                   {strategiesData.map((strategy, index) => (
                     <tr key={index} className={index === 0 ? "bg-blue-50" : ""}>
                       <td className="p-3 text-sm">{strategy.name}</td>
-                      <td className="p-3 text-sm">{strategy.budget.toLocaleString()}</td>
-                      <td className="p-3 text-sm">{strategy.expectedRevenue.toLocaleString()}</td>
+                      <td className="p-3 text-sm">{format(strategy.budget)}</td>
+                      <td className="p-3 text-sm">{format(strategy.expectedRevenue)}</td>
                       <td className={`p-3 text-sm font-medium ${
                         strategy.roi > 70 ? 'text-green-600' : 
                         strategy.roi > 40 ? 'text-amber-600' : 

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ArrowRight, TrendingUp, Info } from "lucide-react";
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
 
 interface BreakevenAnalysisCardProps {
   breakEvenPoint: string;
@@ -21,6 +22,7 @@ const BreakevenAnalysisCard = ({
 }: BreakevenAnalysisCardProps) => {
   const annualProfit = calculateExpectedAnnualProfit();
   const isMobile = useIsMobile();
+  const { format } = useCurrencyFormat();
   
   return (
     <Card className="md:col-span-7 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-shadow">
@@ -64,16 +66,16 @@ const BreakevenAnalysisCard = ({
                   <span>متوسط سعر البيع:</span>
                   <span className="font-medium">
                     {products.length > 0 
-                      ? (products.reduce((acc, curr) => acc + curr.price, 0) / products.length).toFixed(2)
-                      : 0} ريال
+                      ? format(products.reduce((acc, curr) => acc + curr.price, 0) / products.length)
+                      : format(0)}
                   </span>
                 </div>
                 <div className="flex justify-between flex-wrap gap-1 text-sm md:text-base">
                   <span>متوسط التكلفة المباشرة:</span>
                   <span className="font-medium">
                     {products.length > 0 
-                      ? (products.reduce((acc, curr) => acc + curr.cost, 0) / products.length).toFixed(2)
-                      : 0} ريال
+                      ? format(products.reduce((acc, curr) => acc + curr.cost, 0) / products.length)
+                      : format(0)}
                   </span>
                 </div>
                 <div className="flex justify-between flex-wrap gap-1 text-sm md:text-base">
@@ -90,7 +92,7 @@ const BreakevenAnalysisCard = ({
                 <div className="flex justify-between pt-2 flex-wrap gap-1 text-sm md:text-base">
                   <span className="font-medium">الربح السنوي المتوقع:</span>
                   <span className="font-bold text-primary">
-                    {annualProfit.toLocaleString()} ريال
+                    {format(annualProfit)}
                   </span>
                 </div>
                 {initialInvestment > 0 && (

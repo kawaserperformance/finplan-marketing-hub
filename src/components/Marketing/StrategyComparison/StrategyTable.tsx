@@ -3,6 +3,7 @@ import React from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TabsContent } from "@/components/ui/tabs";
 import { StrategyOption, calculateExpectedRevenue, calculateEstimatedROI } from './StrategyOption';
+import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
 
 interface StrategyTableProps {
   strategies: StrategyOption[];
@@ -10,13 +11,7 @@ interface StrategyTableProps {
 }
 
 const StrategyTable = ({ strategies, selectedTabId }: StrategyTableProps) => {
-  const formatCurrency = (value: number) => {
-    return value.toLocaleString('ar-SA', { 
-      style: 'currency', 
-      currency: 'SAR',
-      maximumFractionDigits: 0 
-    });
-  };
+  const { format } = useCurrencyFormat();
 
   const formatPercentage = (value: number) => {
     return `${value.toFixed(1)}%`;
@@ -46,13 +41,13 @@ const StrategyTable = ({ strategies, selectedTabId }: StrategyTableProps) => {
                   {strategy.name}
                 </TableCell>
                 <TableCell className="text-right">
-                  {formatCurrency(strategy.budget)}
+                  {format(strategy.budget)}
                 </TableCell>
                 <TableCell className="text-right">
                   {formatPercentage(strategy.adCostPercentage)}
                 </TableCell>
                 <TableCell className="text-right">
-                  {formatCurrency(strategy.expectedRevenue)}
+                  {format(strategy.expectedRevenue)}
                 </TableCell>
                 <TableCell className="text-right">
                   {formatPercentage(strategy.estimatedROI)}

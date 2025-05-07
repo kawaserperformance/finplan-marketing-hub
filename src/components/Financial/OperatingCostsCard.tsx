@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Calculator } from "lucide-react";
+import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
 
 interface CostBreakdown {
   rent: number;
@@ -26,6 +27,8 @@ const OperatingCostsCard = ({
   calculateTotalOperatingCosts, 
   calculateAnnualExpenses 
 }: OperatingCostsCardProps) => {
+  const { format, symbol } = useCurrencyFormat();
+
   return (
     <Card className="md:col-span-7 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-shadow">
       <CardHeader>
@@ -96,11 +99,11 @@ const OperatingCostsCard = ({
           <div className="pt-2 p-3 bg-muted/20 rounded-lg border">
             <div className="flex justify-between items-center">
               <span className="font-medium">إجمالي التكاليف الشهرية:</span>
-              <span className="text-lg font-bold text-primary">{calculateTotalOperatingCosts().toLocaleString()} ريال</span>
+              <span className="text-lg font-bold text-primary">{format(calculateTotalOperatingCosts())}</span>
             </div>
             <div className="flex justify-between items-center pt-1">
               <span className="font-medium">التكاليف السنوية المتوقعة:</span>
-              <span className="text-lg font-bold">{calculateAnnualExpenses().toLocaleString()} ريال</span>
+              <span className="text-lg font-bold">{format(calculateAnnualExpenses())}</span>
             </div>
           </div>
         </div>

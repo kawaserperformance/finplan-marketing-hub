@@ -4,7 +4,7 @@ import { useAuth } from './AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
-export type Currency = 'SAR' | 'USD' | 'EUR' | 'AED' | 'KWD' | 'QAR' | 'BHD' | 'OMR';
+export type Currency = 'SAR' | 'USD' | 'EUR' | 'AED' | 'KWD' | 'QAR' | 'BHD' | 'OMR' | 'EGP';
 
 export interface CurrencySymbol {
   code: Currency;
@@ -21,6 +21,7 @@ export const CURRENCY_OPTIONS: CurrencySymbol[] = [
   { code: 'QAR', symbol: 'ر.ق', name: 'ريال قطري' },
   { code: 'BHD', symbol: 'د.ب', name: 'دينار بحريني' },
   { code: 'OMR', symbol: 'ر.ع', name: 'ريال عماني' },
+  { code: 'EGP', symbol: 'ج.م', name: 'جنيه مصري' },
 ];
 
 interface CurrencyContextType {

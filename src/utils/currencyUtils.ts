@@ -10,7 +10,8 @@ export const getCurrencySymbol = (currencyCode: Currency): string => {
     'KWD': 'د.ك',
     'QAR': 'ر.ق',
     'BHD': 'د.ب',
-    'OMR': 'ر.ع'
+    'OMR': 'ر.ع',
+    'EGP': 'ج.م'
   };
   
   return symbols[currencyCode] || 'ر.س';

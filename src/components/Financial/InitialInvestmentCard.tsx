@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DollarSign } from "lucide-react";
+import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
 
 interface InitialInvestmentCardProps {
   initialInvestment: number;
@@ -11,6 +12,8 @@ interface InitialInvestmentCardProps {
 }
 
 const InitialInvestmentCard = ({ initialInvestment, onChange }: InitialInvestmentCardProps) => {
+  const { symbol } = useCurrencyFormat();
+  
   return (
     <Card className="md:col-span-5 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-shadow">
       <CardHeader>
@@ -25,7 +28,7 @@ const InitialInvestmentCard = ({ initialInvestment, onChange }: InitialInvestmen
       <CardContent>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="initial_investment">الاستثمار الأولي (بالريال)</Label>
+            <Label htmlFor="initial_investment">الاستثمار الأولي</Label>
             <Input
               id="initial_investment"
               type="number"
