@@ -6,6 +6,7 @@ import ParameterProgress from "@/components/Parameters/ParameterProgress";
 import ParameterPresets from "@/components/Parameters/tools/ParameterPresets";
 import ParameterTips from "@/components/Parameters/tips/ParameterTips";
 import { Card } from "@/components/ui/card";
+import { BarChart3, TrendingUp } from "lucide-react";
 
 const BasicParametersTab: React.FC = () => {
   const { formData, errors, setFormData, updateFormData, activeTab } = useParameters();
