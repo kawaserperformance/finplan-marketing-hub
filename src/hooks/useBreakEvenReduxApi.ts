@@ -14,28 +14,28 @@ export const useBreakEvenReduxApi = (businessId: string) => {
   const dispatch = useAppDispatch();
   const { format: formatCurrency } = useCurrencyFormat();
   
-  // 从Redux存储中获取断点分析状态
+  // Get break-even analysis state from Redux store
   const breakEvenState = useAppSelector(state => state.breakEven);
   
-  // 安全地提取值并提供默认值
+  // Safely extract values with default fallbacks
   const breakEvenData = breakEvenState?.breakEvenData || null;
   const status = breakEvenState?.status || 'idle';
   const error = breakEvenState?.error || null;
 
-  // 当业务ID变化时获取断点数据
+  // Fetch break-even data when business ID changes
   useEffect(() => {
     if (businessId) {
       console.log('Dispatching fetchBreakEvenData for business:', businessId);
       dispatch(fetchBreakEvenData(businessId));
     }
     
-    // 离开页面时清除错误
+    // Clear errors when leaving the page
     return () => {
       dispatch(clearBreakEvenErrors());
     };
   }, [dispatch, businessId]);
 
-  // 保存断点数据
+  // Save break-even data
   const handleSaveBreakEvenData = async (data: Partial<BreakEvenData>): Promise<boolean> => {
     try {
       if (!businessId) {
@@ -45,11 +45,28 @@ export const useBreakEvenReduxApi = (businessId: string) => {
       
       console.log('Saving break-even data:', data);
       
-      // 确保包含business_id
+      // Ensure business_id is included
       const dataToSave = {
         ...data,
         business_id: businessId
       };
+      
+      // Make sure both snake_case and camelCase properties exist
+      if ('fixedCosts' in dataToSave && !('fixed_costs' in dataToSave)) {
+        dataToSave.fixed_costs = dataToSave.fixedCosts;
+      }
+      
+      if ('unitPrice' in dataToSave && !('unit_price' in dataToSave)) {
+        dataToSave.unit_price = dataToSave.unitPrice;
+      }
+      
+      if ('unitVariableCost' in dataToSave && !('unit_variable_cost' in dataToSave)) {
+        dataToSave.unit_variable_cost = dataToSave.unitVariableCost;
+      }
+      
+      if ('monthlySales' in dataToSave && !('monthly_sales' in dataToSave)) {
+        dataToSave.monthly_sales = dataToSave.monthlySales;
+      }
       
       const resultAction = await dispatch(saveBreakEvenDataAction({
         businessId,
@@ -70,7 +87,7 @@ export const useBreakEvenReduxApi = (businessId: string) => {
     }
   };
 
-  // 使用选定的货币格式化财务值
+  // Format financial values using selected currency
   const formatBreakEvenValue = (value: number): string => {
     // Handle undefined, null or NaN values
     if (value === undefined || value === null || isNaN(value)) {
@@ -85,19 +102,28 @@ export const useBreakEvenReduxApi = (businessId: string) => {
     business_id: businessId
   };
 
-  // 创建包含snake_case和camelCase属性的数据对象
+  // Create an object with both snake_case and camelCase properties
   const processedData = breakEvenData ? {
     ...breakEvenData,
-    business_id: businessId, // 确保business_id存在
-    fixedCosts: breakEvenData.fixed_costs || defaultData.fixed_costs,
-    unitPrice: breakEvenData.unit_price || defaultData.unit_price,
-    unitVariableCost: breakEvenData.unit_variable_cost || defaultData.unit_variable_cost,
-    monthlySales: breakEvenData.monthly_sales || defaultData.monthly_sales,
-    // Ensure snake_case properties also exist
-    fixed_costs: breakEvenData.fixed_costs || breakEvenData.fixedCosts || defaultData.fixed_costs,
-    unit_price: breakEvenData.unit_price || breakEvenData.unitPrice || defaultData.unit_price,
-    unit_variable_cost: breakEvenData.unit_variable_cost || breakEvenData.unitVariableCost || defaultData.unit_variable_cost, 
-    monthly_sales: breakEvenData.monthly_sales || breakEvenData.monthlySales || defaultData.monthly_sales
+    business_id: businessId, // Ensure business_id exists
+    // Set camelCase properties with fallbacks
+    fixedCosts: breakEvenData.fixed_costs !== undefined ? breakEvenData.fixed_costs : 
+               (breakEvenData.fixedCosts !== undefined ? breakEvenData.fixedCosts : defaultData.fixed_costs),
+    unitPrice: breakEvenData.unit_price !== undefined ? breakEvenData.unit_price : 
+              (breakEvenData.unitPrice !== undefined ? breakEvenData.unitPrice : defaultData.unit_price),
+    unitVariableCost: breakEvenData.unit_variable_cost !== undefined ? breakEvenData.unit_variable_cost : 
+                     (breakEvenData.unitVariableCost !== undefined ? breakEvenData.unitVariableCost : defaultData.unit_variable_cost),
+    monthlySales: breakEvenData.monthly_sales !== undefined ? breakEvenData.monthly_sales : 
+                 (breakEvenData.monthlySales !== undefined ? breakEvenData.monthlySales : defaultData.monthly_sales),
+    // Ensure snake_case properties also exist with fallbacks
+    fixed_costs: breakEvenData.fixed_costs !== undefined ? breakEvenData.fixed_costs : 
+                (breakEvenData.fixedCosts !== undefined ? breakEvenData.fixedCosts : defaultData.fixed_costs),
+    unit_price: breakEvenData.unit_price !== undefined ? breakEvenData.unit_price : 
+               (breakEvenData.unitPrice !== undefined ? breakEvenData.unitPrice : defaultData.unit_price),
+    unit_variable_cost: breakEvenData.unit_variable_cost !== undefined ? breakEvenData.unit_variable_cost : 
+                       (breakEvenData.unitVariableCost !== undefined ? breakEvenData.unitVariableCost : defaultData.unit_variable_cost),
+    monthly_sales: breakEvenData.monthly_sales !== undefined ? breakEvenData.monthly_sales : 
+                  (breakEvenData.monthlySales !== undefined ? breakEvenData.monthlySales : defaultData.monthly_sales)
   } : defaultData;
 
   return {
@@ -109,3 +135,4 @@ export const useBreakEvenReduxApi = (businessId: string) => {
     formatBreakEvenValue
   };
 };
+

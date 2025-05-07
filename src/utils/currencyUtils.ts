@@ -18,15 +18,22 @@ export const getCurrencySymbol = (currencyCode: Currency): string => {
 };
 
 export const formatCurrency = (amount: number, currency: Currency): string => {
-  const symbol = getCurrencySymbol(currency);
-  
   // Handle undefined, null or NaN values
   if (amount === undefined || amount === null || isNaN(amount)) {
-    return `0 ${symbol}`;
+    return `0 ${getCurrencySymbol(currency)}`;
   }
   
-  // Use Arabic locale for formatting numbers
-  const formattedAmount = amount.toLocaleString('ar-SA');
+  // Use safer method to format the amount
+  const symbol = getCurrencySymbol(currency);
+  let formattedAmount;
+  
+  try {
+    // Try Arabic locale
+    formattedAmount = amount.toLocaleString('ar-SA');
+  } catch (e) {
+    // Fallback to simpler formatting if locale is not supported
+    formattedAmount = amount.toLocaleString();
+  }
   
   // In RTL languages, the currency symbol usually comes after the amount
   return `${formattedAmount} ${symbol}`;
@@ -42,3 +49,4 @@ export const convertCurrency = (amount: number, fromCurrency: Currency, toCurren
   // This is a simplified implementation. In a real app, you would use exchange rates
   return amount;
 };
+

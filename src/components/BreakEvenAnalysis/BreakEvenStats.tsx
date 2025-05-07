@@ -18,14 +18,14 @@ export const BreakEvenStats: React.FC<BreakEvenStatsProps> = ({
   formatCurrency
 }) => {
   // Safely access properties with fallbacks
-  const monthlySales = breakEvenData?.monthlySales || breakEvenData?.monthly_sales || 0;
-  const unitPrice = breakEvenData?.unitPrice || breakEvenData?.unit_price || 0;
-  const unitVariableCost = breakEvenData?.unitVariableCost || breakEvenData?.unit_variable_cost || 0;
-  const fixedCosts = breakEvenData?.fixedCosts || breakEvenData?.fixed_costs || 0;
+  const monthlySales = breakEvenData?.monthlySales ?? breakEvenData?.monthly_sales ?? 0;
+  const unitPrice = breakEvenData?.unitPrice ?? breakEvenData?.unit_price ?? 0;
+  const unitVariableCost = breakEvenData?.unitVariableCost ?? breakEvenData?.unit_variable_cost ?? 0;
+  const fixedCosts = breakEvenData?.fixedCosts ?? breakEvenData?.fixed_costs ?? 0;
 
   const isProfitable = monthlySales > breakEvenPoint;
   
-  // 计算各项指标
+  // Calculate metrics
   const contributionMargin = unitPrice - unitVariableCost;
   
   const contributionMarginRatio = unitPrice > 0
@@ -38,6 +38,12 @@ export const BreakEvenStats: React.FC<BreakEvenStatsProps> = ({
   
   const currentProfit = (monthlySales * unitPrice) - 
     (fixedCosts + (monthlySales * unitVariableCost));
+    
+  // Safely handle percentage calculations  
+  const getPercentageDisplay = (value: number): string => {
+    if (isNaN(value) || !isFinite(value)) return '0%';
+    return `${value.toFixed(1)}%`;
+  };
 
   return (
     <Card className="h-full">
@@ -67,7 +73,7 @@ export const BreakEvenStats: React.FC<BreakEvenStatsProps> = ({
           <div className="space-y-3">
             <div>
               <p className="text-sm text-muted-foreground">عدد الوحدات:</p>
-              <p className="text-2xl font-bold text-primary">{isNaN(breakEvenPoint) ? 0 : breakEvenPoint.toLocaleString()} وحدة</p>
+              <p className="text-2xl font-bold text-primary">{isNaN(breakEvenPoint) ? 0 : Math.round(breakEvenPoint).toLocaleString()} وحدة</p>
             </div>
             
             <div>
@@ -79,9 +85,9 @@ export const BreakEvenStats: React.FC<BreakEvenStatsProps> = ({
               <div 
                 className={`h-2 rounded-full ${isProfitable ? 'bg-green-600' : 'bg-red-600'}`}
                 style={{ 
-                  width: isProfitable && breakEvenPoint > 0
-                    ? `${Math.min(100, (monthlySales / breakEvenPoint) * 100)}%`
-                    : `${Math.min(100, (breakEvenPoint > 0 ? (monthlySales / breakEvenPoint) * 100 : 0))}%`
+                  width: `${Math.min(100, isProfitable && breakEvenPoint > 0
+                    ? (monthlySales / breakEvenPoint) * 100
+                    : breakEvenPoint > 0 ? (monthlySales / breakEvenPoint) * 100 : 0)}%`
                 }}
               />
             </div>
@@ -100,14 +106,14 @@ export const BreakEvenStats: React.FC<BreakEvenStatsProps> = ({
             <p className="text-sm text-muted-foreground">هامش المساهمة للوحدة:</p>
             <p className="text-lg font-bold">{formatCurrency(contributionMargin || 0)}</p>
             <p className="text-xs text-muted-foreground">
-              {`${isNaN(contributionMarginRatio) ? 0 : contributionMarginRatio.toFixed(1)}% من سعر البيع`}
+              {`${getPercentageDisplay(contributionMarginRatio)} من سعر البيع`}
             </p>
           </div>
           
           <div>
             <p className="text-sm text-muted-foreground">هامش الأمان:</p>
             <p className="text-lg font-bold">
-              {isProfitable ? `${isNaN(safetyMargin) ? 0 : safetyMargin.toFixed(1)}%` : '0%'}
+              {isProfitable ? getPercentageDisplay(safetyMargin) : '0%'}
             </p>
             <p className="text-xs text-muted-foreground">
               {isProfitable 
