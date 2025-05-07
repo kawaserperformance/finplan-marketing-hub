@@ -14,7 +14,7 @@ const ParameterAnalyticsContent = () => {
   const { loading, formData } = useParameters();
 
   // تحقق مما إذا كانت البيانات كافية للتحليل
-  const hasRequiredData = formData.monthlyUnits > 0 && formData.unitDirectCost > 0 && formData.monthlyFixedCost > 0;
+  const hasRequiredData = formData.monthly_units > 0 && formData.unit_direct_cost > 0 && formData.monthly_fixed_cost > 0;
 
   if (loading) {
     return (

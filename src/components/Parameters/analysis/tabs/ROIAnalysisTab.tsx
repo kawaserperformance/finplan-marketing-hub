@@ -11,12 +11,12 @@ export const ROIAnalysisTab = () => {
   const [growthRate, setGrowthRate] = useState(5); // نسبة النمو الافتراضية 5%
   
   // حساب المقاييس الأساسية
-  const unitPrice = formData.unitDirectCost * (1 + formData.profitMarginPercentage / 100);
-  const monthlyProfit = (formData.monthlyUnits * unitPrice) - (formData.monthlyUnits * formData.unitDirectCost) - formData.monthlyFixedCost;
+  const unitPrice = formData.unit_direct_cost * (1 + formData.profit_margin_percentage / 100);
+  const monthlyProfit = (formData.monthly_units * unitPrice) - (formData.monthly_units * formData.unit_direct_cost) - formData.monthly_fixed_cost;
   const annualProfit = monthlyProfit * 12;
   
   // العائد على الاستثمار
-  const initialInvestment = formData.initialInvestment || 0;
+  const initialInvestment = formData.initial_investment || 0;
   const roi = initialInvestment > 0 ? (annualProfit / initialInvestment) * 100 : 0;
   
   // فترة استرداد رأس المال (بالشهور)
@@ -94,7 +94,11 @@ export const ROIAnalysisTab = () => {
         </div>
         
         <div className="h-[350px]">
-          <InvestmentReturnChart data={roiChartData} />
+          <InvestmentReturnChart
+            initialInvestment={initialInvestment}
+            monthlyProfit={monthlyProfit}
+            investmentReturn={paybackPeriod / 12}
+          />
         </div>
       </Card>
       

@@ -10,26 +10,19 @@ export const BreakEvenAnalysisTab = () => {
   const { formData } = useParameters();
   
   // حساب المقاييس المشتقة
-  const unitPrice = formData.unitDirectCost * (1 + formData.profitMarginPercentage / 100);
-  const breakEvenUnits = formData.monthlyFixedCost / (unitPrice - formData.unitDirectCost);
+  const unitPrice = formData.unit_direct_cost * (1 + formData.profit_margin_percentage / 100);
+  const breakEvenUnits = formData.monthly_fixed_cost / (unitPrice - formData.unit_direct_cost);
   const breakEvenRevenue = breakEvenUnits * unitPrice;
   
   // حساب المقاييس الإضافية للعرض
-  const monthlySales = formData.monthlyUnits * unitPrice;
-  const monthlyDirectCosts = formData.monthlyUnits * formData.unitDirectCost;
-  const profitMarginPercentage = formData.profitMarginPercentage.toFixed(1);
+  const monthlySales = formData.monthly_units * unitPrice;
+  const monthlyDirectCosts = formData.monthly_units * formData.unit_direct_cost;
+  const profitMarginPercentage = formData.profit_margin_percentage.toFixed(1);
   
   const derivedMetrics = {
     monthlySales,
     monthlyDirectCosts,
     profitMarginPercentage
-  };
-  
-  const chartConfig = {
-    unitCost: formData.unitDirectCost,
-    unitsPerMonth: formData.monthlyUnits,
-    fixedCost: formData.monthlyFixedCost,
-    profitMargin: formData.profitMarginPercentage / 100
   };
   
   return (
@@ -58,15 +51,15 @@ export const BreakEvenAnalysisTab = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">هامش الربح للوحدة:</p>
-              <p className="text-xl font-bold text-primary">{(unitPrice - formData.unitDirectCost).toFixed(2)} ريال</p>
+              <p className="text-xl font-bold text-primary">{(unitPrice - formData.unit_direct_cost).toFixed(2)} ريال</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">نسبة المساهمة:</p>
-              <p className="text-xl font-bold text-primary">{((unitPrice - formData.unitDirectCost) / unitPrice * 100).toFixed(1)}%</p>
+              <p className="text-xl font-bold text-primary">{((unitPrice - formData.unit_direct_cost) / unitPrice * 100).toFixed(1)}%</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">الوحدات الشهرية الحالية:</p>
-              <p className="text-xl font-bold text-primary">{formData.monthlyUnits} وحدة</p>
+              <p className="text-xl font-bold text-primary">{formData.monthly_units} وحدة</p>
             </div>
           </div>
         </Card>
@@ -75,7 +68,13 @@ export const BreakEvenAnalysisTab = () => {
       <Card className="p-4">
         <h3 className="text-lg font-medium mb-4">رسم بياني لنقطة التعادل</h3>
         <div className="h-[350px]">
-          <BreakEvenChart config={chartConfig} />
+          <BreakEvenChart 
+            breakEvenPoint={breakEvenUnits}
+            monthlyUnits={formData.monthly_units}
+            sellingPrice={unitPrice}
+            unitDirectCost={formData.unit_direct_cost}
+            fixedCost={formData.monthly_fixed_cost}
+          />
         </div>
       </Card>
 

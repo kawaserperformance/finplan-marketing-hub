@@ -1,17 +1,43 @@
 
-export const generateProfitTrendData = (monthlyProfit: number) => {
-  return [
-    { month: 'يناير', profit: monthlyProfit * 0.8 },
-    { month: 'فبراير', profit: monthlyProfit * 0.9 },
-    { month: 'مارس', profit: monthlyProfit * 1.0 },
-    { month: 'أبريل', profit: monthlyProfit * 1.1 },
-    { month: 'مايو', profit: monthlyProfit * 1.2 },
-    { month: 'يونيو', profit: monthlyProfit * 1.3 },
-    { month: 'يوليو', profit: monthlyProfit * 1.25 },
-    { month: 'أغسطس', profit: monthlyProfit * 1.4 },
-    { month: 'سبتمبر', profit: monthlyProfit * 1.5 },
-    { month: 'أكتوبر', profit: monthlyProfit * 1.45 },
-    { month: 'نوفمبر', profit: monthlyProfit * 1.6 },
-    { month: 'ديسمبر', profit: monthlyProfit * 1.7 },
-  ];
+/**
+ * Generate profit trend data for chart visualization
+ * @param baseProfit Base monthly profit
+ * @param months Number of months to generate (default: 12)
+ * @returns Array of objects with month and profit data
+ */
+export const generateProfitTrendData = (baseProfit: number, months: number = 12) => {
+  const data = [];
+  
+  for (let i = 1; i <= months; i++) {
+    data.push({
+      month: i,
+      profit: baseProfit
+    });
+  }
+  
+  return data;
+};
+
+/**
+ * Calculate cumulative profit over months
+ * @param monthlyProfit Monthly profit
+ * @param months Number of months
+ * @returns Total cumulative profit
+ */
+export const calculateCumulativeProfit = (monthlyProfit: number, months: number): number => {
+  return monthlyProfit * months;
+};
+
+/**
+ * Calculate payback period in months
+ * @param initialInvestment Initial investment amount
+ * @param monthlyProfit Monthly profit
+ * @returns Payback period in months
+ */
+export const calculatePaybackPeriod = (initialInvestment: number, monthlyProfit: number): number => {
+  if (monthlyProfit <= 0 || initialInvestment <= 0) {
+    return 0;
+  }
+  
+  return initialInvestment / monthlyProfit;
 };

@@ -8,18 +8,11 @@ export const CostAnalysisTab = () => {
   const { formData } = useParameters();
   
   // حساب التكاليف
-  const unitPrice = formData.unitDirectCost * (1 + formData.profitMarginPercentage / 100);
-  const totalDirectCost = formData.monthlyUnits * formData.unitDirectCost;
-  const totalRevenue = formData.monthlyUnits * unitPrice;
-  const totalProfit = totalRevenue - totalDirectCost - formData.monthlyFixedCost;
+  const unitPrice = formData.unit_direct_cost * (1 + formData.profit_margin_percentage / 100);
+  const totalDirectCost = formData.monthly_units * formData.unit_direct_cost;
+  const totalRevenue = formData.monthly_units * unitPrice;
+  const totalProfit = totalRevenue - totalDirectCost - formData.monthly_fixed_cost;
   const profitPercentage = (totalProfit / totalRevenue) * 100;
-  
-  // بيانات توزيع التكاليف
-  const costDistribution = [
-    { name: 'التكلفة المباشرة', value: totalDirectCost },
-    { name: 'التكلفة الثابتة', value: formData.monthlyFixedCost },
-    { name: 'الربح الصافي', value: totalProfit > 0 ? totalProfit : 0 }
-  ];
   
   return (
     <div className="space-y-6">
@@ -28,15 +21,15 @@ export const CostAnalysisTab = () => {
           <h3 className="text-md font-medium mb-2">التكاليف المباشرة</h3>
           <p className="text-2xl font-bold text-primary">{totalDirectCost.toFixed(2)} ريال</p>
           <p className="text-xs text-muted-foreground mt-1">
-            ({((totalDirectCost / (totalDirectCost + formData.monthlyFixedCost)) * 100).toFixed(1)}% من إجمالي التكاليف)
+            ({((totalDirectCost / (totalDirectCost + formData.monthly_fixed_cost)) * 100).toFixed(1)}% من إجمالي التكاليف)
           </p>
         </Card>
         
         <Card className="p-4 bg-muted/10 hover:bg-muted/20 transition-colors">
           <h3 className="text-md font-medium mb-2">التكاليف الثابتة</h3>
-          <p className="text-2xl font-bold text-primary">{formData.monthlyFixedCost.toFixed(2)} ريال</p>
+          <p className="text-2xl font-bold text-primary">{formData.monthly_fixed_cost.toFixed(2)} ريال</p>
           <p className="text-xs text-muted-foreground mt-1">
-            ({((formData.monthlyFixedCost / (totalDirectCost + formData.monthlyFixedCost)) * 100).toFixed(1)}% من إجمالي التكاليف)
+            ({((formData.monthly_fixed_cost / (totalDirectCost + formData.monthly_fixed_cost)) * 100).toFixed(1)}% من إجمالي التكاليف)
           </p>
         </Card>
         
@@ -55,7 +48,7 @@ export const CostAnalysisTab = () => {
           <div className="space-y-3">
             <div>
               <p className="text-sm text-muted-foreground">تكلفة الوحدة المباشرة:</p>
-              <p className="text-xl font-bold">{formData.unitDirectCost.toFixed(2)} ريال</p>
+              <p className="text-xl font-bold">{formData.unit_direct_cost.toFixed(2)} ريال</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">سعر البيع للوحدة:</p>
@@ -63,7 +56,7 @@ export const CostAnalysisTab = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">هامش الربح للوحدة:</p>
-              <p className="text-xl font-bold">{(unitPrice - formData.unitDirectCost).toFixed(2)} ريال</p>
+              <p className="text-xl font-bold">{(unitPrice - formData.unit_direct_cost).toFixed(2)} ريال</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">نسبة الربح الإجمالية:</p>
@@ -75,7 +68,13 @@ export const CostAnalysisTab = () => {
         <Card className="p-4 col-span-1 md:col-span-2">
           <h3 className="text-lg font-medium mb-4">توزيع التكاليف</h3>
           <div className="h-[300px]">
-            <CostDistributionChart data={costDistribution} />
+            <CostDistributionChart 
+              monthlyUnits={formData.monthly_units}
+              unitDirectCost={formData.unit_direct_cost}
+              monthlyFixedCost={formData.monthly_fixed_cost}
+              variableCostPercentage={formData.variable_cost_percentage}
+              sellingPrice={unitPrice}
+            />
           </div>
         </Card>
       </div>
