@@ -19,7 +19,7 @@ export const useBusinesses = () => {
 
         const { data, error } = await supabase
           .from('business_info')
-          .select('id, name, description, legal_structure, establishment_date, user_id, created_at, updated_at')
+          .select('*')
           .eq('user_id', user.id);
 
         if (error) throw error;
