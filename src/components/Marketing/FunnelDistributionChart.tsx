@@ -59,8 +59,6 @@ export const FunnelDistributionChart = ({
           <div className="w-full md:w-1/2">
             <FunnelPieChart 
               data={data}
-              showTooltip
-              showLegend
               className="mx-auto"
               chartSize={220}
             />

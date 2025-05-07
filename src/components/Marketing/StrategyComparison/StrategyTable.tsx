@@ -32,7 +32,7 @@ const StrategyTable = ({ strategies, selectedTabId }: StrategyTableProps) => {
               key={strategy.id} 
               className={selectedTabId === strategy.id ? 'bg-primary/10 font-medium' : ''}
             >
-              {strategy.data.budget.toLocaleString()} ريال
+              {strategy.budget.toLocaleString()} ريال
             </TableCell>
           ))}
         </TableRow>
@@ -43,7 +43,8 @@ const StrategyTable = ({ strategies, selectedTabId }: StrategyTableProps) => {
               key={strategy.id} 
               className={selectedTabId === strategy.id ? 'bg-primary/10 font-medium' : ''}
             >
-              {strategy.data.ad_cost_percentage.toFixed(1)}%
+              {/* Estimate ad cost percentage from budget and expected revenue */}
+              {(strategy.budget / strategy.expectedRevenue * 100).toFixed(1)}%
             </TableCell>
           ))}
         </TableRow>
@@ -54,20 +55,15 @@ const StrategyTable = ({ strategies, selectedTabId }: StrategyTableProps) => {
               key={strategy.id} 
               className={selectedTabId === strategy.id ? 'bg-primary/10 font-medium' : ''}
             >
-              {calculateExpectedRevenue(
-                strategy.data.budget,
-                strategy.data.ad_cost_percentage
-              ).toLocaleString()} ريال
+              {strategy.expectedRevenue.toLocaleString()} ريال
             </TableCell>
           ))}
         </TableRow>
         <TableRow>
           <TableCell className="font-medium">العائد على الاستثمار التقديري</TableCell>
           {strategies.map(strategy => {
-            const roi = calculateEstimatedROI(
-              strategy.data.budget,
-              strategy.data.ad_cost_percentage
-            );
+            const roi = strategy.budget > 0 ? 
+              ((strategy.expectedRevenue - strategy.budget) / strategy.budget) * 100 : 0;
             return (
               <TableCell 
                 key={strategy.id} 
@@ -87,9 +83,9 @@ const StrategyTable = ({ strategies, selectedTabId }: StrategyTableProps) => {
               className={selectedTabId === strategy.id ? 'bg-primary/10 font-medium' : ''}
             >
               <div className="flex items-center gap-2 text-xs">
-                <span className="px-2 py-1 bg-primary text-white rounded-sm">TOFU: {strategy.data.tofu_percentage}%</span>
-                <span className="px-2 py-1 bg-secondary text-white rounded-sm">MOFU: {strategy.data.mofu_percentage}%</span>
-                <span className="px-2 py-1 bg-accent rounded-sm">BOFU: {strategy.data.bofu_percentage}%</span>
+                <span className="px-2 py-1 bg-primary text-white rounded-sm">TOFU: {strategy.tofuPercentage}%</span>
+                <span className="px-2 py-1 bg-secondary text-white rounded-sm">MOFU: {strategy.mofuPercentage}%</span>
+                <span className="px-2 py-1 bg-accent rounded-sm">BOFU: {strategy.bofuPercentage}%</span>
               </div>
             </TableCell>
           ))}

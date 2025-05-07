@@ -1,3 +1,3 @@
 
-export { default as FunnelDistributionChart } from '../FunnelDistributionChart';
+export { FunnelDistributionChart } from '../FunnelDistributionChart';
 export { default as MarketingFunnelDiagram } from '../MarketingFunnelDiagram';

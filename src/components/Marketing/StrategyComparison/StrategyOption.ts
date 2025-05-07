@@ -15,6 +15,17 @@ export interface StrategyOption {
   disadvantages: string[];
 }
 
+// Utility function to calculate expected revenue based on budget and ad cost percentage
+export const calculateExpectedRevenue = (budget: number, adCostPercentage: number): number => {
+  return adCostPercentage > 0 ? (budget * 100) / adCostPercentage : 0;
+};
+
+// Utility function to calculate estimated ROI
+export const calculateEstimatedROI = (budget: number, adCostPercentage: number): number => {
+  const expectedRevenue = calculateExpectedRevenue(budget, adCostPercentage);
+  return budget > 0 ? ((expectedRevenue - budget) / budget) * 100 : 0;
+};
+
 export const createComparisonStrategies = (currentStrategy: MarketingFormData): StrategyOption[] => {
   const currentBudget = currentStrategy.budget || 5000;
   const currentAdCostPercentage = currentStrategy.ad_cost_percentage || 20;
@@ -26,7 +37,7 @@ export const createComparisonStrategies = (currentStrategy: MarketingFormData): 
     color: '#29e45c',
     description: 'الاستراتيجية الحالية المعدة بناءً على معلومات النشاط',
     budget: currentBudget,
-    expectedRevenue: currentAdCostPercentage > 0 ? (currentBudget * 100) / currentAdCostPercentage : 0,
+    expectedRevenue: calculateExpectedRevenue(currentBudget, currentAdCostPercentage),
     tofuPercentage: currentStrategy.tofu_percentage || 40,
     mofuPercentage: currentStrategy.mofu_percentage || 35,
     bofuPercentage: currentStrategy.bofu_percentage || 25,
@@ -47,7 +58,7 @@ export const createComparisonStrategies = (currentStrategy: MarketingFormData): 
     color: '#03062f',
     description: 'استراتيجية بميزانية أعلى للنمو السريع والوصول إلى حصة سوقية أكبر',
     budget: currentBudget * 1.5,
-    expectedRevenue: currentAdCostPercentage > 0 ? ((currentBudget * 1.5) * 100) / (currentAdCostPercentage - 2) : 0,
+    expectedRevenue: calculateExpectedRevenue(currentBudget * 1.5, currentAdCostPercentage - 2),
     tofuPercentage: 50,
     mofuPercentage: 30,
     bofuPercentage: 20,
@@ -70,7 +81,7 @@ export const createComparisonStrategies = (currentStrategy: MarketingFormData): 
     color: '#ffde59',
     description: 'استراتيجية بميزانية أقل تركز على أعلى عائد استثمار',
     budget: currentBudget * 0.75,
-    expectedRevenue: currentAdCostPercentage > 0 ? ((currentBudget * 0.75) * 100) / (currentAdCostPercentage + 1) : 0,
+    expectedRevenue: calculateExpectedRevenue(currentBudget * 0.75, currentAdCostPercentage + 1),
     tofuPercentage: 25,
     mofuPercentage: 35,
     bofuPercentage: 40,
