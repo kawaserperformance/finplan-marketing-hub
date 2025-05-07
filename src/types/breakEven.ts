@@ -1,49 +1,36 @@
 
-import { Business } from './business';
-
-// واجهة للجدول break_even_analysis من Supabase
-export interface BreakEvenAnalysis {
-  id: string;
+export interface BreakEvenData {
+  id?: string;
   business_id: string;
   fixed_costs: number;
-  unit_price: number;
   unit_variable_cost: number;
+  unit_price: number;
   monthly_sales: number;
   created_at?: string;
   updated_at?: string;
 }
 
-export interface BreakEvenData {
-  id?: string; // جعلناه اختيارياً لأنه قد لا يتوفر عند إنشاء بيانات جديدة
-  fixedCosts: number;
-  unitPrice: number;
-  unitVariableCost: number;
-  monthlySales: number;
-}
+export const defaultBreakEvenData: Omit<BreakEvenData, 'id' | 'business_id'> = {
+  fixed_costs: 10000,
+  unit_variable_cost: 40,
+  unit_price: 100,
+  monthly_sales: 500
+};
 
-export interface BreakEvenContextType {
-  businesses: Business[];
-  selectedBusinessId: string;
-  setSelectedBusinessId: (id: string) => void;
-  breakEvenData: BreakEvenData;
-  setBreakEvenData: React.Dispatch<React.SetStateAction<BreakEvenData>>;
-  loading: boolean;
-  saving: boolean;
-  saveBreakEvenData: () => Promise<void>;
-  breakEvenPoint: number;
-  breakEvenRevenue: number;
-  contributionMargin: number;
-  contributionMarginRatio: number;
-  safetyMargin: number;
-  currentProfit: number;
-  variableCostRatio: number;
-  fixedCostRatio: number;
-  unitsForTarget: (targetProfit: number) => number;
-}
+// اشتقاق نقطة التعادل
+export const calculateBreakEvenPoint = (data: BreakEvenData): number => {
+  const contributionMargin = data.unit_price - data.unit_variable_cost;
+  
+  // تجنب القسمة على صفر
+  if (contributionMargin <= 0) {
+    return 0;
+  }
+  
+  return data.fixed_costs / contributionMargin;
+};
 
-export const defaultBreakEvenData: BreakEvenData = {
-  fixedCosts: 10000,
-  unitPrice: 100,
-  unitVariableCost: 40,
-  monthlySales: 500
+// حساب إيرادات نقطة التعادل
+export const calculateBreakEvenRevenue = (data: BreakEvenData): number => {
+  const breakEvenPoint = calculateBreakEvenPoint(data);
+  return breakEvenPoint * data.unit_price;
 };
