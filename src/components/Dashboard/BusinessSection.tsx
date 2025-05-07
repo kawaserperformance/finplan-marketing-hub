@@ -5,23 +5,15 @@ import { Button } from "@/components/ui/button";
 import { PlusCircle, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LoadingContainer } from "@/components/shared/LoadingStates";
-import { Business } from '@/contexts/BusinessesContext';
+import { Business, LegalStructure } from '@/contexts/BusinessesContext';
 
-// Updated interface to match the Business type from contexts/BusinessesContext
-interface BusinessInfo extends Business {
-  id: string;
-  name: string;
-  description: string | null;
-  legal_structure: string | null;
-  establishment_date: string | null;
-}
-
+// Use the Business type directly instead of extending it
 interface BusinessSectionProps {
-  businessList: BusinessInfo[];
+  businessList: Business[];
   loading: boolean;
 }
 
-const BusinessCard = ({ business }: { business: BusinessInfo }) => {
+const BusinessCard = ({ business }: { business: Business }) => {
   return (
     <Card>
       <CardHeader>
