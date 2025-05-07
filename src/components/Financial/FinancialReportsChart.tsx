@@ -1,193 +1,170 @@
 
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import LineChartComponent from './Charts/ChartTypes/LineChartComponent';
-import BarChartComponent from './Charts/ChartTypes/BarChartComponent';
-import AreaChartComponent from './Charts/ChartTypes/AreaChartComponent';
-import { PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, Legend, Tooltip } from 'recharts';
-import { translateKey } from './Charts/chartUtils';
-import ChartHeader from './Charts/ChartHeader';
-import ChartPeriodSelector from './Charts/ChartPeriodSelector';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { BarChart as BarChartIcon, LineChart as LineChartIcon, Info } from 'lucide-react';
+import { 
+  AreaChart, Area, BarChart, Bar, LineChart, Line,
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+  ResponsiveContainer
+} from 'recharts';
+import { Tooltip as UITooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
-// Update the ReportPeriod type to match ChartPeriodSelector expectations
-export type ReportPeriod = 'monthly' | 'quarterly' | 'yearly'; // Removed 'daily' and 'weekly'
-export type ChartType = 'line' | 'bar' | 'area' | 'pie' | 'radar';
-
-export interface FinancialReportsChartProps {
+interface FinancialReportsChartProps {
   title: string;
   description?: string;
   data: any[];
+  type: 'area' | 'bar' | 'line';
+  colors?: string[];
   dataKeys: string[];
-  colors: string[];
-  type?: ChartType;
-  yAxisLabel?: string;
   allowPeriodToggle?: boolean;
-  height?: number | string;
-  className?: string;
-  legendLabels?: Record<string, string>;
+  yAxisLabel?: string;
+  tooltipSuffix?: string;
 }
 
-export const FinancialReportsChart = ({
+export const FinancialReportsChart: React.FC<FinancialReportsChartProps> = ({
   title,
   description,
   data,
-  dataKeys,
-  colors,
   type = 'line',
-  yAxisLabel = '',
+  colors = ['#29e45c', '#f97316', '#0ea5e9', '#6366f1'],
+  dataKeys,
   allowPeriodToggle = true,
-  height = 350,
-  className = '',
-  legendLabels = {}
-}: FinancialReportsChartProps) => {
-  const [period, setPeriod] = useState<ReportPeriod>('monthly');
-  const isMobile = useIsMobile();
+  yAxisLabel,
+  tooltipSuffix = ''
+}) => {
+  const [period, setPeriod] = useState<'monthly' | 'quarterly'>('monthly');
+  const { formatCurrency } = useCurrency();
 
-  const RADIAN = Math.PI / 180;
-  const renderCustomizedPieLabel = (props: any) => {
-    const { cx, cy, midAngle, innerRadius, outerRadius, percent, index, name, value } = props;
-    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-    const x = cx + radius * Math.cos(-midAngle * RADIAN);
-    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+  const ChartIcon = type === 'bar' ? BarChartIcon : LineChartIcon;
 
-    if (isMobile) return null;
-    
-    return (
-      <text x={x} y={y} fill="white" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central">
-        {`${(percent * 100).toFixed(0)}%`}
-      </text>
-    );
-  };
-
-  const renderChartComponent = () => {
+  const renderChart = () => {
     switch (type) {
-      case 'line':
-        return (
-          <LineChartComponent
-            data={data}
-            dataKeys={dataKeys}
-            colors={colors}
-            yAxisLabel={yAxisLabel}
-          />
-        );
-      case 'bar':
-        return (
-          <BarChartComponent
-            data={data}
-            dataKeys={dataKeys}
-            colors={colors}
-            yAxisLabel={yAxisLabel}
-            isAnimating={true}
-          />
-        );
       case 'area':
         return (
-          <AreaChartComponent
-            data={data}
-            dataKeys={dataKeys}
-            colors={colors}
-            yAxisLabel={yAxisLabel}
-            isAnimating={true}
-          />
-        );
-      case 'pie':
-        // تكييف البيانات للرسم البياني الدائري
-        const pieData = data.map((item) => ({
-          name: item.name,
-          value: item.value || Object.values(item)[1]
-        }));
-        
-        return (
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={pieData}
-                cx="50%"
-                cy="50%"
-                labelLine={!isMobile}
-                label={renderCustomizedPieLabel}
-                outerRadius={isMobile ? 80 : 120}
-                innerRadius={isMobile ? 40 : 60}
-                fill="#8884d8"
-                dataKey="value"
-              >
-                {pieData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
-                ))}
-              </Pie>
+          <ResponsiveContainer width="100%" height={300}>
+            <AreaChart data={data} margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+              <XAxis dataKey="name" />
+              <YAxis 
+                tickFormatter={(value) => value >= 1000 ? `${Math.floor(value/1000)}K` : value}
+                label={yAxisLabel ? { value: yAxisLabel, angle: -90, position: 'insideLeft' } : undefined}
+              />
               <Tooltip 
-                formatter={(value) => [`${value.toLocaleString()}`, '']}
-                labelFormatter={(name) => translateKey(name)}
+                formatter={(value: number) => tooltipSuffix ? `${value}${tooltipSuffix}` : formatCurrency(value)}
+                contentStyle={{ direction: 'rtl', fontSize: '12px' }}
               />
-              <Legend
-                iconType="circle"
-                iconSize={8}
-                formatter={(value) => <span style={{ fontSize: '0.75rem' }}>{value}</span>}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-        );
-      case 'radar':
-        // تكييف البيانات للرسم البياني الراداري
-        let radarData = [];
-        
-        if (data.length > 0) {
-          const categories = Object.keys(data[0]).filter(key => key !== 'name');
-          radarData = data.map(item => ({
-            category: item.name,
-            ...item
-          }));
-        }
-        
-        return (
-          <ResponsiveContainer width="100%" height="100%">
-            <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
-              <PolarGrid strokeDasharray="3 3" />
-              <PolarAngleAxis dataKey="name" tick={{ fontSize: isMobile ? 10 : 12 }} />
-              <PolarRadiusAxis angle={30} domain={[0, 'auto']} />
+              <Legend />
               {dataKeys.map((key, index) => (
-                <Radar
+                <Area
                   key={key}
-                  name={legendLabels[key] || translateKey(key)}
+                  type="monotone"
                   dataKey={key}
                   stroke={colors[index % colors.length]}
                   fill={colors[index % colors.length]}
-                  fillOpacity={0.3}
+                  fillOpacity={0.2}
                 />
               ))}
-              <Tooltip />
-              <Legend
-                iconType="circle"
-                iconSize={8}
-                formatter={(value) => <span style={{ fontSize: '0.75rem' }}>{value}</span>}
-              />
-            </RadarChart>
+            </AreaChart>
           </ResponsiveContainer>
         );
+      case 'bar':
+        return (
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={data} margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+              <XAxis dataKey="name" />
+              <YAxis 
+                tickFormatter={(value) => value >= 1000 ? `${Math.floor(value/1000)}K` : value}
+                label={yAxisLabel ? { value: yAxisLabel, angle: -90, position: 'insideLeft' } : undefined}
+              />
+              <Tooltip 
+                formatter={(value: number) => tooltipSuffix ? `${value}${tooltipSuffix}` : formatCurrency(value)}
+                contentStyle={{ direction: 'rtl', fontSize: '12px' }}
+              />
+              <Legend />
+              {dataKeys.map((key, index) => (
+                <Bar
+                  key={key}
+                  dataKey={key}
+                  fill={colors[index % colors.length]}
+                />
+              ))}
+            </BarChart>
+          </ResponsiveContainer>
+        );
+      case 'line':
       default:
-        return null;
+        return (
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={data} margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+              <XAxis dataKey="name" />
+              <YAxis 
+                tickFormatter={(value) => value >= 1000 ? `${Math.floor(value/1000)}K` : value}
+                label={yAxisLabel ? { value: yAxisLabel, angle: -90, position: 'insideLeft' } : undefined}
+              />
+              <Tooltip 
+                formatter={(value: number) => tooltipSuffix ? `${value}${tooltipSuffix}` : formatCurrency(value)}
+                contentStyle={{ direction: 'rtl', fontSize: '12px' }}
+              />
+              <Legend />
+              {dataKeys.map((key, index) => (
+                <Line
+                  key={key}
+                  type="monotone"
+                  dataKey={key}
+                  stroke={colors[index % colors.length]}
+                  activeDot={{ r: 8 }}
+                />
+              ))}
+            </LineChart>
+          </ResponsiveContainer>
+        );
     }
   };
 
   return (
-    <Card className={`overflow-hidden ${className}`}>
-      <CardHeader className="pb-3">
-        <ChartHeader title={title} type={type as any} />
-        {description && <CardDescription>{description}</CardDescription>}
-        {allowPeriodToggle && (
-          <div className="mt-2">
-            <ChartPeriodSelector period={period} onPeriodChange={setPeriod} />
+    <Card className="mt-6">
+      <CardHeader className="pb-2">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2 space-x-reverse">
+            <ChartIcon className="h-5 w-5 text-primary" />
+            <CardTitle>{title}</CardTitle>
+            {description && (
+              <TooltipProvider>
+                <UITooltip>
+                  <TooltipTrigger asChild>
+                    <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-xs">
+                    {description}
+                  </TooltipContent>
+                </UITooltip>
+              </TooltipProvider>
+            )}
           </div>
-        )}
-      </CardHeader>
-      <CardContent>
-        <div style={{ height: height }}>
-          {renderChartComponent()}
+          {allowPeriodToggle && (
+            <div className="flex items-center bg-muted/20 rounded-lg p-1 text-xs">
+              <button
+                onClick={() => setPeriod('monthly')}
+                className={`px-3 py-1 rounded-md ${period === 'monthly' ? 'bg-primary text-white' : 'hover:bg-muted/50'}`}
+              >
+                شهري
+              </button>
+              <button
+                onClick={() => setPeriod('quarterly')}
+                className={`px-3 py-1 rounded-md ${period === 'quarterly' ? 'bg-primary text-white' : 'hover:bg-muted/50'}`}
+              >
+                ربع سنوي
+              </button>
+            </div>
+          )}
         </div>
+      </CardHeader>
+      <CardContent className="pt-4">
+        {renderChart()}
       </CardContent>
     </Card>
   );
 };
-
-export default FinancialReportsChart;

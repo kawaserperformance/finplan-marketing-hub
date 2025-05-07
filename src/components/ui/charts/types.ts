@@ -1,19 +1,21 @@
 
 import { LucideIcon } from "lucide-react"
 
-export interface ChartConfig {
-  [key: string]: {
-    label?: string
-    color?: string
-    icon?: LucideIcon
-    theme?: {
-      light?: string
-      dark?: string
-    }
-  }
-}
+export type Theme = "light" | "dark"
 
-export const THEMES = {
-  light: "",
+export const THEMES: Record<Theme, string> = {
+  light: ":root",
   dark: ".dark",
 }
+
+export interface ComponentConfig {
+  theme?: {
+    [key in Theme]?: string
+  }
+  color?: string
+  icon?: LucideIcon
+  label?: string
+}
+
+export type ChartConfig = Record<string, ComponentConfig>
+
