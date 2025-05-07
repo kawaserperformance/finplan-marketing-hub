@@ -10,7 +10,8 @@ import ChartHeader from './Charts/ChartHeader';
 import ChartPeriodSelector from './Charts/ChartPeriodSelector';
 import { useIsMobile } from '@/hooks/use-mobile';
 
-export type ReportPeriod = 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
+// Update the ReportPeriod type to match ChartPeriodSelector expectations
+export type ReportPeriod = 'monthly' | 'quarterly' | 'yearly'; // Removed 'daily' and 'weekly'
 export type ChartType = 'line' | 'bar' | 'area' | 'pie' | 'radar';
 
 export interface FinancialReportsChartProps {
