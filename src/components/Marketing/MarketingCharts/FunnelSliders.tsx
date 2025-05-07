@@ -8,13 +8,15 @@ interface FunnelSlidersProps {
   mofuPercentage: number;
   bofuPercentage: number;
   onFunnelPercentageChange: (stage: string, value: number) => void;
+  hasError?: boolean;
 }
 
 const FunnelSliders = ({
   tofuPercentage,
   mofuPercentage,
   bofuPercentage,
-  onFunnelPercentageChange
+  onFunnelPercentageChange,
+  hasError = false
 }: FunnelSlidersProps) => {
   return (
     <div className="space-y-4">
@@ -29,7 +31,7 @@ const FunnelSliders = ({
           min="0"
           max="100"
           value={tofuPercentage}
-          className="h-2"
+          className={`h-2 ${hasError ? 'border-red-500' : ''}`}
           onChange={(e) => onFunnelPercentageChange('tofu', parseInt(e.target.value))}
         />
       </div>
@@ -45,7 +47,7 @@ const FunnelSliders = ({
           min="0"
           max="100"
           value={mofuPercentage}
-          className="h-2"
+          className={`h-2 ${hasError ? 'border-red-500' : ''}`}
           onChange={(e) => onFunnelPercentageChange('mofu', parseInt(e.target.value))}
         />
       </div>
@@ -61,7 +63,7 @@ const FunnelSliders = ({
           min="0"
           max="100"
           value={bofuPercentage}
-          className="h-2"
+          className={`h-2 ${hasError ? 'border-red-500' : ''}`}
           onChange={(e) => onFunnelPercentageChange('bofu', parseInt(e.target.value))}
         />
       </div>

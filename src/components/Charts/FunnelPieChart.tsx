@@ -19,6 +19,10 @@ interface FunnelPieChartProps {
   subtitle?: React.ReactNode;
   footer?: React.ReactNode;
   colorScheme?: keyof typeof colorSchemes;
+  showTooltip?: boolean;
+  showLegend?: boolean;
+  className?: string;
+  chartSize?: number;
 }
 
 export const FunnelPieChart = ({
@@ -27,7 +31,11 @@ export const FunnelPieChart = ({
   title,
   subtitle,
   footer,
-  colorScheme = 'funnel'
+  colorScheme = 'funnel',
+  showTooltip = true,
+  showLegend = false,
+  className = '',
+  chartSize = 220
 }: FunnelPieChartProps) => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
@@ -75,12 +83,12 @@ export const FunnelPieChart = ({
   };
 
   return (
-    <Card className={hasError ? "border-red-500" : ""}>
+    <Card className={`${hasError ? "border-red-500" : ""} ${className}`}>
       <CardContent className="pt-6">
         {title && <div className="mb-4">{title}</div>}
         {subtitle && <div className="text-muted-foreground text-sm mb-3">{subtitle}</div>}
         
-        <div className="h-64 mb-6">
+        <div style={{ height: chartSize, marginBottom: "1.5rem" }}>
           <ChartContainer
             config={Object.fromEntries(
               chartData.map(item => [item.key, { label: item.name, color: item.color }])
@@ -94,8 +102,8 @@ export const FunnelPieChart = ({
                   cy="50%"
                   labelLine={false}
                   label={renderCustomizedLabel}
-                  outerRadius={80}
-                  innerRadius={40}
+                  outerRadius={chartSize / 2.7}
+                  innerRadius={chartSize / 5.5}
                   fill="#8884d8"
                   dataKey="value"
                   onMouseEnter={handleMouseEnter}
@@ -110,16 +118,18 @@ export const FunnelPieChart = ({
                     />
                   ))}
                 </Pie>
-                <ChartTooltip
-                  content={
-                    <ChartTooltipContent
-                      formatter={(value, name, props) => [
-                        `${value}%`,
-                        props.payload.name
-                      ]}
-                    />
-                  }
-                />
+                {showTooltip && (
+                  <ChartTooltip
+                    content={
+                      <ChartTooltipContent
+                        formatter={(value, name, props) => [
+                          `${value}%`,
+                          props.payload.name
+                        ]}
+                      />
+                    }
+                  />
+                )}
               </PieChart>
             </ResponsiveContainer>
           </ChartContainer>

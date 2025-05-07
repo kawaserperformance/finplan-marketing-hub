@@ -51,6 +51,7 @@ const MarketingBudget = ({
         {/* معلومات مشتقة من الميزانية */}
         <BudgetDerivedInfo 
           budget={budget} 
+          adCostPercentage={adCostPercentage}
           expectedRevenue={expectedRevenue} 
         />
       </CardContent>
