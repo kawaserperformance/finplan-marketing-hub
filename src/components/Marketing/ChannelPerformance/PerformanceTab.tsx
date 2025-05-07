@@ -30,15 +30,30 @@ const PerformanceTab = ({ chartData, conversionRates }: PerformanceTabProps) => 
               margin={{ top: 10, right: 10, left: 10, bottom: 40 }}
               barGap={8}
             >
+              <defs>
+                <linearGradient id="colorImpressions" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#29e45c" stopOpacity={0.8}/>
+                  <stop offset="95%" stopColor="#29e45c" stopOpacity={0.2}/>
+                </linearGradient>
+                <linearGradient id="colorClicks" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#03062f" stopOpacity={0.8}/>
+                  <stop offset="95%" stopColor="#03062f" stopOpacity={0.2}/>
+                </linearGradient>
+                <linearGradient id="colorConversions" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#ffde59" stopOpacity={0.8}/>
+                  <stop offset="95%" stopColor="#ffde59" stopOpacity={0.2}/>
+                </linearGradient>
+              </defs>
               <XAxis 
                 dataKey="name" 
                 tick={{ fill: "#3e3f5f" }} 
                 angle={-45}
                 textAnchor="end"
                 tickMargin={10}
+                stroke="#e0e0e0"
               />
-              <YAxis tick={{ fill: "#3e3f5f" }} />
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <YAxis tick={{ fill: "#3e3f5f" }} stroke="#e0e0e0" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e0e0e0" />
               <ChartTooltip
                 content={
                   <ChartTooltipContent formatter={(value, name) => [
@@ -47,10 +62,33 @@ const PerformanceTab = ({ chartData, conversionRates }: PerformanceTabProps) => 
                   ]}/>
                 }
               />
-              <Bar dataKey="impressions" name="المشاهدات" fill="var(--color-impressions)" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="clicks" name="النقرات" fill="var(--color-clicks)" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="conversions" name="التحويلات" fill="var(--color-conversions)" radius={[4, 4, 0, 0]} />
-              <Legend formatter={(value) => <span>{value}</span>} />
+              <Bar 
+                dataKey="impressions" 
+                name="المشاهدات" 
+                fill="url(#colorImpressions)" 
+                radius={[4, 4, 0, 0]} 
+                animationDuration={1500} 
+              />
+              <Bar 
+                dataKey="clicks" 
+                name="النقرات" 
+                fill="url(#colorClicks)" 
+                radius={[4, 4, 0, 0]} 
+                animationDuration={1500}
+                animationBegin={300}
+              />
+              <Bar 
+                dataKey="conversions" 
+                name="التحويلات" 
+                fill="url(#colorConversions)" 
+                radius={[4, 4, 0, 0]} 
+                animationDuration={1500}
+                animationBegin={600}
+              />
+              <Legend 
+                formatter={(value) => <span className="text-xs font-medium">{value}</span>}
+                wrapperStyle={{ paddingTop: 10 }}
+              />
             </BarChart>
           </ResponsiveContainer>
         </ChartContainer>
@@ -73,7 +111,7 @@ const PerformanceTab = ({ chartData, conversionRates }: PerformanceTabProps) => 
         </div>
       </div>
       
-      <div className="mt-4 p-4 border rounded-md bg-blue-50">
+      <div className="mt-4 p-4 border rounded-md bg-blue-50 border-blue-100">
         <h3 className="font-semibold mb-3">تحليل الأداء</h3>
         <div className="space-y-2">
           <div>

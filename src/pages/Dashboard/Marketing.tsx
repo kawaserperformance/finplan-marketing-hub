@@ -16,7 +16,12 @@ const Marketing = () => {
   };
 
   if (loadingBusinesses) {
-    return <MarketingLoading />;
+    return (
+      <div className="space-y-6">
+        <MarketingPageHeader />
+        <MarketingLoading />
+      </div>
+    );
   }
 
   return (

@@ -25,9 +25,15 @@ const TrendsTab = ({ trendsData }: TrendsTabProps) => {
               data={trendsData}
               margin={{ top: 10, right: 10, left: 10, bottom: 10 }}
             >
-              <XAxis dataKey="month" tick={{ fill: "#3e3f5f" }} />
-              <YAxis tick={{ fill: "#3e3f5f" }} />
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <defs>
+                <linearGradient id="colorImpressionsBar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#29e45c" stopOpacity={0.8}/>
+                  <stop offset="95%" stopColor="#29e45c" stopOpacity={0.2}/>
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="month" tick={{ fill: "#3e3f5f" }} stroke="#e0e0e0" />
+              <YAxis tick={{ fill: "#3e3f5f" }} stroke="#e0e0e0" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e0e0e0" />
               <ChartTooltip
                 content={
                   <ChartTooltipContent formatter={(value, name) => [
@@ -36,10 +42,36 @@ const TrendsTab = ({ trendsData }: TrendsTabProps) => {
                   ]}/>
                 }
               />
-              <Bar dataKey="impressions" name="المشاهدات" fill="var(--color-impressions)" radius={[4, 4, 0, 0]} />
-              <Line type="monotone" dataKey="clicks" name="النقرات" stroke="var(--color-clicks)" strokeWidth={2} />
-              <Line type="monotone" dataKey="conversions" name="التحويلات" stroke="var(--color-conversions)" strokeWidth={2} />
-              <Legend formatter={(value) => <span>{value}</span>} />
+              <Bar 
+                dataKey="impressions" 
+                name="المشاهدات" 
+                fill="url(#colorImpressionsBar)" 
+                radius={[4, 4, 0, 0]} 
+                animationDuration={1500}
+              />
+              <Line 
+                type="monotone" 
+                dataKey="clicks" 
+                name="النقرات" 
+                stroke="var(--color-clicks)" 
+                strokeWidth={3} 
+                dot={{ stroke: 'var(--color-clicks)', strokeWidth: 2, fill: 'white', r: 4 }}
+                activeDot={{ r: 8, strokeWidth: 2, stroke: 'white' }}
+                animationDuration={1500}
+                animationBegin={300}
+              />
+              <Line 
+                type="monotone" 
+                dataKey="conversions" 
+                name="التحويلات" 
+                stroke="var(--color-conversions)" 
+                strokeWidth={3}
+                dot={{ stroke: 'var(--color-conversions)', strokeWidth: 2, fill: 'white', r: 4 }}
+                activeDot={{ r: 8, strokeWidth: 2, stroke: 'white' }}
+                animationDuration={1500}
+                animationBegin={600}
+              />
+              <Legend formatter={(value) => <span className="text-xs font-medium">{value}</span>} />
             </ComposedChart>
           </ResponsiveContainer>
         </ChartContainer>
@@ -51,7 +83,7 @@ const TrendsTab = ({ trendsData }: TrendsTabProps) => {
           <h3 className="font-semibold">تحليل الاتجاهات</h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-3 border rounded-md bg-green-50/50">
+          <div className="p-3 border rounded-md bg-green-50/50 hover:shadow-md transition-shadow">
             <h4 className="text-sm font-medium text-green-800">المشاهدات</h4>
             <p className="text-2xl font-bold text-green-800">+162.5%</p>
             <div className="flex items-center mt-1 text-xs text-green-700">
@@ -59,7 +91,7 @@ const TrendsTab = ({ trendsData }: TrendsTabProps) => {
               <span>نمو ممتاز خلال 6 أشهر</span>
             </div>
           </div>
-          <div className="p-3 border rounded-md bg-indigo-50/50">
+          <div className="p-3 border rounded-md bg-indigo-50/50 hover:shadow-md transition-shadow">
             <h4 className="text-sm font-medium text-indigo-800">النقرات</h4>
             <p className="text-2xl font-bold text-indigo-800">+150%</p>
             <div className="flex items-center mt-1 text-xs text-indigo-700">
@@ -67,7 +99,7 @@ const TrendsTab = ({ trendsData }: TrendsTabProps) => {
               <span>زيادة مستمرة</span>
             </div>
           </div>
-          <div className="p-3 border rounded-md bg-amber-50/50">
+          <div className="p-3 border rounded-md bg-amber-50/50 hover:shadow-md transition-shadow">
             <h4 className="text-sm font-medium text-amber-800">التحويلات</h4>
             <p className="text-2xl font-bold text-amber-800">+177.8%</p>
             <div className="flex items-center mt-1 text-xs text-amber-700">
@@ -78,12 +110,12 @@ const TrendsTab = ({ trendsData }: TrendsTabProps) => {
         </div>
       </div>
       
-      <div className="mt-4 p-4 border rounded-md bg-blue-50">
+      <div className="mt-4 p-4 border rounded-md bg-blue-50 border-blue-100">
         <h3 className="font-semibold mb-2">تحليل وتوصيات</h3>
         <p className="text-sm text-muted-foreground mb-2">
           تظهر البيانات نمواً مطرداً في جميع المؤشرات الرئيسية، مع ملاحظة أن معدل نمو التحويلات أعلى من معدل نمو النقرات، مما يشير إلى تحسن في جودة الزيارات والفعالية العامة للحملات.
         </p>
-        <div className="mt-3 border-t pt-3">
+        <div className="mt-3 border-t border-blue-100 pt-3">
           <h4 className="text-sm font-medium mb-2">الخطوات القادمة:</h4>
           <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
             <li>الاستمرار في تحسين استهداف الجمهور لمواصلة رفع معدلات التحويل</li>

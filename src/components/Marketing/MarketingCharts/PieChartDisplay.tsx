@@ -70,12 +70,15 @@ const PieChartDisplay = ({ data, hasError = false }: PieChartDisplayProps) => {
             cy="50%"
             labelLine={false}
             label={renderCustomizedLabel}
-            outerRadius={80}
-            innerRadius={40}
+            outerRadius={100}
+            innerRadius={60}
             fill="#8884d8"
             dataKey="value"
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
+            animationDuration={1500}
+            animationBegin={0}
+            animationEasing="ease-out"
           >
             {data.map((entry, index) => (
               <Cell 
@@ -83,6 +86,11 @@ const PieChartDisplay = ({ data, hasError = false }: PieChartDisplayProps) => {
                 fill={entry.color}
                 stroke={hasError ? "#ef4444" : "#fff"}
                 strokeWidth={activeIndex === index ? 2 : 1}
+                style={{
+                  filter: activeIndex === index ? 'drop-shadow(0px 0px 4px rgba(0, 0, 0, 0.3))' : 'none',
+                  cursor: 'pointer',
+                  transition: 'filter 0.3s'
+                }}
               />
             ))}
           </Pie>
