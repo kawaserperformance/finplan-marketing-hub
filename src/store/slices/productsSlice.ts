@@ -35,7 +35,14 @@ export const fetchProducts = createAsyncThunk(
         throw error;
       }
       
-      return data;
+      // Ensure the correct type mapping for product types
+      const typedData = data?.map(item => ({
+        ...item,
+        // Force cast the type to the expected union type
+        type: (item.type === 'منتج' || item.type === 'خدمة') ? item.type : 'منتج'
+      })) as ProductService[];
+      
+      return typedData;
     } catch (error: any) {
       return rejectWithValue(error.message);
     }
@@ -64,7 +71,13 @@ export const addProduct = createAsyncThunk(
         throw error;
       }
       
-      return data[0];
+      // Ensure proper type casting
+      const newProduct = {
+        ...data[0],
+        type: (data[0].type === 'منتج' || data[0].type === 'خدمة') ? data[0].type : 'منتج'
+      } as ProductService;
+      
+      return newProduct;
     } catch (error: any) {
       return rejectWithValue(error.message);
     }
@@ -93,7 +106,13 @@ export const updateProduct = createAsyncThunk(
         throw error;
       }
       
-      return data[0];
+      // Ensure proper type casting
+      const updatedProduct = {
+        ...data[0],
+        type: (data[0].type === 'منتج' || data[0].type === 'خدمة') ? data[0].type : 'منتج'
+      } as ProductService;
+      
+      return updatedProduct;
     } catch (error: any) {
       return rejectWithValue(error.message);
     }

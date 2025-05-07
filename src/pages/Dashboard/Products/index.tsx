@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import { useProductsData } from '@/hooks/useProductsData';
 import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
-import { ProductService, NewProduct } from './types';
 import ProductsHeader from './components/ProductsHeader';
 import ProductsTable from './components/ProductsTable';
 import ProductFormDialog from './components/ProductFormDialog';
@@ -13,19 +12,18 @@ import { LayoutGrid, List } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
-import EmptyBusinessState from '@/components/Financial/EmptyBusinessState';
-import { useBusinessSelector } from '@/hooks/useBusinessSelector';
+import NoBusinessState from './components/NoBusinessState';
 
 const Products = () => {
   // استخدام hook لإدارة بيانات المنتجات
-  const {
+  const { 
     loading,
     products,
     selectedBusinessId,
     setSelectedBusinessId,
     searchTerm,
     setSearchTerm,
-    sortField,
+    sortField, 
     sortDirection,
     handleSort,
     addProduct,
@@ -35,33 +33,32 @@ const Products = () => {
 
   // استخدام hook للعملة
   const { format: formatCurrency } = useCurrencyFormat();
-  
+
   // معرفة حجم الشاشة لعرض التصميم المناسب
   const isMobile = useIsMobile();
-  
+
   // حالة المشاهدة (جدول أو شبكة)
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('table');
+  const [viewMode, setViewMode] = useState('table');
   
   // حالة نافذة إضافة/تعديل المنتج
   const [formDialogOpen, setFormDialogOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<ProductService | null>(null);
-  
+  const [selectedProduct, setSelectedProduct] = useState(null);
+
   // فتح نافذة إضافة منتج جديد
   const handleAddClick = () => {
     setSelectedProduct(null);
     setFormDialogOpen(true);
   };
-  
+
   // فتح نافذة تعديل منتج
-  const handleEditProduct = (product: ProductService) => {
+  const handleEditProduct = (product) => {
     setSelectedProduct(product);
     setFormDialogOpen(true);
   };
-  
+
   // معالجة حفظ المنتج (إضافة أو تعديل)
-  const handleSaveProduct = async (productData: NewProduct): Promise<boolean> => {
+  const handleSaveProduct = async (productData) => {
     let success = false;
-    
     if (selectedProduct) {
       // تعديل منتج موجود
       success = await updateProduct(selectedProduct.id, productData);
@@ -69,21 +66,17 @@ const Products = () => {
       // إضافة منتج جديد
       success = await addProduct(productData);
     }
-    
     if (success) {
       setFormDialogOpen(false);
     }
-    
     return success;
   };
-  
+
   // إذا لم يتم اختيار نشاط تجاري بعد
   if (!selectedBusinessId) {
     return (
-      <EmptyBusinessState 
-        title="إدارة المنتجات"
-        description="يرجى اختيار نشاط تجاري أولاً لعرض وإدارة المنتجات والخدمات الخاصة به."
-        onBusinessChange={setSelectedBusinessId}
+      <NoBusinessState
+        onBusinessSelect={setSelectedBusinessId}
       />
     );
   }
@@ -94,7 +87,7 @@ const Products = () => {
         selectedBusinessId={selectedBusinessId}
         onAddClick={handleAddClick}
       />
-      
+
       {loading ? (
         <Card>
           <CardContent className="flex justify-center items-center h-36 p-6">
@@ -131,7 +124,7 @@ const Products = () => {
               </Button>
             </div>
           </div>
-
+          
           {viewMode === 'table' && !isMobile ? (
             <ProductsTable
               products={products}
