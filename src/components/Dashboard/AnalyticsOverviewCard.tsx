@@ -6,6 +6,7 @@ import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   PieChart, Pie, Cell, Legend, BarChart as RechartsBarChart, Bar
 } from 'recharts';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 // بيانات اختيارية لعرض المخططات
 interface AnalyticsOverviewData {
@@ -32,6 +33,8 @@ const AnalyticsOverviewCard: React.FC<AnalyticsOverviewCardProps> = ({
   data,
   chartType = 'area'
 }) => {
+  const { currency, currencySymbol, formatCurrency } = useCurrency();
+
   // استخدام useMemo لحساب إجمالي الإيرادات والمصروفات والأرباح لتجنب إعادة الحساب عند إعادة الرندر
   const { totalRevenue, totalExpenses, totalProfit } = useMemo(() => {
     if (!data || data.length === 0 || !data[0].إيرادات) {
@@ -85,7 +88,7 @@ const AnalyticsOverviewCard: React.FC<AnalyticsOverviewCardProps> = ({
                 tickFormatter={(value) => value >= 1000 ? `${Math.floor(value/1000)}K` : value}
               />
               <Tooltip 
-                formatter={(value: number) => `${value.toLocaleString()} ريال`}
+                formatter={(value: number) => formatCurrency(value)}
                 contentStyle={{ direction: 'rtl', fontSize: '12px' }}
               />
               <Bar dataKey="إيرادات" fill="#29e45c" />
@@ -114,7 +117,7 @@ const AnalyticsOverviewCard: React.FC<AnalyticsOverviewCardProps> = ({
                 tickFormatter={(value) => value >= 1000 ? `${Math.floor(value/1000)}K` : value}
               />
               <Tooltip 
-                formatter={(value: number) => `${value.toLocaleString()} ريال`}
+                formatter={(value: number) => formatCurrency(value)}
                 contentStyle={{ direction: 'rtl', fontSize: '12px' }}
               />
               <Area type="monotone" dataKey="إيرادات" stroke="#29e45c" fill="#29e45c" fillOpacity={0.2} />
@@ -142,12 +145,12 @@ const AnalyticsOverviewCard: React.FC<AnalyticsOverviewCardProps> = ({
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
             <div className="space-y-1 w-full sm:w-auto">
               <p className="text-sm font-medium">الإيرادات الإجمالية</p>
-              <p className="text-xl md:text-2xl font-bold">{totalRevenue.toLocaleString()} ريال</p>
+              <p className="text-xl md:text-2xl font-bold">{formatCurrency(totalRevenue)}</p>
             </div>
             <div className="space-y-1 w-full sm:w-auto">
               <p className="text-sm font-medium">صافي الربح</p>
               <p className={`text-xl md:text-2xl font-bold ${totalProfit > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                {totalProfit.toLocaleString()} ريال
+                {formatCurrency(totalProfit)}
               </p>
             </div>
           </div>

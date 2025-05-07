@@ -3,6 +3,7 @@ import React from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { LineChart } from 'lucide-react';
 import AnalyticsOverviewCard from './AnalyticsOverviewCard';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface PerformanceData {
   month: string;
@@ -16,6 +17,8 @@ interface PerformanceAnalysisProps {
 }
 
 const PerformanceAnalysis: React.FC<PerformanceAnalysisProps> = ({ data }) => {
+  const { formatCurrency } = useCurrency();
+
   return (
     <Card className="lg:col-span-2">
       <CardHeader>
@@ -42,7 +45,7 @@ const PerformanceAnalysis: React.FC<PerformanceAnalysisProps> = ({ data }) => {
           </div>
           <div className="bg-muted/20 p-4 rounded-lg">
             <div className="text-sm font-medium text-muted-foreground">متوسط الربح</div>
-            <div className="text-2xl font-bold mt-1">10,500</div>
+            <div className="text-2xl font-bold mt-1">{formatCurrency(10500)}</div>
           </div>
           <div className="bg-muted/20 p-4 rounded-lg">
             <div className="text-sm font-medium text-muted-foreground">عائد الاستثمار</div>

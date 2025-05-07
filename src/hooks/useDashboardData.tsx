@@ -5,10 +5,13 @@ import { useBusinesses } from '@/hooks/useBusinesses';
 import { CircleDollarSign, Users, TrendingUp, BarChart3, PercentIcon, PieChart } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from "sonner";
+import { useCurrency } from '@/contexts/CurrencyContext';
+import { formatCurrency } from '@/utils/currencyUtils';
 
 export const useDashboardData = () => {
   const { user } = useAuth();
   const { businesses, loading: businessesLoading } = useBusinesses();
+  const { currency, currencySymbol } = useCurrency();
   
   const [loading, setLoading] = useState(true);
   const [overviewData, setOverviewData] = useState([]);
@@ -132,7 +135,7 @@ export const useDashboardData = () => {
     return [
       { 
         title: 'إجمالي الإيرادات', 
-        value: `${stats.totalRevenue.toLocaleString()} ريال`, 
+        value: formatCurrency(stats.totalRevenue, currency), 
         icon: <CircleDollarSign className="h-5 w-5 text-primary" />, 
         trend: { value: '12%', isUp: true } 
       },
@@ -152,13 +155,13 @@ export const useDashboardData = () => {
       },
       { 
         title: 'تكلفة الاكتساب', 
-        value: `${stats.acquisitionCost} ريال`, 
+        value: formatCurrency(stats.acquisitionCost, currency), 
         icon: <BarChart3 className="h-5 w-5 text-rose-500" />, 
         trend: { value: '5%', isUp: false }, 
         bgColor: 'bg-rose-500/10' 
       },
     ];
-  }, [stats]);
+  }, [stats, currency]);
 
   // بيانات بطاقات مؤشرات الأداء الرئيسية
   const kpiCards = useMemo(() => [
@@ -198,6 +201,8 @@ export const useDashboardData = () => {
     overviewData,
     costDistributionData,
     quickStats,
-    kpiCards
+    kpiCards,
+    currency,
+    currencySymbol
   };
 };
