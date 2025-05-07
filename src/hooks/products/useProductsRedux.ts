@@ -1,85 +1,106 @@
 
-import { useEffect } from 'react';
-import { useAppSelector, useAppDispatch } from '@/store/hooks';
+import { useState, useEffect, useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { 
-  fetchProducts,
-  addProduct,
-  updateProduct,
-  deleteProduct,
-  setSelectedBusinessId,
-  clearProductsErrors
+  fetchProducts, 
+  addProduct, 
+  updateProduct, 
+  deleteProduct, 
+  setSelectedBusinessId 
 } from '@/store/slices/productsSlice';
+import { RootState } from '@/store';
+import { ProductService, NewProduct } from '@/pages/Dashboard/Products/types';
 import { toast } from 'sonner';
-import { NewProduct } from '@/pages/Dashboard/Products/types';
 
-export const useProductsRedux = (initialBusinessId: string = '') => {
-  const dispatch = useAppDispatch();
+export const useProductsRedux = (businessId?: string) => {
+  const dispatch = useDispatch();
+  const { products, status, error, selectedBusinessId } = useSelector(
+    (state: RootState) => state.products
+  );
   
-  const { 
-    products, 
-    selectedBusinessId,
-    status, 
-    error 
-  } = useAppSelector(state => state.products);
+  const [loading, setLoading] = useState<boolean>(true);
 
-  // تعيين معرف النشاط التجاري
+  // تحديد النشاط التجاري المحدد
   useEffect(() => {
-    if (initialBusinessId && initialBusinessId !== selectedBusinessId) {
-      dispatch(setSelectedBusinessId(initialBusinessId));
+    if (businessId) {
+      dispatch(setSelectedBusinessId(businessId));
     }
-  }, [dispatch, initialBusinessId, selectedBusinessId]);
+  }, [businessId, dispatch]);
 
-  // جلب المنتجات عند تغير معرف النشاط التجاري
+  // جلب المنتجات عند تغيير النشاط التجاري
   useEffect(() => {
-    if (selectedBusinessId) {
-      dispatch(fetchProducts(selectedBusinessId));
-    }
-    
-    // تنظيف الأخطاء عند الخروج من الصفحة
-    return () => {
-      dispatch(clearProductsErrors());
+    const loadProducts = async () => {
+      if (selectedBusinessId) {
+        setLoading(true);
+        try {
+          await dispatch(fetchProducts(selectedBusinessId) as any);
+        } catch (error) {
+          console.error('Error fetching products:', error);
+        } finally {
+          setLoading(false);
+        }
+      } else {
+        setLoading(false);
+      }
     };
-  }, [dispatch, selectedBusinessId]);
+
+    loadProducts();
+  }, [selectedBusinessId, dispatch]);
 
   // إضافة منتج جديد
-  const handleAddProduct = async (product: NewProduct) => {
+  const handleAddProduct = useCallback(async (product: NewProduct): Promise<boolean> => {
     if (!selectedBusinessId) {
-      toast.error('الرجاء اختيار نشاط تجاري أولاً');
+      toast.error('يرجى اختيار نشاط تجاري أولاً');
       return false;
     }
-    
-    const resultAction = await dispatch(addProduct({ businessId: selectedBusinessId, product }));
-    return addProduct.fulfilled.match(resultAction);
-  };
 
-  // تحديث منتج
-  const handleUpdateProduct = async (id: string, product: NewProduct) => {
-    const resultAction = await dispatch(updateProduct({ id, product }));
-    return updateProduct.fulfilled.match(resultAction);
-  };
+    try {
+      await dispatch(addProduct({ businessId: selectedBusinessId, product }) as any);
+      toast.success('تمت إضافة المنتج بنجاح');
+      return true;
+    } catch (error: any) {
+      toast.error(`فشلت إضافة المنتج: ${error.message}`);
+      return false;
+    }
+  }, [selectedBusinessId, dispatch]);
+
+  // تعديل منتج موجود
+  const handleUpdateProduct = useCallback(async (id: string, product: NewProduct): Promise<boolean> => {
+    try {
+      await dispatch(updateProduct({ id, product }) as any);
+      toast.success('تم تحديث المنتج بنجاح');
+      return true;
+    } catch (error: any) {
+      toast.error(`فشل تحديث المنتج: ${error.message}`);
+      return false;
+    }
+  }, [dispatch]);
 
   // حذف منتج
-  const handleDeleteProduct = async (id: string) => {
-    if (confirm('هل أنت متأكد من حذف هذا المنتج/الخدمة؟')) {
-      const resultAction = await dispatch(deleteProduct(id));
-      return deleteProduct.fulfilled.match(resultAction);
+  const handleDeleteProduct = useCallback(async (id: string): Promise<boolean> => {
+    try {
+      await dispatch(deleteProduct(id) as any);
+      toast.success('تم حذف المنتج بنجاح');
+      return true;
+    } catch (error: any) {
+      toast.error(`فشل حذف المنتج: ${error.message}`);
+      return false;
     }
-    return false;
-  };
+  }, [dispatch]);
 
-  // تغيير النشاط التجاري المحدد
-  const handleSelectBusiness = (businessId: string) => {
-    dispatch(setSelectedBusinessId(businessId));
-  };
+  // تحديد النشاط التجاري
+  const selectBusiness = useCallback((id: string) => {
+    dispatch(setSelectedBusinessId(id));
+  }, [dispatch]);
 
   return {
     products,
-    selectedBusinessId,
-    loading: status === 'loading',
+    loading: loading || status === 'loading',
     error,
+    selectedBusinessId,
     addProduct: handleAddProduct,
     updateProduct: handleUpdateProduct,
     deleteProduct: handleDeleteProduct,
-    selectBusiness: handleSelectBusiness
+    selectBusiness
   };
 };

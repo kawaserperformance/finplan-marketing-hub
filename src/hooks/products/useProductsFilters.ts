@@ -2,53 +2,63 @@
 import { useState, useMemo } from 'react';
 import { ProductService } from '@/pages/Dashboard/Products/types';
 
+type SortField = 'name' | 'price' | 'cost' | 'profit';
+type SortDirection = 'asc' | 'desc';
+
 export const useProductsFilters = (products: ProductService[]) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [sortField, setSortField] = useState<keyof ProductService>('name');
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [sortField, setSortField] = useState<SortField>('name');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
-  // تصفية المنتجات بناءً على مصطلح البحث
+  // فلترة المنتجات حسب البحث
   const filteredProducts = useMemo(() => {
-    if (!searchTerm) return products;
-
-    return products.filter(product => {
-      const searchLower = searchTerm.toLowerCase();
-      return (
-        product.name.toLowerCase().includes(searchLower) ||
-        (product.description || '').toLowerCase().includes(searchLower)
+    const lowerSearchTerm = searchTerm.toLowerCase();
+    
+    let filtered = products;
+    
+    if (searchTerm) {
+      filtered = products.filter(product => 
+        product.name.toLowerCase().includes(lowerSearchTerm) || 
+        (product.description?.toLowerCase().includes(lowerSearchTerm)) ||
+        product.type?.toLowerCase().includes(lowerSearchTerm)
       );
-    });
-  }, [products, searchTerm]);
-
-  // ترتيب المنتجات بناءً على الحقل واتجاه الترتيب
-  const sortedProducts = useMemo(() => {
-    const sorted = [...filteredProducts];
-    sorted.sort((a, b) => {
-      const aValue = a[sortField];
-      const bValue = b[sortField];
+    }
+    
+    // ترتيب المنتجات
+    return [...filtered].sort((a, b) => {
+      let comparison = 0;
       
-      // مقارنة القيم بناءً على نوعها
-      if (typeof aValue === 'string' && typeof bValue === 'string') {
-        return sortDirection === 'asc'
-          ? aValue.localeCompare(bValue)
-          : bValue.localeCompare(aValue);
-      } else if (typeof aValue === 'number' && typeof bValue === 'number') {
-        return sortDirection === 'asc'
-          ? aValue - bValue
-          : bValue - aValue;
+      switch(sortField) {
+        case 'name':
+          comparison = a.name.localeCompare(b.name);
+          break;
+        case 'price':
+          comparison = a.price - b.price;
+          break;
+        case 'cost':
+          comparison = a.cost - b.cost;
+          break;
+        case 'profit':
+          // حساب هامش الربح لكل منتج
+          const profitA = a.price - a.cost;
+          const profitB = b.price - b.cost;
+          comparison = profitA - profitB;
+          break;
+        default:
+          comparison = 0;
       }
       
-      return 0;
+      return sortDirection === 'asc' ? comparison : -comparison;
     });
-    
-    return sorted;
-  }, [filteredProducts, sortField, sortDirection]);
+  }, [products, searchTerm, sortField, sortDirection]);
 
-  // تبديل اتجاه الترتيب وتغيير حقل الترتيب
-  const handleSort = (field: keyof ProductService) => {
+  // وظيفة التعامل مع تغيير الترتيب
+  const handleSort = (field: SortField) => {
     if (field === sortField) {
+      // إذا تم النقر على نفس الحقل، قم بتبديل اتجاه الترتيب
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
     } else {
+      // إذا تم النقر على حقل جديد، قم بتغيير الحقل واستعادة الترتيب التصاعدي
       setSortField(field);
       setSortDirection('asc');
     }
@@ -60,6 +70,6 @@ export const useProductsFilters = (products: ProductService[]) => {
     sortField,
     sortDirection,
     handleSort,
-    filteredProducts: sortedProducts
+    filteredProducts
   };
 };

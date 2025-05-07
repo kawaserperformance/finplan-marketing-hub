@@ -1,22 +1,28 @@
 
 import React, { useState } from 'react';
 import { useProductsData } from '@/hooks/useProductsData';
-import ProductsHeader from './components/ProductsHeader';
-import ProductsContent from './components/ProductsContent';
-import ProductFormDialog from './components/ProductFormDialog';
-import NoBusinessState from './components/NoBusinessState';
+import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
 import { ProductService, NewProduct } from './types';
+import ProductsHeader from './components/ProductsHeader';
+import ProductsTable from './components/ProductsTable';
+import ProductFormDialog from './components/ProductFormDialog';
+import { useIsMobile } from '@/hooks/use-mobile';
+import ProductsGrid from './components/ProductsGrid';
+import { Button } from '@/components/ui/button';
+import { LayoutGrid, List } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent } from '@/components/ui/card';
+import LoadingSpinner from '@/components/shared/LoadingSpinner';
+import EmptyBusinessState from '@/components/Financial/EmptyBusinessState';
+import { useBusinessSelector } from '@/hooks/useBusinessSelector';
 
 const Products = () => {
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<ProductService | null>(null);
-  
-  const { 
-    loading, 
-    businesses,
+  // استخدام hook لإدارة بيانات المنتجات
+  const {
+    loading,
+    products,
     selectedBusinessId,
     setSelectedBusinessId,
-    products,
     searchTerm,
     setSearchTerm,
     sortField,
@@ -27,66 +33,131 @@ const Products = () => {
     deleteProduct
   } = useProductsData();
 
-  const handleOpenForm = () => {
-    setEditingProduct(null);
-    setIsFormOpen(true);
+  // استخدام hook للعملة
+  const { format: formatCurrency } = useCurrencyFormat();
+  
+  // معرفة حجم الشاشة لعرض التصميم المناسب
+  const isMobile = useIsMobile();
+  
+  // حالة المشاهدة (جدول أو شبكة)
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('table');
+  
+  // حالة نافذة إضافة/تعديل المنتج
+  const [formDialogOpen, setFormDialogOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<ProductService | null>(null);
+  
+  // فتح نافذة إضافة منتج جديد
+  const handleAddClick = () => {
+    setSelectedProduct(null);
+    setFormDialogOpen(true);
   };
-
-  const handleCloseForm = () => {
-    setIsFormOpen(false);
-    setEditingProduct(null);
-  };
-
+  
+  // فتح نافذة تعديل منتج
   const handleEditProduct = (product: ProductService) => {
-    setEditingProduct(product);
-    setIsFormOpen(true);
+    setSelectedProduct(product);
+    setFormDialogOpen(true);
   };
-
-  const handleSaveProduct = async (product: NewProduct) => {
+  
+  // معالجة حفظ المنتج (إضافة أو تعديل)
+  const handleSaveProduct = async (productData: NewProduct): Promise<boolean> => {
     let success = false;
     
-    if (editingProduct) {
-      success = await updateProduct(editingProduct.id, product);
+    if (selectedProduct) {
+      // تعديل منتج موجود
+      success = await updateProduct(selectedProduct.id, productData);
     } else {
-      success = await addProduct(product);
+      // إضافة منتج جديد
+      success = await addProduct(productData);
     }
     
     if (success) {
-      handleCloseForm();
-      return true;
+      setFormDialogOpen(false);
     }
-    return false;
+    
+    return success;
   };
-
-  if (businesses.length === 0) {
-    return <NoBusinessState />;
+  
+  // إذا لم يتم اختيار نشاط تجاري بعد
+  if (!selectedBusinessId) {
+    return (
+      <EmptyBusinessState 
+        title="إدارة المنتجات"
+        description="يرجى اختيار نشاط تجاري أولاً لعرض وإدارة المنتجات والخدمات الخاصة به."
+        onBusinessChange={setSelectedBusinessId}
+      />
+    );
   }
 
   return (
     <div className="space-y-6">
       <ProductsHeader 
-        onAddClick={handleOpenForm}
-        selectedBusinessId={selectedBusinessId} 
+        selectedBusinessId={selectedBusinessId}
+        onAddClick={handleAddClick}
       />
+      
+      {loading ? (
+        <Card>
+          <CardContent className="flex justify-center items-center h-36 p-6">
+            <LoadingSpinner size="medium" />
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+            <div className="relative w-full sm:w-64">
+              <Input
+                placeholder="بحث عن المنتجات..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full"
+              />
+            </div>
+            <div className="flex items-center space-x-2 space-x-reverse">
+              <Button
+                variant={viewMode === 'grid' ? 'default' : 'outline'}
+                size="icon"
+                onClick={() => setViewMode('grid')}
+                className="h-9 w-9"
+              >
+                <LayoutGrid className="h-4 w-4" />
+              </Button>
+              <Button
+                variant={viewMode === 'table' ? 'default' : 'outline'}
+                size="icon"
+                onClick={() => setViewMode('table')}
+                className="h-9 w-9"
+              >
+                <List className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
 
-      <ProductsContent
-        products={products}
-        loading={loading}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        sortField={sortField}
-        sortDirection={sortDirection}
-        onSort={handleSort}
-        onEdit={handleEditProduct}
-        onDelete={deleteProduct}
-        onAddClick={handleOpenForm}
-      />
-
+          {viewMode === 'table' && !isMobile ? (
+            <ProductsTable
+              products={products}
+              formatCurrency={formatCurrency}
+              onEdit={handleEditProduct}
+              onDelete={deleteProduct}
+              sortField={sortField}
+              sortDirection={sortDirection}
+              onSort={handleSort}
+            />
+          ) : (
+            <ProductsGrid
+              products={products}
+              formatCurrency={formatCurrency}
+              onEdit={handleEditProduct}
+              onDelete={deleteProduct}
+            />
+          )}
+        </>
+      )}
+      
       <ProductFormDialog
-        open={isFormOpen}
-        onClose={handleCloseForm}
+        open={formDialogOpen}
+        onClose={() => setFormDialogOpen(false)}
         onSave={handleSaveProduct}
-        product={editingProduct}
+        product={selectedProduct}
       />
     </div>
   );
