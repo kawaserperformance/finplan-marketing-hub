@@ -1,112 +1,70 @@
 
 import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { ArrowRight, TrendingUp, Info } from "lucide-react";
-import { useIsMobile } from '@/hooks/use-mobile';
-import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
+import { Clock, TrendingUp } from 'lucide-react';
+import { Product } from './types';
 
 interface BreakevenAnalysisCardProps {
   breakEvenPoint: string;
-  products: any[];
+  products: Product[];
   calculateExpectedAnnualProfit: () => number;
   initialInvestment: number;
+  calculatePaybackPeriod: () => number; // Added the missing property
 }
 
-const BreakevenAnalysisCard = ({ 
-  breakEvenPoint, 
-  products, 
-  calculateExpectedAnnualProfit, 
-  initialInvestment 
+const BreakevenAnalysisCard = ({
+  breakEvenPoint,
+  products,
+  calculateExpectedAnnualProfit,
+  initialInvestment,
+  calculatePaybackPeriod // Added the parameter to the destructuring
 }: BreakevenAnalysisCardProps) => {
   const annualProfit = calculateExpectedAnnualProfit();
-  const isMobile = useIsMobile();
-  const { format } = useCurrencyFormat();
+  const paybackPeriod = calculatePaybackPeriod(); // Use the function
   
   return (
-    <Card className="md:col-span-7 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-shadow">
-      <CardHeader className={isMobile ? "px-3 py-4" : undefined}>
-        <div className="flex items-center space-x-2 space-x-reverse">
-          <TrendingUp className="h-5 w-5 text-primary" />
-          <CardTitle className={isMobile ? "text-base" : undefined}>نقطة التعادل والأرباح</CardTitle>
-        </div>
-        <CardDescription className={`${isMobile ? 'text-sm' : 'text-base'}`}>
-          تحليل نقطة التعادل والأرباح المتوقعة
+    <Card className="col-span-1 md:col-span-6">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-xl flex items-center">
+          <TrendingUp className="mr-2 h-5 w-5" /> تحليل نقطة التعادل
+        </CardTitle>
+        <CardDescription>
+          تحليل نقطة التعادل وفترة استرداد رأس المال
         </CardDescription>
       </CardHeader>
-      <CardContent className={isMobile ? "px-3 py-4" : undefined}>
+      <CardContent>
         <div className="space-y-4">
-          {products.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-48 text-center border-2 border-dashed border-muted rounded-lg p-4">
-              <Info className="h-8 w-8 text-muted-foreground opacity-50 mb-2" />
-              <p className="text-muted-foreground mb-4">لم يتم تعريف منتجات أو خدمات بعد</p>
-              <Button asChild size="sm" className="bg-primary hover:bg-primary/90">
-                <a href="/dashboard/products" className="flex items-center">
-                  إضافة منتجات <ArrowRight className="h-4 w-4 mr-2" />
-                </a>
-              </Button>
+          <div className="bg-muted p-4 rounded-lg">
+            <h4 className="font-semibold mb-1">نقطة التعادل</h4>
+            <p className="text-muted-foreground text-sm">
+              {breakEvenPoint || 'لم يتم حساب نقطة التعادل بعد'}
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-muted/50 p-4 rounded-lg">
+              <h4 className="font-semibold mb-1">الربح السنوي المتوقع</h4>
+              <p className="text-lg font-bold">
+                {annualProfit.toLocaleString()} ر.س
+              </p>
             </div>
-          ) : (
-            <>
-              <div className="p-3 md:p-4 border rounded-md bg-muted/20 shadow-sm">
-                <h3 className="font-semibold mb-2">نقطة التعادل</h3>
-                <p className="text-sm">
-                  {breakEvenPoint || "ستُحسب نقطة التعادل تلقائيًا عند حفظ البيانات"}
-                </p>
-              </div>
-              
-              <div className="space-y-2">
-                <Separator />
-                <div className="flex justify-between pt-2 flex-wrap gap-1 text-sm md:text-base">
-                  <span>عدد المنتجات/الخدمات:</span>
-                  <span className="font-medium">{products.length}</span>
-                </div>
-                <div className="flex justify-between flex-wrap gap-1 text-sm md:text-base">
-                  <span>متوسط سعر البيع:</span>
-                  <span className="font-medium">
-                    {products.length > 0 
-                      ? format(products.reduce((acc, curr) => acc + curr.price, 0) / products.length)
-                      : format(0)}
-                  </span>
-                </div>
-                <div className="flex justify-between flex-wrap gap-1 text-sm md:text-base">
-                  <span>متوسط التكلفة المباشرة:</span>
-                  <span className="font-medium">
-                    {products.length > 0 
-                      ? format(products.reduce((acc, curr) => acc + curr.cost, 0) / products.length)
-                      : format(0)}
-                  </span>
-                </div>
-                <div className="flex justify-between flex-wrap gap-1 text-sm md:text-base">
-                  <span>متوسط هامش الربح:</span>
-                  <span className="font-medium">
-                    {products.length > 0 
-                      ? (((products.reduce((acc, curr) => acc + curr.price, 0) - 
-                           products.reduce((acc, curr) => acc + curr.cost, 0)) / 
-                           products.reduce((acc, curr) => acc + curr.price, 0)) * 100).toFixed(2)
-                      : 0}%
-                  </span>
-                </div>
-                <Separator />
-                <div className="flex justify-between pt-2 flex-wrap gap-1 text-sm md:text-base">
-                  <span className="font-medium">الربح السنوي المتوقع:</span>
-                  <span className="font-bold text-primary">
-                    {format(annualProfit)}
-                  </span>
-                </div>
-                {initialInvestment > 0 && (
-                  <div className="flex justify-between flex-wrap gap-1 text-sm md:text-base">
-                    <span className="font-medium">فترة استرداد الاستثمار:</span>
-                    <span className="font-medium">
-                      {annualProfit > 0
-                        ? `${(initialInvestment / annualProfit).toFixed(2)} سنة`
-                        : 'غير محدد'}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </>
+            
+            <div className="bg-muted/50 p-4 rounded-lg">
+              <h4 className="font-semibold mb-1 flex items-center">
+                <Clock className="mr-1 h-4 w-4" /> فترة استرداد رأس المال
+              </h4>
+              <p className="text-lg font-bold">
+                {paybackPeriod.toFixed(1)} شهر
+              </p>
+            </div>
+          </div>
+          
+          {products.length === 0 && (
+            <div className="bg-yellow-50 border border-yellow-200 p-3 rounded-lg mt-4">
+              <p className="text-yellow-800 text-sm">
+                أضف منتجات أو خدمات للحصول على تحليل أدق لنقطة التعادل
+              </p>
+            </div>
           )}
         </div>
       </CardContent>

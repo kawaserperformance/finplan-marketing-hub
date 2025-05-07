@@ -33,6 +33,7 @@ interface FinancialContentProps {
   calculateTotalOperatingCosts: () => number;
   calculateAnnualExpenses: () => number;
   calculateExpectedAnnualProfit: () => number;
+  calculatePaybackPeriod: () => number; // Added the missing property
 }
 
 const FinancialContent: React.FC<FinancialContentProps> = ({
@@ -48,7 +49,8 @@ const FinancialContent: React.FC<FinancialContentProps> = ({
   onUpdateCostBreakdown,
   calculateTotalOperatingCosts,
   calculateAnnualExpenses,
-  calculateExpectedAnnualProfit
+  calculateExpectedAnnualProfit,
+  calculatePaybackPeriod // Added the parameter to the destructuring
 }) => {
   if (businesses.length === 0) {
     return <EmptyBusinessState />;
@@ -88,6 +90,7 @@ const FinancialContent: React.FC<FinancialContentProps> = ({
               products={products}
               calculateExpectedAnnualProfit={calculateExpectedAnnualProfit}
               initialInvestment={formData.initial_investment}
+              calculatePaybackPeriod={calculatePaybackPeriod} // Pass the function to the component
             />
           </div>
 
