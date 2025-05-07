@@ -36,26 +36,30 @@ const BasicParametersCharts: React.FC<BasicParametersChartsProps> = ({
   }, [unitDirectCost, profitMarginPercentage, monthlyFixedCost, variableCostPercentage]);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
-        <BreakEvenChart 
-          breakEvenPoint={breakEvenPoint}
-          monthlyUnits={monthlyUnits}
-          sellingPrice={sellingPrice}
-          unitDirectCost={unitDirectCost}
-          fixedCost={monthlyFixedCost}
-        />
-      </Suspense>
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+      <div className="w-full min-h-[300px] md:min-h-[350px]">
+        <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
+          <BreakEvenChart 
+            breakEvenPoint={breakEvenPoint}
+            monthlyUnits={monthlyUnits}
+            sellingPrice={sellingPrice}
+            unitDirectCost={unitDirectCost}
+            fixedCost={monthlyFixedCost}
+          />
+        </Suspense>
+      </div>
       
-      <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
-        <CostDistributionChart 
-          monthlyUnits={monthlyUnits}
-          unitDirectCost={unitDirectCost}
-          monthlyFixedCost={monthlyFixedCost}
-          variableCostPercentage={variableCostPercentage}
-          sellingPrice={sellingPrice}
-        />
-      </Suspense>
+      <div className="w-full min-h-[300px] md:min-h-[350px]">
+        <Suspense fallback={<LoadingSpinner size="small" className="h-64" />}>
+          <CostDistributionChart 
+            monthlyUnits={monthlyUnits}
+            unitDirectCost={unitDirectCost}
+            monthlyFixedCost={monthlyFixedCost}
+            variableCostPercentage={variableCostPercentage}
+            sellingPrice={sellingPrice}
+          />
+        </Suspense>
+      </div>
     </div>
   );
 };

@@ -20,14 +20,16 @@ const ParameterInput: React.FC<ParameterInputProps> = ({
 }) => {
   return (
     <div className="space-y-2 group">
-      <div className="flex items-center">
-        <Label htmlFor={id} className="ml-1 text-foreground/80 group-hover:text-foreground transition-colors">{label}</Label>
+      <div className="flex flex-wrap items-center gap-1">
+        <Label htmlFor={id} className="text-foreground/80 group-hover:text-foreground transition-colors">
+          {label}
+        </Label>
         <Tooltip>
           <TooltipTrigger asChild>
-            <HelpCircle className="h-4 w-4 text-muted-foreground hover:text-primary/70 transition-colors cursor-help" />
+            <HelpCircle className="h-4 w-4 text-muted-foreground hover:text-primary/70 transition-colors cursor-help shrink-0" />
           </TooltipTrigger>
-          <TooltipContent className="bg-card border-primary/20 shadow-md">
-            <p className="w-[200px] text-sm">{tooltip}</p>
+          <TooltipContent align="start" className="bg-card border-primary/20 shadow-md max-w-[250px] break-words">
+            <p className="text-sm">{tooltip}</p>
           </TooltipContent>
         </Tooltip>
       </div>
@@ -36,11 +38,11 @@ const ParameterInput: React.FC<ParameterInputProps> = ({
         type="number"
         value={value}
         onChange={(e) => onChange(id as keyof BusinessParametersFormData, parseFloat(e.target.value) || 0)}
-        className={`transition-all ${error ? "border-red-500 bg-red-50/50 dark:bg-red-900/10" : "hover:border-primary/50 focus-visible:border-primary focus:border-primary"}`}
+        className={`transition-all w-full ${error ? "border-red-500 bg-red-50/50 dark:bg-red-900/10" : "hover:border-primary/50 focus-visible:border-primary focus:border-primary"}`}
       />
       {error && (
-        <div className="flex items-center mt-1 text-red-500 text-sm animate-fade-in">
-          <AlertCircle className="h-4 w-4 mr-1" />
+        <div className="flex items-start mt-1 text-red-500 text-sm animate-fade-in">
+          <AlertCircle className="h-4 w-4 mr-1 shrink-0 translate-y-0.5" />
           <span>{error}</span>
         </div>
       )}

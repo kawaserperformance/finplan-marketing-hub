@@ -27,7 +27,7 @@ const Dashboard = () => {
   ], []);
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-6 animate-fade-in px-2 md:px-0">
       <DashboardHeader userName={userName} />
       
       <BusinessSection businessList={businesses} loading={loading} />
