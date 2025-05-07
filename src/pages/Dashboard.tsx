@@ -12,7 +12,7 @@ import AnalyticsOverviewCard from '@/components/Dashboard/AnalyticsOverviewCard'
 import { 
   Activity, BarChart3, Target, Percent, 
   LineChart, PieChart, Users, BarChart2, 
-  ClipboardList, FileBarChart, ChartArea
+  ClipboardList, FileBarChart, ChartArea, Plus
 } from 'lucide-react';
 
 const Dashboard = () => {
@@ -60,16 +60,22 @@ const Dashboard = () => {
       <HeroSection user={user} />
 
       {businesses.length === 0 ? (
-        <Card>
+        <Card className="bg-gradient-to-br from-background to-muted/50 shadow-md border-muted">
           <CardHeader>
-            <CardTitle>مرحباً بك في منصة تحليل الأعمال</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-2xl md:text-3xl">مرحباً بك في منصة تحليل الأعمال</CardTitle>
+            <CardDescription className="text-lg">
               قم بإنشاء نشاط تجاري جديد للبدء في تحليل بياناتك
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <Button asChild>
-              <Link to="/dashboard/new-business">إنشاء نشاط تجاري</Link>
+          <CardContent className="flex flex-col items-center">
+            <div className="mb-4 text-muted-foreground text-center max-w-md">
+              أضف نشاطك التجاري واحصل على تحليل دقيق للتكاليف، الإيرادات، والاستراتيجيات التسويقية المناسبة لك
+            </div>
+            <Button asChild size="lg" className="group mt-4 animate-pulse">
+              <Link to="/dashboard/new-business" className="flex items-center gap-2">
+                <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
+                إنشاء نشاط تجاري جديد
+              </Link>
             </Button>
           </CardContent>
         </Card>

@@ -1,4 +1,5 @@
-import { CalendarIcon, ChartBar, FileText, Settings, TrendingUp, ArrowRight, Check } from "lucide-react";
+
+import { CalendarIcon, ChartBar, FileText, Settings, TrendingUp, ArrowRight, Check, BarChart2, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Layout/Navbar";
@@ -6,9 +7,27 @@ import HeroSection from "@/components/Dashboard/HeroSection";
 import FeatureCard from "@/components/Dashboard/FeatureCard";
 import StatCard from "@/components/Dashboard/StatCard";
 import { useAuth } from "@/contexts/AuthContext";
+import { motion } from "framer-motion";
 
 const Index = () => {
   const { user } = useAuth();
+  
+  // تكوين تأثيرات الظهور للعناصر
+  const container = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.3
+      }
+    }
+  };
+  
+  const item = {
+    hidden: { y: 20, opacity: 0 },
+    show: { y: 0, opacity: 1 }
+  };
   
   return (
     <div className="min-h-screen flex flex-col">
@@ -20,13 +39,18 @@ const Index = () => {
         {/* زر التوجيه لبدء استخدام النظام */}
         <div className="container mx-auto px-4 py-8 text-center">
           {user ? (
-            <div className="flex flex-col items-center gap-3">
+            <motion.div 
+              className="flex flex-col items-center gap-3"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
               <div className="inline-flex items-center justify-center gap-2 bg-primary/10 text-primary py-2 px-4 rounded-full mb-2">
                 <Check size={16} />
                 <span>مرحباً بك {user.user_metadata?.full_name || 'مستخدم'}</span>
               </div>
               <div className="flex gap-3 flex-wrap justify-center">
-                <Button size="lg" asChild className="group">
+                <Button size="lg" asChild className="group bg-primary">
                   <Link to="/dashboard">
                     الذهاب إلى لوحة التحكم
                     <ArrowRight className="ms-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
@@ -36,14 +60,19 @@ const Index = () => {
                   <Link to="/dashboard/new-business">إنشاء نشاط تجاري جديد</Link>
                 </Button>
               </div>
-            </div>
+            </motion.div>
           ) : (
-            <div className="flex flex-col items-center gap-3">
+            <motion.div 
+              className="flex flex-col items-center gap-3"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
               <div className="max-w-xl mb-4 text-lg text-muted-foreground">
                 قم بإنشاء حساب أو تسجيل الدخول لبدء استخدام نظام تحليل الأعمال
               </div>
               <div className="flex gap-3 flex-wrap justify-center">
-                <Button size="lg" className="group" asChild>
+                <Button size="lg" className="group bg-primary" asChild>
                   <Link to="/auth">
                     تسجيل الدخول
                     <ArrowRight className="ms-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
@@ -53,71 +82,116 @@ const Index = () => {
                   <Link to="/auth?tab=register">إنشاء حساب جديد</Link>
                 </Button>
               </div>
-            </div>
+            </motion.div>
           )}
         </div>
         
         {/* Stats Section */}
         <div className="bg-muted/50 py-12">
           <div className="container mx-auto px-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <StatCard 
-                icon={<TrendingUp />} 
-                title="معدل النمو" 
-                value="24%" 
-              />
-              <StatCard 
-                icon={<ChartBar />} 
-                title="نسبة الربحية" 
-                value="18%" 
-              />
-              <StatCard 
-                icon={<CalendarIcon />} 
-                title="نقطة التعادل" 
-                value="6 أشهر" 
-              />
-              <StatCard 
-                icon={<FileText />} 
-                title="تحليلات منجزة" 
-                value="١٤٥٠+" 
-              />
-            </div>
+            <motion.div 
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+              variants={container}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.3 }}
+            >
+              <motion.div variants={item}>
+                <StatCard 
+                  icon={<TrendingUp />} 
+                  title="معدل النمو" 
+                  value="24%" 
+                />
+              </motion.div>
+              <motion.div variants={item}>
+                <StatCard 
+                  icon={<ChartBar />} 
+                  title="نسبة الربحية" 
+                  value="18%" 
+                />
+              </motion.div>
+              <motion.div variants={item}>
+                <StatCard 
+                  icon={<CalendarIcon />} 
+                  title="نقطة التعادل" 
+                  value="6 أشهر" 
+                />
+              </motion.div>
+              <motion.div variants={item}>
+                <StatCard 
+                  icon={<FileText />} 
+                  title="تحليلات منجزة" 
+                  value="١٤٥٠+" 
+                />
+              </motion.div>
+            </motion.div>
           </div>
         </div>
         
         {/* Features Section */}
         <div className="py-16 container mx-auto px-4" id="features">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">الميزات الرئيسية</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
+            <motion.h2 
+              className="text-3xl font-bold mb-4"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              viewport={{ once: true }}
+            >
+              الميزات الرئيسية
+            </motion.h2>
+            <motion.p 
+              className="text-muted-foreground max-w-2xl mx-auto"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              viewport={{ once: true }}
+            >
               نظام متكامل لإدارة المعلومات التجارية وتحليل البيانات المالية والتسويقية للشركات
-            </p>
+            </motion.p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <FeatureCard 
-              icon={<FileText />}
-              title="إدارة بيانات النشاط التجاري"
-              description="تخزين المعلومات الأساسية للنشاط التجاري مثل معلومات الشركة والمنتجات والخدمات"
-            />
-            <FeatureCard 
-              icon={<ChartBar />}
-              title="التحليلات المالية"
-              description="تحليل التكاليف وتوزيعها وحساب الربحية والعائد على الاستثمار وتقييم الكفاءة المالية"
-            />
-            <FeatureCard 
-              icon={<TrendingUp />}
-              title="تخطيط ميزانية التسويق"
-              description="تخصيص ميزانيات للقنوات التسويقية المختلفة وتحليل أدائها وتقييم الاستراتيجيات"
-            />
-          </div>
+          <motion.div 
+            className="grid grid-cols-1 md:grid-cols-3 gap-8"
+            variants={container}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.1 }}
+          >
+            <motion.div variants={item}>
+              <FeatureCard 
+                icon={<BarChart2 />}
+                title="إدارة بيانات النشاط التجاري"
+                description="تخزين المعلومات الأساسية للنشاط التجاري مثل معلومات الشركة والمنتجات والخدمات"
+              />
+            </motion.div>
+            <motion.div variants={item}>
+              <FeatureCard 
+                icon={<ChartBar />}
+                title="التحليلات المالية"
+                description="تحليل التكاليف وتوزيعها وحساب الربحية والعائد على الاستثمار وتقييم الكفاءة المالية"
+              />
+            </motion.div>
+            <motion.div variants={item}>
+              <FeatureCard 
+                icon={<TrendingUp />}
+                title="تخطيط ميزانية التسويق"
+                description="تخصيص ميزانيات للقنوات التسويقية المختلفة وتحليل أدائها وتقييم الاستراتيجيات"
+              />
+            </motion.div>
+          </motion.div>
         </div>
         
         {/* About Section */}
         <div className="bg-muted/50 py-16" id="about">
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div>
+              <motion.div
+                initial={{ opacity: 0, x: -50 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.7 }}
+                viewport={{ once: true }}
+              >
                 <h2 className="text-3xl font-bold mb-6">حول نظام تحليل الأعمال</h2>
                 <p className="text-lg mb-6">
                   هذا النظام مصمم لمساعدة أصحاب الأعمال في إدارة معلومات أعمالهم، وتحليل التكاليف، وتخطيط استراتيجيات التسويق.
@@ -143,8 +217,14 @@ const Index = () => {
                     <span>حفظ تلقائي للبيانات</span>
                   </div>
                 </div>
-              </div>
-              <div className="bg-background border rounded-lg p-8">
+              </motion.div>
+              <motion.div
+                className="bg-background border rounded-lg p-8"
+                initial={{ opacity: 0, x: 50 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.7 }}
+                viewport={{ once: true }}
+              >
                 <h3 className="text-xl font-bold mb-4">مكونات النظام الرئيسية</h3>
                 <ul className="space-y-4">
                   <li className="flex items-start gap-3">
@@ -181,7 +261,7 @@ const Index = () => {
                     </div>
                   </li>
                 </ul>
-              </div>
+              </motion.div>
             </div>
           </div>
         </div>
