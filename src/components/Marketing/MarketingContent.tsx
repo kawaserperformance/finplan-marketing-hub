@@ -1,13 +1,14 @@
 
 import React, { useState } from 'react';
 import { MarketingForm } from './MarketingForm';
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useMarketingStrategy } from '@/hooks/useMarketingStrategy';
 import { useMarketInfo } from '@/hooks/useMarketInfo';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
-import { MarketingChannelsSection } from './MarketingChannelsSection';
 import MarketingROIAnalysis from './ROIAnalysis/MarketROIAnalysis';
 import MarketingChannelPerformance from './ChannelPerformance';
+import MarketingChannelSelector from './MarketingChannelSelector';
+import { TrendingUp } from 'lucide-react';
 
 interface MarketingContentProps {
   selectedBusinessId: string;
@@ -61,10 +62,23 @@ const MarketingContent = ({ selectedBusinessId }: MarketingContentProps) => {
         showSuccess={showSuccess}
       />
       
-      <MarketingChannelsSection
-        selectedChannels={formData.channels}
-        onChannelToggle={handleChannelToggle}
-      />
+      <Card className="overflow-hidden border border-border shadow-sm">
+        <CardHeader className="bg-gradient-to-r from-primary/10 to-transparent">
+          <div className="flex items-center space-x-2 space-x-reverse">
+            <TrendingUp className="h-5 w-5 text-primary" />
+            <CardTitle>القنوات التسويقية</CardTitle>
+          </div>
+          <CardDescription>
+            اختر القنوات التسويقية التي ستستخدمها في حملتك الإعلانية
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-6">
+          <MarketingChannelSelector
+            selectedChannels={formData.channels}
+            onChannelToggle={handleChannelToggle}
+          />
+        </CardContent>
+      </Card>
       
       <div className="grid grid-cols-1 gap-6">
         <MarketingChannelPerformance 

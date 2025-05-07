@@ -4,10 +4,11 @@ import { SaveButton } from '@/components/Marketing/MarketingActionButton';
 import { toast } from 'sonner';
 import { MarketingFormData } from '@/types/marketing';
 import MarketingBudget from '@/components/Marketing/MarketingBudget';
-import MarketingChannels from '@/components/Marketing/MarketingChannels';
 import { FunnelDistributionChart } from '@/components/Marketing/FunnelDistributionChart';
 import MarketingFunnelDiagram from './MarketingFunnelDiagram';
 import MarketDataSummary from './MarketDataSummary';
+import MarketingChannelSelector from './MarketingChannelSelector';
+import { TrendingUp } from 'lucide-react';
 
 interface MarketingStrategyProps {
   formData: MarketingFormData;
@@ -56,10 +57,23 @@ const MarketingStrategySection = ({
           onAdCostPercentageChange={(value) => updateFormData('ad_cost_percentage', value)}
         />
 
-        <MarketingChannels
-          selectedChannels={formData.channels}
-          onChannelToggle={handleChannelToggle}
-        />
+        <Card className="overflow-hidden border border-border shadow-sm hover:shadow-md transition-all">
+          <div className="bg-gradient-to-r from-primary/10 to-transparent p-6 border-b border-border/50">
+            <div className="flex items-center space-x-2 space-x-reverse">
+              <TrendingUp className="h-5 w-5 text-primary" />
+              <h3 className="text-xl font-semibold">القنوات التسويقية</h3>
+            </div>
+            <p className="text-sm text-muted-foreground mt-1">
+              اختر القنوات التسويقية التي ستستخدمها في حملتك الإعلانية
+            </p>
+          </div>
+          <CardContent className="p-6">
+            <MarketingChannelSelector
+              selectedChannels={formData.channels}
+              onChannelToggle={handleChannelToggle}
+            />
+          </CardContent>
+        </Card>
       </div>
       
       <div className="grid md:grid-cols-2 gap-6">

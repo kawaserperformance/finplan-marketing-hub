@@ -27,7 +27,7 @@ const Marketing = () => {
         <MarketingEmptyState />
       ) : (
         <>
-          <Card className="p-6 shadow-sm hover:shadow-md transition-all bg-card">
+          <Card className="p-6 shadow-sm hover:shadow-md transition-all bg-gradient-to-r from-muted/50 to-card border">
             <MarketingBusinessSelector 
               onBusinessChange={handleBusinessChange}
               titleText="اختر النشاط التجاري"
