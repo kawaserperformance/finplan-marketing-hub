@@ -4,14 +4,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart } from "lucide-react";
 import { 
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
-  PieChart, Pie, Cell, Legend, Bar, BarChart
+  PieChart, Pie, Cell, Legend, BarChart as RechartsBarChart, Bar
 } from 'recharts';
 
+// بيانات اختيارية لعرض المخططات
 interface AnalyticsOverviewData {
-  month: string;
-  إيرادات: number;
-  مصروفات: number;
-  أرباح: number;
+  month?: string;
+  إيرادات?: number;
+  مصروفات?: number;
+  أرباح?: number;
   name?: string;
   value?: number;
 }
@@ -19,7 +20,7 @@ interface AnalyticsOverviewData {
 interface AnalyticsOverviewCardProps {
   title: string;
   description?: string;
-  data: AnalyticsOverviewData[] | any[];
+  data: AnalyticsOverviewData[];
   chartType?: 'area' | 'bar' | 'pie' | 'line';
 }
 
@@ -33,7 +34,7 @@ const AnalyticsOverviewCard: React.FC<AnalyticsOverviewCardProps> = ({
 }) => {
   // استخدام useMemo لحساب إجمالي الإيرادات والمصروفات والأرباح لتجنب إعادة الحساب عند إعادة الرندر
   const { totalRevenue, totalExpenses, totalProfit } = useMemo(() => {
-    if (!data || !data[0]?.إيرادات) {
+    if (!data || data.length === 0 || !data[0].إيرادات) {
       return { totalRevenue: 0, totalExpenses: 0, totalProfit: 0 };
     }
     
@@ -72,7 +73,7 @@ const AnalyticsOverviewCard: React.FC<AnalyticsOverviewCardProps> = ({
       case 'bar':
         return (
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart
+            <RechartsBarChart
               data={data}
               margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
             >
@@ -90,7 +91,7 @@ const AnalyticsOverviewCard: React.FC<AnalyticsOverviewCardProps> = ({
               <Bar dataKey="إيرادات" fill="#29e45c" />
               <Bar dataKey="مصروفات" fill="#f97316" />
               <Bar dataKey="أرباح" fill="#0ea5e9" />
-            </BarChart>
+            </RechartsBarChart>
           </ResponsiveContainer>
         );
       case 'area':
@@ -128,14 +129,16 @@ const AnalyticsOverviewCard: React.FC<AnalyticsOverviewCardProps> = ({
   return (
     <Card>
       <CardHeader className="pb-2">
-        <div className="flex items-center space-x-2 space-x-reverse">
-          <BarChart className="h-5 w-5 text-primary" />
-          <CardTitle>{title}</CardTitle>
-        </div>
+        {title && (
+          <div className="flex items-center space-x-2 space-x-reverse">
+            <BarChart className="h-5 w-5 text-primary" />
+            <CardTitle>{title}</CardTitle>
+          </div>
+        )}
         {description && <p className="text-muted-foreground text-sm">{description}</p>}
       </CardHeader>
       <CardContent className="pt-2">
-        {chartType !== 'pie' && (
+        {chartType !== 'pie' && data[0]?.إيرادات && (
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
             <div className="space-y-1 w-full sm:w-auto">
               <p className="text-sm font-medium">الإيرادات الإجمالية</p>

@@ -1,110 +1,113 @@
 
-import React, { useState } from "react";
-import { useCompetitorAnalysis } from "@/hooks/useCompetitorAnalysis";
-import { useBusinessSelector } from "@/hooks/useBusinessSelector";
-import { Competitor } from "@/types/tools";
-import BusinessSelector from "./BusinessSelector";
-import CompetitorForm from "./CompetitorForm";
-import CompetitorChart from "./CompetitorChart";
-import SaveButton from "./SaveButton";
-import LoadingState from "./LoadingState";
-import EmptyBusinessState from "./EmptyBusinessState";
+import React, { useState, useEffect } from 'react';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { useAuth } from '@/contexts/AuthContext';
+import { useCompetitorAnalysis } from '@/hooks/useCompetitorAnalysis';
+import CompetitorForm from './CompetitorForm';
+import CompetitorChart from './CompetitorChart';
+import BusinessSelector from './BusinessSelector';
+import SaveButton from './SaveButton';
+import EmptyBusinessState from './EmptyBusinessState';
+import LoadingState from './LoadingState';
+import { useBusinesses } from '@/contexts/BusinessesContext';
+import { toast } from 'sonner';
 
-interface CompetitorAnalyzerProps {
-  initialBusinessId?: string;
-}
-
-const CompetitorAnalyzer = ({ initialBusinessId }: CompetitorAnalyzerProps = {}) => {
-  const { businesses, selectedBusinessId, handleBusinessChange } = useBusinessSelector({
-    initialBusinessId,
-  });
-
-  const {
-    competitors,
-    setCompetitors,
+const CompetitorAnalysis = () => {
+  const { user } = useAuth();
+  const { businesses, loading: loadingBusinesses } = useBusinesses();
+  const [selectedBusinessId, setSelectedBusinessId] = useState<string>('');
+  
+  const { 
+    competitors, 
+    saveCompetitor,
     loading,
-    saving,
-    saveCompetitorAnalysis
+    error
   } = useCompetitorAnalysis(selectedBusinessId);
 
-  const [newCompetitor, setNewCompetitor] = useState<string>("");
+  const [competitorData, setCompetitorData] = useState({
+    name: '',
+    pricing: 0,
+    quality: 0,
+    marketing: 0,
+    innovation: 0,
+    customerService: 0
+  });
 
-  const handleCompetitorChange = (id: number, field: keyof Competitor, value: number | string) => {
-    setCompetitors((prev) =>
-      prev.map((comp) =>
-        comp.id === id ? { ...comp, [field]: field === 'name' ? value : Number(value) } : comp
-      )
-    );
+  useEffect(() => {
+    if (businesses.length > 0 && !selectedBusinessId) {
+      setSelectedBusinessId(businesses[0].id);
+    }
+  }, [businesses, selectedBusinessId]);
+
+  const handleBusinessChange = (id: string) => {
+    setSelectedBusinessId(id);
   };
 
-  const addCompetitor = () => {
-    if (!newCompetitor.trim()) return;
-    
-    const newId = Math.max(0, ...competitors.map((c) => c.id)) + 1;
-    setCompetitors([
-      ...competitors,
-      {
-        id: newId,
-        name: newCompetitor,
-        pricing: 5,
-        quality: 5,
-        marketing: 5,
-        service: 5,
-        innovation: 5
+  const handleSave = async () => {
+    try {
+      if (!competitorData.name.trim()) {
+        toast.error('يرجى إدخال اسم المنافس');
+        return;
       }
-    ]);
-    setNewCompetitor("");
+
+      const result = await saveCompetitor({
+        name: competitorData.name,
+        data: {
+          pricing: competitorData.pricing,
+          quality: competitorData.quality,
+          marketing: competitorData.marketing,
+          innovation: competitorData.innovation,
+          customerService: competitorData.customerService
+        }
+      });
+
+      if (result) {
+        setCompetitorData({
+          name: '',
+          pricing: 0,
+          quality: 0,
+          marketing: 0,
+          innovation: 0,
+          customerService: 0
+        });
+        toast.success('تم حفظ بيانات المنافس بنجاح');
+      }
+    } catch (err) {
+      console.error('حدث خطأ أثناء حفظ بيانات المنافس:', err);
+      toast.error('فشل حفظ بيانات المنافس');
+    }
   };
 
-  const removeCompetitor = (id: number) => {
-    // لا يمكن حذف نشاطي التجاري (id: 1)
-    if (id === 1) return;
-    setCompetitors((prev) => prev.filter((comp) => comp.id !== id));
-  };
+  if (loadingBusinesses) {
+    return <LoadingState />;
+  }
 
   if (businesses.length === 0) {
     return <EmptyBusinessState />;
   }
 
-  if (loading) {
-    return <LoadingState />;
-  }
-
   return (
-    <div className="space-y-4">
-      <BusinessSelector 
-        businesses={businesses}
-        selectedBusinessId={selectedBusinessId}
-        handleBusinessChange={handleBusinessChange}
-      />
-
-      <div className="flex justify-end">
-        <SaveButton 
-          saving={saving}
-          onClick={saveCompetitorAnalysis}
+    <Card className="border shadow-sm">
+      <CardHeader className="pb-3">
+        <CardTitle>تحليل المنافسين</CardTitle>
+        <BusinessSelector 
+          businesses={businesses.map(b => ({ id: b.id, name: b.name }))}
+          selectedBusinessId={selectedBusinessId}
+          onSelectBusiness={handleBusinessChange}
         />
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <h3 className="font-medium mb-2">المنافسين</h3>
-          <CompetitorForm
-            competitors={competitors}
-            newCompetitor={newCompetitor}
-            setNewCompetitor={setNewCompetitor}
-            handleCompetitorChange={handleCompetitorChange}
-            addCompetitor={addCompetitor}
-            removeCompetitor={removeCompetitor}
-          />
-        </div>
+      </CardHeader>
+      <CardContent className="space-y-8">
+        <CompetitorForm 
+          competitor={competitorData}
+          onChange={setCompetitorData}
+        />
         
-        <div>
-          <h3 className="font-medium mb-2">تحليل المنافسين</h3>
-          <CompetitorChart competitors={competitors} />
-        </div>
-      </div>
-    </div>
+        <SaveButton onClick={handleSave} loading={loading} />
+
+        <CompetitorChart competitors={competitors} />
+      </CardContent>
+    </Card>
   );
 };
 
-export default CompetitorAnalyzer;
+export default CompetitorAnalysis;
