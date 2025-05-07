@@ -1,21 +1,26 @@
 
+import { BreakEvenData } from '@/types/breakEven';
+import { calculateContributionMargin } from './breakEvenCalculations';
+
 /**
  * توليد بيانات الرسم البياني لنقطة التعادل
  * @param breakEvenPoint نقطة التعادل
  * @param fixedCosts التكاليف الثابتة
  * @param unitPrice سعر بيع الوحدة
  * @param unitVariableCost تكلفة الوحدة المتغيرة
+ * @param monthlySales المبيعات الشهرية
  * @returns مصفوفة من البيانات لاستخدامها في الرسم البياني
  */
 export const generateBreakEvenChartData = (
   breakEvenPoint: number,
   fixedCosts: number,
   unitPrice: number,
-  unitVariableCost: number
+  unitVariableCost: number,
+  monthlySales: number = 0
 ) => {
   const data = [];
-  const maxUnits = breakEvenPoint * 2; // وحدات كافية لإظهار نقطة التعادل والربح
-  const step = Math.max(1, Math.floor(maxUnits / 10)); // 10 نقاط على الأقل
+  const maxUnits = Math.max(breakEvenPoint * 1.5, monthlySales * 1.2); // تحديد أقصى عدد من الوحدات للعرض
+  const step = Math.max(1, Math.floor(maxUnits / 15)); // عدد النقاط في الرسم البياني
   
   for (let units = 0; units <= maxUnits; units += step) {
     const revenue = units * unitPrice;
@@ -27,7 +32,10 @@ export const generateBreakEvenChartData = (
       units,
       revenue,
       costs: totalCost,
-      profit: profit > 0 ? profit : 0
+      variableCost: variableCosts,
+      fixedCost: fixedCosts,
+      profit: profit >= 0 ? profit : 0,
+      loss: profit < 0 ? Math.abs(profit) : 0
     });
   }
   
@@ -35,64 +43,67 @@ export const generateBreakEvenChartData = (
 };
 
 /**
- * حساب نقطة التعادل
- * @param fixedCosts التكاليف الثابتة
- * @param unitPrice سعر بيع الوحدة
- * @param unitVariableCost تكلفة الوحدة المتغيرة
- * @returns نقطة التعادل بالوحدات
+ * توليد بيانات لتحليل الحساسية
  */
-export const calculateBreakEvenPoint = (
-  fixedCosts: number,
-  unitPrice: number,
-  unitVariableCost: number
-): number => {
-  if (unitPrice <= unitVariableCost) {
-    return 0; // لا يمكن الوصول لنقطة التعادل إذا كان سعر البيع أقل من أو يساوي التكلفة المتغيرة
-  }
+export const generateSensitivityAnalysisData = (
+  breakEvenData: BreakEvenData,
+  percentageChange: number
+) => {
+  const originalBEP = breakEvenPoint(breakEvenData);
   
-  const contributionMargin = unitPrice - unitVariableCost;
-  return Math.ceil(fixedCosts / contributionMargin);
+  // حساب نقطة التعادل مع زيادة التكاليف الثابتة
+  const fixedCostsIncData = {
+    ...breakEvenData,
+    fixedCosts: breakEvenData.fixedCosts * (1 + percentageChange/100)
+  };
+  const fixedCostsIncBEP = breakEvenPoint(fixedCostsIncData);
+  
+  // حساب نقطة التعادل مع انخفاض سعر البيع
+  const unitPriceDecData = {
+    ...breakEvenData,
+    unitPrice: breakEvenData.unitPrice * (1 - percentageChange/100)
+  };
+  const unitPriceDecBEP = breakEvenPoint(unitPriceDecData);
+  
+  // حساب نقطة التعادل مع زيادة تكلفة الوحدة المتغيرة
+  const unitCostIncData = {
+    ...breakEvenData,
+    unitVariableCost: breakEvenData.unitVariableCost * (1 + percentageChange/100)
+  };
+  const unitCostIncBEP = breakEvenPoint(unitCostIncData);
+
+  return [
+    {
+      name: 'الحالي',
+      bep: originalBEP,
+      percentChange: 0
+    },
+    {
+      name: 'زيادة التكاليف الثابتة',
+      bep: fixedCostsIncBEP,
+      percentChange: ((fixedCostsIncBEP - originalBEP) / originalBEP * 100).toFixed(1)
+    },
+    {
+      name: 'انخفاض سعر البيع',
+      bep: unitPriceDecBEP,
+      percentChange: ((unitPriceDecBEP - originalBEP) / originalBEP * 100).toFixed(1)
+    },
+    {
+      name: 'زيادة التكلفة المتغيرة',
+      bep: unitCostIncBEP,
+      percentChange: ((unitCostIncBEP - originalBEP) / originalBEP * 100).toFixed(1)
+    }
+  ];
 };
 
 /**
- * حساب الإيرادات عند نقطة التعادل
- * @param breakEvenPoint نقطة التعادل بالوحدات
- * @param unitPrice سعر بيع الوحدة
- * @returns الإيرادات عند نقطة التعادل
+ * حساب نقطة التعادل
  */
-export const calculateBreakEvenRevenue = (
-  breakEvenPoint: number, 
-  unitPrice: number
-): number => {
-  return breakEvenPoint * unitPrice;
-};
-
-/**
- * حساب هامش المساهمة
- * @param unitPrice سعر بيع الوحدة
- * @param unitVariableCost تكلفة الوحدة المتغيرة
- * @returns هامش المساهمة للوحدة
- */
-export const calculateContributionMargin = (
-  unitPrice: number,
-  unitVariableCost: number
-): number => {
-  return unitPrice - unitVariableCost;
-};
-
-/**
- * حساب نسبة هامش المساهمة
- * @param contributionMargin هامش المساهمة للوحدة
- * @param unitPrice سعر بيع الوحدة
- * @returns نسبة هامش المساهمة كنسبة مئوية
- */
-export const calculateContributionMarginRatio = (
-  contributionMargin: number,
-  unitPrice: number
-): number => {
-  if (unitPrice <= 0) {
+const breakEvenPoint = (breakEvenData: BreakEvenData): number => {
+  if (breakEvenData.unitPrice <= breakEvenData.unitVariableCost) {
     return 0;
   }
   
-  return (contributionMargin / unitPrice) * 100;
+  const contributionMargin = calculateContributionMargin(breakEvenData);
+  return Math.ceil(breakEvenData.fixedCosts / contributionMargin);
 };

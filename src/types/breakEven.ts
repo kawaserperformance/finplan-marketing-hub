@@ -1,7 +1,7 @@
 
 import { Business } from './business';
 
-// Interface for the break_even_analysis table from Supabase
+// واجهة للجدول break_even_analysis من Supabase
 export interface BreakEvenAnalysis {
   id: string;
   business_id: string;
@@ -33,6 +33,11 @@ export interface BreakEvenContextType {
   breakEvenRevenue: number;
   contributionMargin: number;
   contributionMarginRatio: number;
+  safetyMargin: number;
+  currentProfit: number;
+  variableCostRatio: number;
+  fixedCostRatio: number;
+  unitsForTarget: (targetProfit: number) => number;
 }
 
 export const defaultBreakEvenData: BreakEvenData = {

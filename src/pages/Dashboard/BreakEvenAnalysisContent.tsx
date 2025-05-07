@@ -10,6 +10,7 @@ import { BreakEvenCalculator } from '@/components/BreakEvenAnalysis/BreakEvenCal
 import { BreakEvenStats } from '@/components/BreakEvenAnalysis/BreakEvenStats';
 import { BreakEvenSensitivityAnalysis } from '@/components/BreakEvenAnalysis/BreakEvenSensitivityAnalysis';
 import { NoBusinessWarning } from '@/components/BreakEvenAnalysis/NoBusinessWarning';
+import { ArrowDown, Calculator, LineChart, TrendingUp } from 'lucide-react';
 
 const BreakEvenAnalysisContent = () => {
   const { loading, businesses } = useBreakEven();
@@ -39,9 +40,20 @@ const BreakEvenAnalysisContent = () => {
             className="w-full"
           >
             <TabsList className="w-full mb-6 grid grid-cols-3">
-              <TabsTrigger value="chart">الرسم البياني</TabsTrigger>
-              <TabsTrigger value="calculator">الحاسبة</TabsTrigger>
-              <TabsTrigger value="analysis">تحليل الحساسية</TabsTrigger>
+              <TabsTrigger value="chart" className="flex items-center gap-1">
+                <LineChart className="h-4 w-4" />
+                <span className="hidden md:inline">الرسم البياني</span>
+                <span className="inline md:hidden">البياني</span>
+              </TabsTrigger>
+              <TabsTrigger value="calculator" className="flex items-center gap-1">
+                <Calculator className="h-4 w-4" />
+                <span>الحاسبة</span>
+              </TabsTrigger>
+              <TabsTrigger value="analysis" className="flex items-center gap-1">
+                <TrendingUp className="h-4 w-4" />
+                <span className="hidden md:inline">تحليل الحساسية</span>
+                <span className="inline md:hidden">الحساسية</span>
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="chart" className="space-y-6">

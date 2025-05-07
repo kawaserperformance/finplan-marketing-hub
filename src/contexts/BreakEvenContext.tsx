@@ -1,7 +1,6 @@
 
 import React, { createContext, useState, useContext, ReactNode } from 'react';
 import { useAuth } from './AuthContext';
-import { Business } from '@/types/business';
 import { BreakEvenContextType, BreakEvenData, defaultBreakEvenData } from '@/types/breakEven';
 import { useBusinessList } from '@/hooks/useBusinessList';
 import { useBreakEvenAnalysis } from '@/hooks/useBreakEvenAnalysis';
@@ -9,7 +8,12 @@ import {
   calculateBreakEvenPoint, 
   calculateBreakEvenRevenue,
   calculateContributionMargin,
-  calculateContributionMarginRatio 
+  calculateContributionMarginRatio,
+  calculateSafetyMargin,
+  calculateCurrentProfit,
+  calculateVariableCostRatio,
+  calculateFixedCostRatio,
+  calculateUnitsForTargetProfit
 } from '@/utils/breakEvenCalculations';
 
 const BreakEvenContext = createContext<BreakEvenContextType | undefined>(undefined);
@@ -36,6 +40,15 @@ export const BreakEvenProvider: React.FC<{ children: ReactNode }> = ({ children 
   const breakEvenRevenue = calculateBreakEvenRevenue(breakEvenData);
   const contributionMargin = calculateContributionMargin(breakEvenData);
   const contributionMarginRatio = calculateContributionMarginRatio(breakEvenData);
+  const safetyMargin = calculateSafetyMargin(breakEvenData);
+  const currentProfit = calculateCurrentProfit(breakEvenData);
+  const variableCostRatio = calculateVariableCostRatio(breakEvenData);
+  const fixedCostRatio = calculateFixedCostRatio(breakEvenData);
+  
+  // دالة لحساب الوحدات المطلوبة لربح معين
+  const unitsForTarget = (targetProfit: number) => {
+    return calculateUnitsForTargetProfit(breakEvenData, targetProfit);
+  };
 
   // الجمع بين حالات التحميل المختلفة
   const loading = businessLoading || dataLoading;
@@ -54,7 +67,12 @@ export const BreakEvenProvider: React.FC<{ children: ReactNode }> = ({ children 
         breakEvenPoint,
         breakEvenRevenue,
         contributionMargin,
-        contributionMarginRatio
+        contributionMarginRatio,
+        safetyMargin,
+        currentProfit,
+        variableCostRatio,
+        fixedCostRatio,
+        unitsForTarget
       }}
     >
       {children}

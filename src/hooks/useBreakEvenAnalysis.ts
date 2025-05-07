@@ -16,16 +16,18 @@ export const useBreakEvenAnalysis = ({ selectedBusinessId }: UseBreakEvenAnalysi
   // جلب بيانات نقطة التعادل عند اختيار نشاط تجاري
   useEffect(() => {
     const fetchBreakEvenData = async () => {
-      if (!selectedBusinessId) return;
+      if (!selectedBusinessId) {
+        setLoading(false);
+        return;
+      }
       
       setLoading(true);
       try {
-        // Use explicit type casting to work with the table
         const { data, error } = await supabase
           .from('break_even_analysis')
           .select('*')
           .eq('business_id', selectedBusinessId)
-          .maybeSingle() as { data: BreakEvenAnalysis | null, error: any };
+          .maybeSingle();
 
         if (error) {
           throw error;
@@ -65,7 +67,7 @@ export const useBreakEvenAnalysis = ({ selectedBusinessId }: UseBreakEvenAnalysi
         .from('break_even_analysis')
         .select('id')
         .eq('business_id', selectedBusinessId)
-        .maybeSingle() as { data: BreakEvenAnalysis | null, error: any };
+        .maybeSingle();
 
       if (fetchError) {
         throw fetchError;
@@ -82,7 +84,7 @@ export const useBreakEvenAnalysis = ({ selectedBusinessId }: UseBreakEvenAnalysi
             monthly_sales: breakEvenData.monthlySales,
             updated_at: new Date().toISOString()
           })
-          .eq('id', existingData.id) as { error: any };
+          .eq('id', existingData.id);
 
         if (error) {
           throw error;
@@ -99,7 +101,7 @@ export const useBreakEvenAnalysis = ({ selectedBusinessId }: UseBreakEvenAnalysi
             unit_price: breakEvenData.unitPrice,
             unit_variable_cost: breakEvenData.unitVariableCost,
             monthly_sales: breakEvenData.monthlySales
-          }) as { error: any };
+          });
 
         if (error) {
           throw error;
