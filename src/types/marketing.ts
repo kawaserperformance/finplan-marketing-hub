@@ -34,6 +34,10 @@ export interface MarketingFormData {
   budget: number;
   ad_cost_percentage: number;
   channels: string[];
+  // إضافة خصائص القمع التسويقي
+  tofu_percentage?: number;
+  mofu_percentage?: number;
+  bofu_percentage?: number;
 }
 
 // نوع تكلفة التسويق

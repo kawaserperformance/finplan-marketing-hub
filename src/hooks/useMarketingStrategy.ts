@@ -21,6 +21,10 @@ export const useMarketingStrategy = (businessId: string): UseMarketingStrategyRe
     budget: 0,
     ad_cost_percentage: 0,
     channels: [],
+    // تهيئة قيم القمع التسويقي
+    tofu_percentage: 40,
+    mofu_percentage: 30,
+    bofu_percentage: 30,
   });
 
   // Fetch marketing strategy data when businessId changes
@@ -39,6 +43,10 @@ export const useMarketingStrategy = (businessId: string): UseMarketingStrategyRe
           budget: marketingInfo?.budget || 0,
           ad_cost_percentage: marketingInfo?.ad_cost_percentage || 0,
           channels: marketingInfo?.channels || [],
+          // تهيئة قيم القمع التسويقي
+          tofu_percentage: 40,
+          mofu_percentage: 30,
+          bofu_percentage: 30,
         });
       } catch (error) {
         // Error is already handled in the service
