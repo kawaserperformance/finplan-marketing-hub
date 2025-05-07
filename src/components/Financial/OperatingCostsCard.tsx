@@ -1,109 +1,118 @@
 
 import React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Calculator } from "lucide-react";
-import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
-
-interface CostBreakdown {
-  rent: number;
-  utilities: number;
-  salaries: number;
-  marketing: number;
-  other: number;
-}
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { CostBreakdown } from './types';
 
 interface OperatingCostsCardProps {
   costBreakdown: CostBreakdown;
-  onChange: (costs: CostBreakdown) => void;
+  onChange: (costBreakdown: CostBreakdown) => void;
   calculateTotalOperatingCosts: () => number;
   calculateAnnualExpenses: () => number;
+  formatCurrency: (value: number) => string;
 }
 
-const OperatingCostsCard = ({ 
-  costBreakdown, 
-  onChange, 
-  calculateTotalOperatingCosts, 
-  calculateAnnualExpenses 
-}: OperatingCostsCardProps) => {
-  const { format, symbol } = useCurrencyFormat();
+const OperatingCostsCard: React.FC<OperatingCostsCardProps> = ({
+  costBreakdown,
+  onChange,
+  calculateTotalOperatingCosts,
+  calculateAnnualExpenses,
+  formatCurrency
+}) => {
+  const handleCostChange = (field: keyof CostBreakdown) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseFloat(e.target.value) || 0;
+    onChange({
+      ...costBreakdown,
+      [field]: value
+    });
+  };
 
   return (
-    <Card className="md:col-span-7 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-shadow">
+    <Card>
       <CardHeader>
-        <div className="flex items-center space-x-2 space-x-reverse">
-          <Calculator className="h-5 w-5 text-primary" />
-          <CardTitle>تكاليف التشغيل الشهرية</CardTitle>
-        </div>
-        <CardDescription className="text-base">
-          حدد تكاليف التشغيل الشهرية المتوقعة
+        <CardTitle className="text-xl">تكاليف التشغيل الشهرية</CardTitle>
+        <CardDescription>
+          أدخل تفاصيل التكاليف التشغيلية الشهرية لنشاطك التجاري
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* تكلفة الإيجار */}
             <div className="space-y-2">
-              <Label htmlFor="rent">الإيجار</Label>
+              <Label htmlFor="rent-cost">الإيجار</Label>
               <Input
-                id="rent"
                 type="number"
+                id="rent-cost"
                 value={costBreakdown.rent}
-                onChange={(e) => onChange({ ...costBreakdown, rent: parseFloat(e.target.value) || 0 })}
-                className="border-2 focus:border-primary"
+                onChange={handleCostChange('rent')}
+                className="text-left"
+                dir="ltr"
               />
             </div>
+            
+            {/* تكلفة المرافق */}
             <div className="space-y-2">
-              <Label htmlFor="utilities">المرافق (كهرباء، ماء، إنترنت)</Label>
+              <Label htmlFor="utilities-cost">المرافق (كهرباء، ماء، إنترنت، إلخ)</Label>
               <Input
-                id="utilities"
                 type="number"
+                id="utilities-cost"
                 value={costBreakdown.utilities}
-                onChange={(e) => onChange({ ...costBreakdown, utilities: parseFloat(e.target.value) || 0 })}
-                className="border-2 focus:border-primary"
+                onChange={handleCostChange('utilities')}
+                className="text-left"
+                dir="ltr"
               />
             </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            {/* تكلفة الرواتب */}
             <div className="space-y-2">
-              <Label htmlFor="salaries">الرواتب والأجور</Label>
+              <Label htmlFor="salaries-cost">الرواتب</Label>
               <Input
-                id="salaries"
                 type="number"
+                id="salaries-cost"
                 value={costBreakdown.salaries}
-                onChange={(e) => onChange({ ...costBreakdown, salaries: parseFloat(e.target.value) || 0 })}
-                className="border-2 focus:border-primary"
+                onChange={handleCostChange('salaries')}
+                className="text-left"
+                dir="ltr"
               />
             </div>
+            
+            {/* تكلفة التسويق */}
             <div className="space-y-2">
-              <Label htmlFor="marketing">التسويق والإعلان</Label>
+              <Label htmlFor="marketing-cost">التسويق</Label>
               <Input
-                id="marketing"
                 type="number"
+                id="marketing-cost"
                 value={costBreakdown.marketing}
-                onChange={(e) => onChange({ ...costBreakdown, marketing: parseFloat(e.target.value) || 0 })}
-                className="border-2 focus:border-primary"
+                onChange={handleCostChange('marketing')}
+                className="text-left"
+                dir="ltr"
+              />
+            </div>
+            
+            {/* تكاليف أخرى */}
+            <div className="space-y-2">
+              <Label htmlFor="other-cost">تكاليف أخرى</Label>
+              <Input
+                type="number"
+                id="other-cost"
+                value={costBreakdown.other}
+                onChange={handleCostChange('other')}
+                className="text-left"
+                dir="ltr"
               />
             </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="other">تكاليف أخرى</Label>
-            <Input
-              id="other"
-              type="number"
-              value={costBreakdown.other}
-              onChange={(e) => onChange({ ...costBreakdown, other: parseFloat(e.target.value) || 0 })}
-              className="border-2 focus:border-primary"
-            />
-          </div>
-          <div className="pt-2 p-3 bg-muted/20 rounded-lg border">
-            <div className="flex justify-between items-center">
-              <span className="font-medium">إجمالي التكاليف الشهرية:</span>
-              <span className="text-lg font-bold text-primary">{format(calculateTotalOperatingCosts())}</span>
+          
+          <div className="pt-4 border-t">
+            <div className="flex justify-between text-sm mb-2">
+              <span>إجمالي التكاليف الشهرية:</span>
+              <span className="font-bold">{formatCurrency(calculateTotalOperatingCosts())}</span>
             </div>
-            <div className="flex justify-between items-center pt-1">
-              <span className="font-medium">التكاليف السنوية المتوقعة:</span>
-              <span className="text-lg font-bold">{format(calculateAnnualExpenses())}</span>
+            <div className="flex justify-between text-sm">
+              <span>إجمالي التكاليف السنوية:</span>
+              <span className="font-bold">{formatCurrency(calculateAnnualExpenses())}</span>
             </div>
           </div>
         </div>

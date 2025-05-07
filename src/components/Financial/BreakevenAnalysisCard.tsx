@@ -9,21 +9,23 @@ interface BreakevenAnalysisCardProps {
   products: Product[];
   calculateExpectedAnnualProfit: () => number;
   initialInvestment: number;
-  calculatePaybackPeriod: () => number; // Added the missing property
+  calculatePaybackPeriod: () => number;
+  formatCurrency: (value: number) => string;
 }
 
-const BreakevenAnalysisCard = ({
+const BreakevenAnalysisCard: React.FC<BreakevenAnalysisCardProps> = ({
   breakEvenPoint,
   products,
   calculateExpectedAnnualProfit,
   initialInvestment,
-  calculatePaybackPeriod // Added the parameter to the destructuring
-}: BreakevenAnalysisCardProps) => {
+  calculatePaybackPeriod,
+  formatCurrency
+}) => {
   const annualProfit = calculateExpectedAnnualProfit();
-  const paybackPeriod = calculatePaybackPeriod(); // Use the function
+  const paybackPeriod = calculatePaybackPeriod();
   
   return (
-    <Card className="col-span-1 md:col-span-6">
+    <Card className="h-full">
       <CardHeader className="pb-2">
         <CardTitle className="text-xl flex items-center">
           <TrendingUp className="mr-2 h-5 w-5" /> تحليل نقطة التعادل
@@ -45,7 +47,7 @@ const BreakevenAnalysisCard = ({
             <div className="bg-muted/50 p-4 rounded-lg">
               <h4 className="font-semibold mb-1">الربح السنوي المتوقع</h4>
               <p className="text-lg font-bold">
-                {annualProfit.toLocaleString()} ر.س
+                {formatCurrency(annualProfit)}
               </p>
             </div>
             
@@ -57,6 +59,18 @@ const BreakevenAnalysisCard = ({
                 {paybackPeriod.toFixed(1)} شهر
               </p>
             </div>
+          </div>
+          
+          <div className="bg-muted/50 p-4 rounded-lg">
+            <h4 className="font-semibold mb-1">الاستثمار الأولي</h4>
+            <p className="text-lg font-bold">
+              {formatCurrency(initialInvestment)}
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">
+              معدل العائد على الاستثمار: {initialInvestment > 0 && annualProfit > 0 
+                ? `${((annualProfit / initialInvestment) * 100).toFixed(1)}%` 
+                : 'غير محدد'}
+            </p>
           </div>
           
           {products.length === 0 && (

@@ -1,7 +1,6 @@
 
 import { useMemo } from 'react';
 import { Product, CostBreakdown } from '@/components/Financial/types';
-import { generateProfitTrendData } from '@/utils/financialUtils';
 
 export const useFinancialCalculations = (
   products: Product[], 
@@ -40,7 +39,7 @@ export const useFinancialCalculations = (
     return formData.initial_investment / monthlyProfit;
   };
 
-  // حساب بيانات توقعات الربح
+  // حساب بيانات اتجاهات الربح
   const profitTrendData = useMemo(() => {
     const totalMonthlyCost = calculateTotalOperatingCosts();
     const monthlyRevenue = products.length > 0 
@@ -48,14 +47,55 @@ export const useFinancialCalculations = (
       : totalMonthlyCost * 1.3; // تقدير الإيرادات إذا لم تكن هناك منتجات
     
     const monthlyProfit = monthlyRevenue - totalMonthlyCost;
-    return generateProfitTrendData(monthlyProfit, 24); // توليد بيانات لمدة 24 شهر
+    
+    // توليد بيانات لمدة 24 شهر
+    const data = [];
+    for (let i = 1; i <= 24; i++) {
+      // تطبيق معدل نمو تقديري بسيط (5% شهرياً)
+      const growthFactor = 1 + (0.05 * (i - 1));
+      data.push({
+        month: `شهر ${i}`,
+        profit: monthlyProfit * growthFactor
+      });
+    }
+    return data;
   }, [products, costBreakdown]);
+
+  // توليد توقعات مالية للإيرادات والتكاليف والأرباح
+  const generateFinancialForecast = (months: number = 12) => {
+    const totalMonthlyCost = calculateTotalOperatingCosts();
+    const monthlyRevenue = products.length > 0 
+      ? products.reduce((acc, p) => acc + (p.price * 30), 0) 
+      : totalMonthlyCost * 1.3;
+    
+    const monthlyProfit = monthlyRevenue - totalMonthlyCost;
+    
+    const forecast = [];
+    for (let i = 1; i <= months; i++) {
+      // تطبيق معدلات نمو مختلفة للإيرادات والتكاليف
+      const revenueGrowth = 1 + (0.03 * (i - 1)); // 3% نمو شهري للإيرادات
+      const costGrowth = 1 + (0.02 * (i - 1));    // 2% نمو شهري للتكاليف
+      
+      const forecastRevenue = monthlyRevenue * revenueGrowth;
+      const forecastCost = totalMonthlyCost * costGrowth;
+      
+      forecast.push({
+        month: `شهر ${i}`,
+        revenue: forecastRevenue,
+        costs: forecastCost,
+        profit: forecastRevenue - forecastCost
+      });
+    }
+    
+    return forecast;
+  };
 
   return {
     calculateTotalOperatingCosts,
     calculateAnnualExpenses,
     calculateExpectedAnnualProfit,
     calculatePaybackPeriod,
-    profitTrendData
+    profitTrendData,
+    generateFinancialForecast
   };
 };

@@ -1,51 +1,56 @@
 
-import { useBusinessSelector } from '@/hooks/useBusinessSelector';
-import BusinessSelector from '@/components/shared/BusinessSelector';
-import LoadingSpinner from '@/components/shared/LoadingSpinner';
+import React from 'react';
+import { Card, CardContent } from '@/components/ui/card';
+import { 
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 
 interface FinancialBusinessSelectorProps {
+  businesses: { id: string; name: string }[];
+  selectedBusinessId: string;
   onSelect: (businessId: string) => void;
-  selectedBusinessId?: string;
-  titleText?: string;
-  descriptionText?: string;
 }
 
-const FinancialBusinessSelector = ({ 
-  onSelect,
+const FinancialBusinessSelector: React.FC<FinancialBusinessSelectorProps> = ({
+  businesses,
   selectedBusinessId,
-  titleText = "اختر النشاط التجاري",
-  descriptionText = "اختر النشاط التجاري لعرض وإدارة بيانات الخطة المالية"
-}: FinancialBusinessSelectorProps) => {
-  const { 
-    businesses,
-    selectedBusinessId: hookSelectedBusinessId,
-    handleBusinessChange,
-    loading
-  } = useBusinessSelector({ 
-    onBusinessChange: onSelect,
-    initialBusinessId: selectedBusinessId
-  });
-  
-  // Use the prop value if provided, otherwise use the value from the hook
-  const effectiveBusinessId = selectedBusinessId || hookSelectedBusinessId;
-  
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center p-4 h-32 border rounded-md bg-muted/30">
-        <LoadingSpinner size="small" />
-      </div>
-    );
+  onSelect
+}) => {
+  if (businesses.length === 0) {
+    return null;
   }
-  
+
   return (
-    <BusinessSelector
-      businesses={businesses} 
-      selectedBusinessId={effectiveBusinessId}
-      onBusinessChange={handleBusinessChange}
-      titleText={titleText}
-      descriptionText={descriptionText}
-      icon="financial"
-    />
+    <Card className="mb-6">
+      <CardContent className="pt-6">
+        <div className="mb-4">
+          <Label htmlFor="business-select">اختر النشاط التجاري</Label>
+          <Select 
+            value={selectedBusinessId} 
+            onValueChange={onSelect}
+          >
+            <SelectTrigger id="business-select">
+              <SelectValue placeholder="اختر النشاط التجاري" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {businesses.map(business => (
+                  <SelectItem key={business.id} value={business.id}>
+                    {business.name}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+      </CardContent>
+    </Card>
   );
 };
 

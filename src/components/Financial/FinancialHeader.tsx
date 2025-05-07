@@ -1,34 +1,44 @@
 
 import React from 'react';
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
+import { Save, ChartBarIcon } from 'lucide-react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface FinancialHeaderProps {
   saving: boolean;
-  onSave: () => void;
+  onSave: () => Promise<boolean>;
   selectedBusinessId: string;
+  formatCurrency: (value: number) => string;
 }
 
-const FinancialHeader = ({ saving, onSave, selectedBusinessId }: FinancialHeaderProps) => {
+const FinancialHeader: React.FC<FinancialHeaderProps> = ({
+  saving,
+  onSave,
+  selectedBusinessId,
+  formatCurrency
+}) => {
+  const { currency } = useCurrency();
+
   return (
-    <div className="flex justify-between items-center">
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div>
-        <h1 className="text-3xl font-bold">الخطة المالية</h1>
-        <p className="text-muted-foreground mt-2">تحليل التكاليف والربحية والعائد على الاستثمار</p>
+        <h2 className="text-3xl font-bold tracking-tight">التحليل المالي</h2>
+        <p className="text-muted-foreground mt-1">
+          تحليل وإدارة البيانات المالية لنشاطك التجاري ({currency})
+        </p>
       </div>
-      <Button 
-        className="bg-primary text-white" 
-        onClick={onSave} 
-        disabled={saving || !selectedBusinessId}
-      >
-        {saving ? (
-          <>
-            <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white ml-2"></div>
-            جاري الحفظ...
-          </>
-        ) : (
-          'حفظ الخطة المالية'
-        )}
-      </Button>
+      {selectedBusinessId && (
+        <Button onClick={onSave} disabled={saving} className="flex items-center gap-2">
+          {saving ? (
+            <>جاري الحفظ...</>
+          ) : (
+            <>
+              <Save className="h-4 w-4" />
+              حفظ البيانات المالية
+            </>
+          )}
+        </Button>
+      )}
     </div>
   );
 };
