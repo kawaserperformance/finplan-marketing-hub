@@ -26,7 +26,6 @@ const Dashboard = () => {
     <div className="space-y-8 animate-fade-in">
       <DashboardHeader userName={userName} />
       
-      {/* Pass businesses directly as it now matches the expected type */}
       <BusinessSection businessList={businesses} loading={loading} />
       
       <FeatureCards />

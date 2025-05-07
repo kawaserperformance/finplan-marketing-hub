@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TabsContent } from "@/components/ui/tabs";
 import { StrategyOption, calculateExpectedRevenue, calculateEstimatedROI } from './StrategyOption';
 
 interface StrategyTableProps {
@@ -9,89 +10,78 @@ interface StrategyTableProps {
 }
 
 const StrategyTable = ({ strategies, selectedTabId }: StrategyTableProps) => {
+  const formatCurrency = (value: number) => {
+    return value.toLocaleString('ar-SA', { 
+      style: 'currency', 
+      currency: 'SAR',
+      maximumFractionDigits: 0 
+    });
+  };
+
+  const formatPercentage = (value: number) => {
+    return `${value.toFixed(1)}%`;
+  };
+
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>معايير المقارنة</TableHead>
-          {strategies.map(strategy => (
-            <TableHead 
-              key={strategy.id} 
-              className={selectedTabId === strategy.id ? 'bg-primary/10' : ''}
-            >
-              {strategy.name}
-            </TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        <TableRow>
-          <TableCell className="font-medium">ميزانية التسويق الشهرية</TableCell>
-          {strategies.map(strategy => (
-            <TableCell 
-              key={strategy.id} 
-              className={selectedTabId === strategy.id ? 'bg-primary/10 font-medium' : ''}
-            >
-              {strategy.budget.toLocaleString()} ريال
-            </TableCell>
-          ))}
-        </TableRow>
-        <TableRow>
-          <TableCell className="font-medium">نسبة تكاليف الإعلان</TableCell>
-          {strategies.map(strategy => (
-            <TableCell 
-              key={strategy.id} 
-              className={selectedTabId === strategy.id ? 'bg-primary/10 font-medium' : ''}
-            >
-              {/* Estimate ad cost percentage from budget and expected revenue */}
-              {(strategy.budget / strategy.expectedRevenue * 100).toFixed(1)}%
-            </TableCell>
-          ))}
-        </TableRow>
-        <TableRow>
-          <TableCell className="font-medium">الإيرادات المتوقعة</TableCell>
-          {strategies.map(strategy => (
-            <TableCell 
-              key={strategy.id} 
-              className={selectedTabId === strategy.id ? 'bg-primary/10 font-medium' : ''}
-            >
-              {strategy.expectedRevenue.toLocaleString()} ريال
-            </TableCell>
-          ))}
-        </TableRow>
-        <TableRow>
-          <TableCell className="font-medium">العائد على الاستثمار التقديري</TableCell>
-          {strategies.map(strategy => {
-            const roi = strategy.budget > 0 ? 
-              ((strategy.expectedRevenue - strategy.budget) / strategy.budget) * 100 : 0;
-            return (
-              <TableCell 
+    <TabsContent value="comparison" className="pt-4">
+      <div className="rounded-md border overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="font-bold">الإستراتيجية</TableHead>
+              <TableHead className="text-right">الميزانية</TableHead>
+              <TableHead className="text-right">نسبة تكلفة الإعلان</TableHead>
+              <TableHead className="text-right">الإيرادات المتوقعة</TableHead>
+              <TableHead className="text-right">العائد على الاستثمار</TableHead>
+              <TableHead className="text-right">توزيع القمع</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {strategies.map(strategy => (
+              <TableRow 
                 key={strategy.id} 
-                className={`${selectedTabId === strategy.id ? 'bg-primary/10 font-medium' : ''} 
-                           ${roi > 100 ? 'text-green-600' : roi > 50 ? 'text-yellow-600' : 'text-red-600'}`}
+                className={selectedTabId === strategy.id ? "bg-primary/10" : ""}
               >
-                {roi.toFixed(1)}%
-              </TableCell>
-            );
-          })}
-        </TableRow>
-        <TableRow>
-          <TableCell className="font-medium">توزيع مراحل القمع التسويقي</TableCell>
-          {strategies.map(strategy => (
-            <TableCell 
-              key={strategy.id} 
-              className={selectedTabId === strategy.id ? 'bg-primary/10 font-medium' : ''}
-            >
-              <div className="flex items-center gap-2 text-xs">
-                <span className="px-2 py-1 bg-primary text-white rounded-sm">TOFU: {strategy.tofuPercentage}%</span>
-                <span className="px-2 py-1 bg-secondary text-white rounded-sm">MOFU: {strategy.mofuPercentage}%</span>
-                <span className="px-2 py-1 bg-accent rounded-sm">BOFU: {strategy.bofuPercentage}%</span>
-              </div>
-            </TableCell>
-          ))}
-        </TableRow>
-      </TableBody>
-    </Table>
+                <TableCell className="font-medium">
+                  {strategy.name}
+                </TableCell>
+                <TableCell className="text-right">
+                  {formatCurrency(strategy.budget)}
+                </TableCell>
+                <TableCell className="text-right">
+                  {formatPercentage(strategy.adCostPercentage)}
+                </TableCell>
+                <TableCell className="text-right">
+                  {formatCurrency(strategy.expectedRevenue)}
+                </TableCell>
+                <TableCell className="text-right">
+                  {formatPercentage(strategy.estimatedROI)}
+                </TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-1">
+                    <div 
+                      className="h-2 bg-primary" 
+                      style={{width: `${strategy.tofuPercentage}%`}}
+                      title={`أعلى القمع: ${strategy.tofuPercentage}%`}
+                    />
+                    <div 
+                      className="h-2 bg-secondary" 
+                      style={{width: `${strategy.mofuPercentage}%`}}
+                      title={`وسط القمع: ${strategy.mofuPercentage}%`}
+                    />
+                    <div 
+                      className="h-2 bg-yellow-400" 
+                      style={{width: `${strategy.bofuPercentage}%`}}
+                      title={`أسفل القمع: ${strategy.bofuPercentage}%`}
+                    />
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </TabsContent>
   );
 };
 

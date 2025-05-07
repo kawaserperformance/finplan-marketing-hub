@@ -4,98 +4,127 @@ import { MarketingFormData } from '@/types/marketing';
 export interface StrategyOption {
   id: string;
   name: string;
-  color: string;
   description: string;
   budget: number;
-  expectedRevenue: number;
   tofuPercentage: number;
   mofuPercentage: number;
   bofuPercentage: number;
+  adCostPercentage: number;
+  expectedRevenue: number;
+  estimatedROI: number;
   advantages: string[];
   disadvantages: string[];
 }
 
-// Utility function to calculate expected revenue based on budget and ad cost percentage
-export const calculateExpectedRevenue = (budget: number, adCostPercentage: number): number => {
-  return adCostPercentage > 0 ? (budget * 100) / adCostPercentage : 0;
-};
-
-// Utility function to calculate estimated ROI
-export const calculateEstimatedROI = (budget: number, adCostPercentage: number): number => {
-  const expectedRevenue = calculateExpectedRevenue(budget, adCostPercentage);
-  return budget > 0 ? ((expectedRevenue - budget) / budget) * 100 : 0;
-};
-
 export const createComparisonStrategies = (currentStrategy: MarketingFormData): StrategyOption[] => {
-  const currentBudget = currentStrategy.budget || 5000;
-  const currentAdCostPercentage = currentStrategy.ad_cost_percentage || 20;
-
-  // استراتيجية افتراضية للمقارنة (تعتمد على البيانات الحالية)
+  // الإستراتيجية الحالية
+  const currentBudget = currentStrategy.budget || 0;
+  const currentAdCostPercentage = currentStrategy.ad_cost_percentage || 0;
+  
+  // إستراتيجية الحالية
   const defaultStrategy: StrategyOption = {
     id: 'default',
-    name: 'الاستراتيجية الحالية',
-    color: '#29e45c',
-    description: 'الاستراتيجية الحالية المعدة بناءً على معلومات النشاط',
+    name: 'الإستراتيجية الحالية',
+    description: 'الإستراتيجية التي تم تكوينها من قبل المستخدم',
     budget: currentBudget,
+    tofuPercentage: currentStrategy.tofu_percentage || 30,
+    mofuPercentage: currentStrategy.mofu_percentage || 40,
+    bofuPercentage: currentStrategy.bofu_percentage || 30,
+    adCostPercentage: currentAdCostPercentage,
     expectedRevenue: calculateExpectedRevenue(currentBudget, currentAdCostPercentage),
-    tofuPercentage: currentStrategy.tofu_percentage || 40,
-    mofuPercentage: currentStrategy.mofu_percentage || 35,
-    bofuPercentage: currentStrategy.bofu_percentage || 25,
+    estimatedROI: calculateEstimatedROI(currentBudget, currentAdCostPercentage),
     advantages: [
-      'مخصصة لبيانات نشاطك التجاري الحقيقية',
-      'تناسب احتياجات النشاط والسوق المستهدف',
-      'متوازنة بين مراحل القمع التسويقي'
+      'مخصصة حسب احتياجاتك الفريدة',
+      'تستند إلى معرفتك بالسوق',
+      'يمكن تعديلها بسهولة حسب النتائج'
     ],
     disadvantages: [
-      'قد تحتاج إلى تعديل بناءً على نتائج التنفيذ الفعلي'
+      'قد لا تكون مثالية من الناحية الرياضية',
+      'قد تحتاج إلى تعديلات بناءً على النتائج الفعلية'
     ]
   };
-
-  // استراتيجية مكثفة (تخصيص ميزانية أعلى)
-  const intensiveStrategy: StrategyOption = {
-    id: 'intensive',
-    name: 'استراتيجية مكثفة',
-    color: '#03062f',
-    description: 'استراتيجية بميزانية أعلى للنمو السريع والوصول إلى حصة سوقية أكبر',
-    budget: currentBudget * 1.5,
-    expectedRevenue: calculateExpectedRevenue(currentBudget * 1.5, currentAdCostPercentage - 2),
+  
+  // إستراتيجية موازنة
+  const balancedStrategy: StrategyOption = {
+    id: 'balanced',
+    name: 'إستراتيجية متوازنة',
+    description: 'توازن بين مراحل القمع التسويقي مع زيادة طفيفة في المرحلة المتوسطة',
+    budget: currentBudget,
+    tofuPercentage: 30,
+    mofuPercentage: 40,
+    bofuPercentage: 30,
+    adCostPercentage: Math.min(15, currentAdCostPercentage + 3),
+    expectedRevenue: calculateExpectedRevenue(currentBudget, Math.min(15, currentAdCostPercentage + 3)),
+    estimatedROI: calculateEstimatedROI(currentBudget, Math.min(15, currentAdCostPercentage + 3)),
+    advantages: [
+      'توازن جيد بين جميع مراحل القمع التسويقي',
+      'تركيز متوازن على الوعي والتحويل',
+      'مناسبة لمعظم الأعمال التجارية'
+    ],
+    disadvantages: [
+      'قد لا تكون مثالية للأعمال الجديدة تماماً',
+      'قد تحتاج إلى تعديلات حسب طبيعة المنتج/الخدمة'
+    ]
+  };
+  
+  // إستراتيجية النمو
+  const growthStrategy: StrategyOption = {
+    id: 'growth',
+    name: 'إستراتيجية النمو',
+    description: 'تركيز أكبر على أعلى القمع لزيادة الوعي بالعلامة التجارية واكتساب عملاء جدد',
+    budget: Math.round(currentBudget * 1.3),
     tofuPercentage: 50,
     mofuPercentage: 30,
     bofuPercentage: 20,
+    adCostPercentage: Math.min(20, currentAdCostPercentage + 5),
+    expectedRevenue: calculateExpectedRevenue(Math.round(currentBudget * 1.3), Math.min(20, currentAdCostPercentage + 5)),
+    estimatedROI: calculateEstimatedROI(Math.round(currentBudget * 1.3), Math.min(20, currentAdCostPercentage + 5)),
     advantages: [
-      'نمو سريع وزيادة الحصة السوقية',
-      'تركيز أكبر على التوعية والوصول',
-      'زيادة معدل التحويل بسبب الحجم الأكبر'
+      'تركيز كبير على زيادة الوعي والنمو',
+      'مناسبة للشركات الناشئة أو الدخول لأسواق جديدة',
+      'تبني قاعدة عملاء أكبر على المدى الطويل'
     ],
     disadvantages: [
-      'تكلفة أولية مرتفعة',
-      'مخاطرة أكبر في حالة الفشل',
-      'تحتاج إلى تعديل مستمر لتحقيق العائد المطلوب'
+      'تكلفة أعلى مع عائد أبطأ على المدى القصير',
+      'تتطلب صبراً وتحملاً لفترة أطول قبل تحقيق النتائج'
     ]
   };
-
-  // استراتيجية اقتصادية (تخصيص ميزانية أقل)
-  const economicStrategy: StrategyOption = {
-    id: 'economic',
-    name: 'استراتيجية اقتصادية',
-    color: '#ffde59',
-    description: 'استراتيجية بميزانية أقل تركز على أعلى عائد استثمار',
-    budget: currentBudget * 0.75,
-    expectedRevenue: calculateExpectedRevenue(currentBudget * 0.75, currentAdCostPercentage + 1),
-    tofuPercentage: 25,
-    mofuPercentage: 35,
-    bofuPercentage: 40,
+  
+  // إستراتيجية التحويل
+  const conversionStrategy: StrategyOption = {
+    id: 'conversion',
+    name: 'إستراتيجية التحويل',
+    description: 'تركيز أكبر على أسفل القمع لزيادة معدلات التحويل وتحسين العائد على الاستثمار',
+    budget: currentBudget,
+    tofuPercentage: 20,
+    mofuPercentage: 30,
+    bofuPercentage: 50,
+    adCostPercentage: currentAdCostPercentage,
+    expectedRevenue: calculateExpectedRevenue(currentBudget, currentAdCostPercentage) * 1.1, // افتراض تحسن بنسبة 10٪
+    estimatedROI: calculateEstimatedROI(currentBudget, currentAdCostPercentage) * 1.2, // افتراض تحسن بنسبة 20٪
     advantages: [
-      'تكلفة أقل وعائد استثمار محتمل أعلى',
-      'تركيز على العملاء ذوي الاهتمام الأعلى',
-      'مخاطرة أقل ومناسبة للميزانيات المحدودة'
+      'تحسين معدلات التحويل للعملاء المحتملين',
+      'تركيز على العملاء ذوي الاهتمام المسبق',
+      'عائد على الاستثمار أسرع على المدى القصير'
     ],
     disadvantages: [
-      'نمو أبطأ وانتشار محدود',
-      'قد تفوت فرص الوصول إلى شرائح جديدة',
-      'حصة سوقية محتملة أقل'
+      'محدودية النمو على المدى الطويل',
+      'اعتماد على حجم الجمهور المستهدف الحالي'
     ]
   };
+  
+  return [defaultStrategy, balancedStrategy, growthStrategy, conversionStrategy];
+};
 
-  return [defaultStrategy, intensiveStrategy, economicStrategy];
+export const calculateExpectedRevenue = (budget: number, adCostPercentage: number): number => {
+  // حساب الإيرادات المتوقعة
+  if (adCostPercentage <= 0) return 0;
+  return (budget * 100) / adCostPercentage;
+};
+
+export const calculateEstimatedROI = (budget: number, adCostPercentage: number): number => {
+  // حساب العائد على الاستثمار المتوقع
+  const revenue = calculateExpectedRevenue(budget, adCostPercentage);
+  if (budget <= 0) return 0;
+  return ((revenue - budget) / budget) * 100;
 };
