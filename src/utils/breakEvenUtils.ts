@@ -79,6 +79,16 @@ export const generateSensitivityAnalysisData = (
   };
   const unitCostIncBEP = calculateBreakEvenPoint(unitCostIncData);
 
+  // Calculate percentage changes as numbers, not strings
+  const fixedCostsPercentChange = originalBEP > 0 ? 
+    ((fixedCostsIncBEP - originalBEP) / originalBEP * 100) : 0;
+    
+  const unitPricePercentChange = originalBEP > 0 ? 
+    ((unitPriceDecBEP - originalBEP) / originalBEP * 100) : 0;
+    
+  const unitCostPercentChange = originalBEP > 0 ? 
+    ((unitCostIncBEP - originalBEP) / originalBEP * 100) : 0;
+
   return [
     {
       name: 'الحالي',
@@ -88,17 +98,17 @@ export const generateSensitivityAnalysisData = (
     {
       name: 'زيادة التكاليف الثابتة',
       bep: fixedCostsIncBEP,
-      percentChange: ((fixedCostsIncBEP - originalBEP) / originalBEP * 100).toFixed(1)
+      percentChange: Number(fixedCostsPercentChange.toFixed(1))
     },
     {
       name: 'انخفاض سعر البيع',
       bep: unitPriceDecBEP,
-      percentChange: ((unitPriceDecBEP - originalBEP) / originalBEP * 100).toFixed(1)
+      percentChange: Number(unitPricePercentChange.toFixed(1))
     },
     {
       name: 'زيادة التكلفة المتغيرة',
       bep: unitCostIncBEP,
-      percentChange: ((unitCostIncBEP - originalBEP) / originalBEP * 100).toFixed(1)
+      percentChange: Number(unitCostPercentChange.toFixed(1))
     }
   ];
 };

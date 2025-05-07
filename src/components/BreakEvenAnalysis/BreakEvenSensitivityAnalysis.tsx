@@ -62,19 +62,26 @@ export const BreakEvenSensitivityAnalysis: React.FC<BreakEvenSensitivityAnalysis
                   labelFormatter={(name) => `${name}`}
                 />
                 <Bar yAxisId="left" dataKey="bep" fill="#8884d8" name="نقطة التعادل">
-                  {sensitivityData.map((entry, index) => (
-                    <text
-                      key={`label-${index}`}
-                      x={0}
-                      y={0}
-                      dx={30}
-                      dy={-10}
-                      fill="#000"
-                      textAnchor="middle"
-                    >
-                      {entry.percentChange > 0 ? `+${entry.percentChange}%` : `${entry.percentChange}%`}
-                    </text>
-                  ))}
+                  {sensitivityData.map((entry, index) => {
+                    // Convert percentChange to number explicitly before comparison
+                    const percentChangeValue = typeof entry.percentChange === 'string' 
+                      ? parseFloat(entry.percentChange) 
+                      : entry.percentChange || 0;
+                    
+                    return (
+                      <text
+                        key={`label-${index}`}
+                        x={0}
+                        y={0}
+                        dx={30}
+                        dy={-10}
+                        fill="#000"
+                        textAnchor="middle"
+                      >
+                        {percentChangeValue > 0 ? `+${percentChangeValue}%` : `${percentChangeValue}%`}
+                      </text>
+                    );
+                  })}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
