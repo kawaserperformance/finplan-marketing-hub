@@ -110,6 +110,41 @@ export type Database = {
           },
         ]
       }
+      competitor_analysis: {
+        Row: {
+          business_id: string
+          created_at: string
+          data: Json
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          data: Json
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          data?: Json
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "competitor_analysis_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       financial_plan: {
         Row: {
           breakeven_point: string | null
@@ -182,6 +217,41 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "market_info_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketing_budgets: {
+        Row: {
+          business_id: string
+          created_at: string
+          distribution: Json
+          id: string
+          total_budget: number
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          distribution: Json
+          id?: string
+          total_budget: number
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          distribution?: Json
+          id?: string
+          total_budget?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_budgets_business_id_fkey"
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "business_info"

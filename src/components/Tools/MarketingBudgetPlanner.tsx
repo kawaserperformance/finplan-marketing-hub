@@ -1,22 +1,35 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 import { Slider } from "@/components/ui/slider";
+import { useMarketingBudget } from "@/hooks/useMarketingBudget";
+import { useBusinessSelector } from "@/hooks/useBusinessSelector";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Save } from "lucide-react";
 
 const COLORS = ["#29e45c", "#3e3f5f", "#ffde59", "#0ea5e9", "#f97316"];
 
-const MarketingBudgetPlanner = () => {
-  const [totalBudget, setTotalBudget] = useState<number>(10000);
-  const [distribution, setDistribution] = useState<{ name: string; value: number }[]>([
-    { name: "وسائل التواصل الاجتماعي", value: 30 },
-    { name: "إعلانات البحث", value: 25 },
-    { name: "تسويق المحتوى", value: 20 },
-    { name: "البريد الإلكتروني", value: 15 },
-    { name: "التسويق بالعمولة", value: 10 },
-  ]);
+interface MarketingBudgetPlannerProps {
+  initialBusinessId?: string;
+}
+
+const MarketingBudgetPlanner = ({ initialBusinessId }: MarketingBudgetPlannerProps = {}) => {
+  const { businesses, selectedBusinessId, handleBusinessChange } = useBusinessSelector({
+    initialBusinessId,
+  });
+
+  const {
+    totalBudget,
+    setTotalBudget,
+    distribution,
+    setDistribution,
+    loading,
+    saving,
+    saveMarketingBudget
+  } = useMarketingBudget(selectedBusinessId);
 
   const calculateActualValues = () => {
     const totalPercentage = distribution.reduce((sum, item) => sum + item.value, 0);
@@ -43,8 +56,67 @@ const MarketingBudgetPlanner = () => {
     ]);
   };
 
+  if (businesses.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-center">لا توجد أعمال تجارية</CardTitle>
+        </CardHeader>
+        <CardContent className="text-center text-muted-foreground">
+          يرجى إنشاء نشاط تجاري أولاً للبدء في استخدام مخطط ميزانية التسويق
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
+      {businesses.length > 1 && (
+        <div className="mb-4">
+          <Label htmlFor="business-selector">اختر النشاط التجاري</Label>
+          <select
+            id="business-selector"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm mt-1"
+            value={selectedBusinessId}
+            onChange={(e) => handleBusinessChange(e.target.value)}
+          >
+            {businesses.map(business => (
+              <option key={business.id} value={business.id}>
+                {business.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      
+      <div className="flex justify-end">
+        <Button 
+          onClick={saveMarketingBudget} 
+          disabled={saving} 
+          className="mb-4"
+        >
+          {saving ? (
+            <>
+              <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white me-2"></div>
+              جاري الحفظ...
+            </>
+          ) : (
+            <>
+              <Save className="h-4 w-4 me-2" />
+              حفظ الميزانية
+            </>
+          )}
+        </Button>
+      </div>
+
       <div>
         <Label htmlFor="total-budget">الميزانية الإجمالية (ريال)</Label>
         <Input

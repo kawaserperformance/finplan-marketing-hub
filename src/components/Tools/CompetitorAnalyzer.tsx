@@ -1,51 +1,30 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, Tooltip, Legend } from "recharts";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Save } from "lucide-react";
+import { useCompetitorAnalysis } from "@/hooks/useCompetitorAnalysis";
+import { useBusinessSelector } from "@/hooks/useBusinessSelector";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-interface Competitor {
-  id: number;
-  name: string;
-  pricing: number;
-  quality: number;
-  marketing: number;
-  service: number;
-  innovation: number;
+interface CompetitorAnalyzerProps {
+  initialBusinessId?: string;
 }
 
-const CompetitorAnalyzer = () => {
-  const [competitors, setCompetitors] = useState<Competitor[]>([
-    { 
-      id: 1, 
-      name: "نشاطي التجاري", 
-      pricing: 8, 
-      quality: 8, 
-      marketing: 7, 
-      service: 9, 
-      innovation: 7 
-    },
-    { 
-      id: 2, 
-      name: "المنافس أ", 
-      pricing: 7, 
-      quality: 9, 
-      marketing: 9, 
-      service: 6, 
-      innovation: 8 
-    },
-    { 
-      id: 3, 
-      name: "المنافس ب", 
-      pricing: 9, 
-      quality: 6, 
-      marketing: 8, 
-      service: 7, 
-      innovation: 6 
-    }
-  ]);
+const CompetitorAnalyzer = ({ initialBusinessId }: CompetitorAnalyzerProps = {}) => {
+  const { businesses, selectedBusinessId, handleBusinessChange } = useBusinessSelector({
+    initialBusinessId,
+  });
+
+  const {
+    competitors,
+    setCompetitors,
+    loading,
+    saving,
+    saveCompetitorAnalysis
+  } = useCompetitorAnalysis(selectedBusinessId);
 
   const [newCompetitor, setNewCompetitor] = useState<string>("");
 
@@ -92,8 +71,67 @@ const CompetitorAnalyzer = () => {
     ];
   };
 
+  if (businesses.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-center">لا توجد أعمال تجارية</CardTitle>
+        </CardHeader>
+        <CardContent className="text-center text-muted-foreground">
+          يرجى إنشاء نشاط تجاري أولاً للبدء في استخدام محلل المنافسين
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
+      {businesses.length > 1 && (
+        <div className="mb-4">
+          <Label htmlFor="business-selector">اختر النشاط التجاري</Label>
+          <select
+            id="business-selector"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm mt-1"
+            value={selectedBusinessId}
+            onChange={(e) => handleBusinessChange(e.target.value)}
+          >
+            {businesses.map(business => (
+              <option key={business.id} value={business.id}>
+                {business.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      <div className="flex justify-end">
+        <Button 
+          onClick={saveCompetitorAnalysis} 
+          disabled={saving} 
+          className="mb-4"
+        >
+          {saving ? (
+            <>
+              <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white me-2"></div>
+              جاري الحفظ...
+            </>
+          ) : (
+            <>
+              <Save className="h-4 w-4 me-2" />
+              حفظ التحليل
+            </>
+          )}
+        </Button>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <h3 className="font-medium mb-2">المنافسين</h3>
