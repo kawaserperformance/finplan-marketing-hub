@@ -20,12 +20,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, Info } from "lucide-react";
+import { Plus, Pencil, Trash2, Info, Search, Filter, ArrowUpDown, Download } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface ProductService {
   id: string;
@@ -59,6 +60,9 @@ const Products = () => {
   });
   const [editingProduct, setEditingProduct] = useState<ProductService | null>(null);
   const [openDialog, setOpenDialog] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [sortField, setSortField] = useState<keyof ProductService>('name');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
   // جلب قائمة الأعمال التجارية
   useEffect(() => {
@@ -146,7 +150,7 @@ const Products = () => {
       }
 
       toast.success('تمت إضافة المنتج/الخدمة بنجاح');
-      setProducts([...products, data[0]]);
+      setProducts([data[0], ...products]);
       setOpenDialog(false);
       resetForm();
     } catch (error: any) {
@@ -238,114 +242,265 @@ const Products = () => {
     });
   };
 
+  // وظائف البحث والفرز الجديدة
+  const filteredProducts = products.filter(product => 
+    product.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    (product.description && product.description.toLowerCase().includes(searchTerm.toLowerCase()))
+  );
+
+  const sortedProducts = [...filteredProducts].sort((a, b) => {
+    const aValue = a[sortField];
+    const bValue = b[sortField];
+    
+    if (typeof aValue === 'string' && typeof bValue === 'string') {
+      return sortDirection === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+    } else {
+      // للقيم الرقمية
+      const numA = Number(aValue) || 0;
+      const numB = Number(bValue) || 0;
+      return sortDirection === 'asc' ? numA - numB : numB - numA;
+    }
+  });
+
+  const handleSort = (field: keyof ProductService) => {
+    if (field === sortField) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
+  };
+
+  // وظيفة لتصدير البيانات كـ CSV
+  const exportToCSV = () => {
+    if (products.length === 0) return;
+    
+    const headers = 'الاسم,النوع,السعر (ريال),التكلفة (ريال),هامش الربح (%),الوصف\n';
+    const csvContent = products.map(product => (
+      `"${product.name}","${product.type || 'منتج'}",${product.price},${product.cost},${calculateProfitMargin(product.price, product.cost).toFixed(2)},"${product.description || ''}"`
+    )).join('\n');
+    
+    const blob = new Blob(['\uFEFF' + headers + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `المنتجات-والخدمات-${new Date().toLocaleDateString()}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast.success('تم تصدير البيانات بنجاح');
+  };
+
   if (loading && businesses.length === 0) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+        <div className="animate-pulse-brand rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="space-y-6 animate-fade-in">
+      <div className="bg-gradient-to-r from-primary/10 to-transparent p-6 rounded-lg border border-border mb-6">
         <h1 className="text-3xl font-bold">المنتجات والخدمات</h1>
         <p className="text-muted-foreground mt-2">إدارة المنتجات والخدمات الخاصة بنشاطك التجاري</p>
       </div>
 
       {businesses.length === 0 ? (
-        <Card>
+        <Card className="hover-lift">
           <CardHeader>
-            <CardTitle>لا يوجد أعمال تجارية</CardTitle>
+            <CardTitle className="text-gradient">لا يوجد أعمال تجارية</CardTitle>
             <CardDescription>
               لا يمكنك إضافة منتجات أو خدمات حتى تقوم بإنشاء نشاط تجاري أولاً
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button asChild>
+            <Button asChild className="btn-primary">
               <a href="/dashboard/new-business">إنشاء نشاط تجاري</a>
             </Button>
           </CardContent>
         </Card>
       ) : (
         <>
-          <Card>
+          <Card className="hover-lift">
             <CardHeader className="pb-3">
-              <CardTitle>اختر النشاط التجاري</CardTitle>
+              <CardTitle className="text-gradient">اختر النشاط التجاري</CardTitle>
               <CardDescription>
                 اختر النشاط التجاري لعرض وإدارة منتجاته وخدماته
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="flex gap-2">
-                <select
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                  value={selectedBusinessId}
-                  onChange={(e) => setSelectedBusinessId(e.target.value)}
-                >
-                  {businesses.map((business) => (
-                    <option key={business.id} value={business.id}>
-                      {business.name}
-                    </option>
-                  ))}
-                </select>
-                <Button onClick={() => { resetForm(); setOpenDialog(true); setEditingProduct(null); }} className="bg-primary text-white">
-                  <Plus className="ml-2 h-4 w-4" /> إضافة منتج/خدمة
-                </Button>
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="col-span-2">
+                  <select
+                    className="input-standard"
+                    value={selectedBusinessId}
+                    onChange={(e) => setSelectedBusinessId(e.target.value)}
+                  >
+                    {businesses.map((business) => (
+                      <option key={business.id} value={business.id}>
+                        {business.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <Button onClick={() => { resetForm(); setOpenDialog(true); setEditingProduct(null); }} className="w-full bg-primary text-white hover-glow">
+                    <Plus className="ml-2 h-4 w-4" /> إضافة منتج/خدمة
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>
 
           {selectedBusinessId && (
-            <Card>
+            <Card className="hover-lift">
               <CardHeader>
-                <CardTitle>المنتجات والخدمات</CardTitle>
-                <CardDescription>
-                  قائمة المنتجات والخدمات المرتبطة بالنشاط التجاري المختار
-                </CardDescription>
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <CardTitle className="text-gradient">المنتجات والخدمات</CardTitle>
+                    <CardDescription>
+                      قائمة المنتجات والخدمات المرتبطة بالنشاط التجاري المختار
+                    </CardDescription>
+                  </div>
+                  <div className="flex gap-2">
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button 
+                            variant="outline" 
+                            onClick={exportToCSV}
+                            disabled={products.length === 0}
+                            className="hover-scale"
+                          >
+                            <Download className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>تصدير البيانات</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                    <div className="relative max-w-sm">
+                      <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                      <Input
+                        placeholder="البحث..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pr-9 input-standard"
+                      />
+                    </div>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
                 {loading ? (
                   <div className="flex justify-center py-6">
-                    <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
+                    <div className="animate-pulse-brand rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
                   </div>
                 ) : products.length === 0 ? (
-                  <div className="text-center py-6">
+                  <div className="text-center py-12 bg-muted/10 rounded-lg border border-dashed border-muted animate-fade-in">
                     <Info className="mx-auto h-12 w-12 text-muted-foreground opacity-50" />
-                    <p className="mt-2 text-muted-foreground">لا توجد منتجات أو خدمات لهذا النشاط التجاري</p>
-                    <Button onClick={() => { resetForm(); setOpenDialog(true); setEditingProduct(null); }} className="mt-4 bg-primary text-white">
+                    <p className="mt-4 text-lg font-medium">لا توجد منتجات أو خدمات لهذا النشاط التجاري</p>
+                    <p className="mt-2 text-muted-foreground">أضف منتجاتك وخدماتك لتتمكن من إدارتها وتحليلها</p>
+                    <Button onClick={() => { resetForm(); setOpenDialog(true); setEditingProduct(null); }} className="mt-6 bg-primary text-white hover-glow">
                       <Plus className="ml-2 h-4 w-4" /> إضافة منتج/خدمة
                     </Button>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto table-container animate-fade-in">
                     <Table>
-                      <TableHeader>
+                      <TableHeader className="table-header">
                         <TableRow>
-                          <TableHead>الاسم</TableHead>
-                          <TableHead>النوع</TableHead>
-                          <TableHead>السعر (ريال)</TableHead>
-                          <TableHead>التكلفة (ريال)</TableHead>
+                          <TableHead className="cursor-pointer" onClick={() => handleSort('name')}>
+                            <div className="flex items-center">
+                              الاسم
+                              {sortField === 'name' && (
+                                <ArrowUpDown className="mr-1 h-4 w-4" />
+                              )}
+                            </div>
+                          </TableHead>
+                          <TableHead className="cursor-pointer" onClick={() => handleSort('type')}>
+                            <div className="flex items-center">
+                              النوع
+                              {sortField === 'type' && (
+                                <ArrowUpDown className="mr-1 h-4 w-4" />
+                              )}
+                            </div>
+                          </TableHead>
+                          <TableHead className="cursor-pointer" onClick={() => handleSort('price')}>
+                            <div className="flex items-center">
+                              السعر (ريال)
+                              {sortField === 'price' && (
+                                <ArrowUpDown className="mr-1 h-4 w-4" />
+                              )}
+                            </div>
+                          </TableHead>
+                          <TableHead className="cursor-pointer" onClick={() => handleSort('cost')}>
+                            <div className="flex items-center">
+                              التكلفة (ريال)
+                              {sortField === 'cost' && (
+                                <ArrowUpDown className="mr-1 h-4 w-4" />
+                              )}
+                            </div>
+                          </TableHead>
                           <TableHead>هامش الربح (%)</TableHead>
                           <TableHead>الإجراءات</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {products.map((product) => (
-                          <TableRow key={product.id}>
-                            <TableCell>{product.name}</TableCell>
-                            <TableCell>{product.type || 'منتج'}</TableCell>
+                        {sortedProducts.map((product) => (
+                          <TableRow key={product.id} className="table-row">
+                            <TableCell className="font-medium">{product.name}</TableCell>
+                            <TableCell>
+                              <span className={`px-2 py-1 rounded-full text-xs ${
+                                product.type === 'منتج' ? 'bg-primary/20 text-primary' : 'bg-secondary/20 text-secondary-foreground'
+                              }`}>
+                                {product.type || 'منتج'}
+                              </span>
+                            </TableCell>
                             <TableCell>{product.price.toFixed(2)}</TableCell>
                             <TableCell>{product.cost.toFixed(2)}</TableCell>
-                            <TableCell>{calculateProfitMargin(product.price, product.cost).toFixed(2)}%</TableCell>
+                            <TableCell>
+                              <span className={`font-medium ${
+                                calculateProfitMargin(product.price, product.cost) > 30 
+                                  ? 'text-green-600' 
+                                  : calculateProfitMargin(product.price, product.cost) > 15
+                                    ? 'text-amber-600'
+                                    : 'text-red-600'
+                              }`}>
+                                {calculateProfitMargin(product.price, product.cost).toFixed(2)}%
+                              </span>
+                            </TableCell>
                             <TableCell>
                               <div className="flex space-x-2 space-x-reverse">
-                                <Button variant="ghost" size="icon" onClick={() => openEditDialog(product)} className="text-yellow-600">
-                                  <Pencil className="h-4 w-4" />
-                                </Button>
-                                <Button variant="ghost" size="icon" onClick={() => handleDelete(product.id)} className="text-destructive">
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
+                                <TooltipProvider>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button variant="ghost" size="icon" onClick={() => openEditDialog(product)} className="text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30 hover-scale">
+                                        <Pencil className="h-4 w-4" />
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                      <p>تعديل</p>
+                                    </TooltipContent>
+                                  </Tooltip>
+                                </TooltipProvider>
+
+                                <TooltipProvider>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button variant="ghost" size="icon" onClick={() => handleDelete(product.id)} className="text-destructive hover:bg-destructive/10 hover-scale">
+                                        <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                      <p>حذف</p>
+                                    </TooltipContent>
+                                  </Tooltip>
+                                </TooltipProvider>
                               </div>
                             </TableCell>
                           </TableRow>
@@ -359,7 +514,7 @@ const Products = () => {
           )}
 
           <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[500px] animate-scale-in">
               <DialogHeader>
                 <DialogTitle>{editingProduct ? 'تحرير المنتج/الخدمة' : 'إضافة منتج/خدمة جديد'}</DialogTitle>
                 <DialogDescription>
@@ -374,6 +529,7 @@ const Products = () => {
                     value={newProduct.name}
                     onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
                     placeholder="اسم المنتج/الخدمة"
+                    className="input-standard"
                   />
                 </div>
                 <div className="space-y-2">
@@ -383,6 +539,7 @@ const Products = () => {
                     value={newProduct.description}
                     onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })}
                     placeholder="وصف المنتج/الخدمة"
+                    className="input-standard"
                   />
                 </div>
                 <div className="space-y-2">
@@ -391,7 +548,7 @@ const Products = () => {
                     id="type"
                     value={newProduct.type}
                     onChange={(e) => setNewProduct({ ...newProduct, type: e.target.value })}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="input-standard"
                   >
                     <option value="منتج">منتج</option>
                     <option value="خدمة">خدمة</option>
@@ -405,6 +562,7 @@ const Products = () => {
                       type="number"
                       value={newProduct.price}
                       onChange={(e) => setNewProduct({ ...newProduct, price: parseFloat(e.target.value) || 0 })}
+                      className="input-standard"
                     />
                   </div>
                   <div className="space-y-2">
@@ -414,18 +572,42 @@ const Products = () => {
                       type="number"
                       value={newProduct.cost}
                       onChange={(e) => setNewProduct({ ...newProduct, cost: parseFloat(e.target.value) || 0 })}
+                      className="input-standard"
                     />
                   </div>
                 </div>
                 {newProduct.price > 0 && (
-                  <div className="pt-2">
-                    <p className="text-sm text-muted-foreground">هامش الربح: <span className="font-medium text-foreground">{calculateProfitMargin(newProduct.price, newProduct.cost).toFixed(2)}%</span></p>
+                  <div className="py-3 px-4 bg-muted/20 rounded-lg border border-border animate-fade-in">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-medium">هامش الربح:</span>
+                      <span className={`font-bold ${
+                        calculateProfitMargin(newProduct.price, newProduct.cost) > 30 
+                          ? 'text-green-600' 
+                          : calculateProfitMargin(newProduct.price, newProduct.cost) > 15
+                            ? 'text-amber-600'
+                            : 'text-red-600'
+                      }`}>
+                        {calculateProfitMargin(newProduct.price, newProduct.cost).toFixed(2)}%
+                      </span>
+                    </div>
+                    <div className="mt-2 h-2 bg-muted rounded-full overflow-hidden">
+                      <div 
+                        className={`h-full ${
+                          calculateProfitMargin(newProduct.price, newProduct.cost) > 30 
+                            ? 'bg-green-600' 
+                            : calculateProfitMargin(newProduct.price, newProduct.cost) > 15
+                              ? 'bg-amber-600'
+                              : 'bg-red-600'
+                        }`}
+                        style={{ width: `${Math.min(calculateProfitMargin(newProduct.price, newProduct.cost), 100)}%` }}
+                      ></div>
+                    </div>
                   </div>
                 )}
               </div>
-              <DialogFooter>
+              <DialogFooter className="flex justify-between">
                 <Button variant="outline" onClick={() => setOpenDialog(false)}>إلغاء</Button>
-                <Button onClick={editingProduct ? handleUpdateProduct : handleAddProduct} className="bg-primary text-white">
+                <Button onClick={editingProduct ? handleUpdateProduct : handleAddProduct} className="bg-primary hover:bg-primary/90 text-white btn-primary">
                   {editingProduct ? 'تحديث' : 'إضافة'}
                 </Button>
               </DialogFooter>

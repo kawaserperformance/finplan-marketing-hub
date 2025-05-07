@@ -1,84 +1,111 @@
 
-import React from 'react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { SetStateAction, Dispatch } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, LogOut } from 'lucide-react';
-import NavItem from './NavItem';
+import { Link } from "react-router-dom";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Separator } from "@/components/ui/separator";
+import { Menu, X } from "lucide-react";
 
-interface NavItemType {
-  path: string;
+interface NavItem {
   label: string;
+  path: string;
   icon: JSX.Element;
 }
 
 interface MobileNavProps {
   isMenuOpen: boolean;
-  setIsMenuOpen: (isOpen: boolean) => void;
-  mainNavItems: NavItemType[];
-  secondaryNavItems: NavItemType[];
+  setIsMenuOpen: Dispatch<SetStateAction<boolean>>;
+  mainNavItems: NavItem[];
+  secondaryNavItems: NavItem[];
   handleSignOut: () => void;
 }
 
-const MobileNav = ({ 
-  isMenuOpen, 
-  setIsMenuOpen, 
-  mainNavItems, 
-  secondaryNavItems, 
-  handleSignOut 
+const MobileNav = ({
+  isMenuOpen,
+  setIsMenuOpen,
+  mainNavItems,
+  secondaryNavItems,
+  handleSignOut,
 }: MobileNavProps) => {
-  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+  const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <div className="md:hidden">
-      <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-        <SheetTrigger asChild>
-          <Button variant="outline" size="icon" className="ml-2" aria-label="القائمة">
-            <Menu className="h-5 w-5" />
-            <span className="sr-only">القائمة</span>
-          </Button>
-        </SheetTrigger>
-        <SheetContent 
-          side="right" 
-          className="p-0 w-[80%] sm:w-[350px] bg-background"
-          onEscapeKeyDown={() => setIsMenuOpen(false)}
-          onInteractOutside={() => setIsMenuOpen(false)}
+    <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+      <SheetTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="block md:hidden rounded-full hover:bg-muted transition-all duration-300"
+          aria-label="فتح القائمة"
         >
-          <SheetHeader className="border-b p-4">
-            <SheetTitle className="text-right">القائمة</SheetTitle>
-          </SheetHeader>
-          <nav className="py-4 flex flex-col gap-1 px-2 max-h-[calc(100vh-5rem)] overflow-y-auto">
+          <Menu className="h-5 w-5" />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left" className="w-full max-w-xs p-0">
+        <SheetHeader className="border-b border-border p-4 text-right">
+          <SheetTitle className="text-gradient">نظام تحليل الأعمال</SheetTitle>
+        </SheetHeader>
+
+        <div className="py-4 px-2">
+          <div className="space-y-1 mb-4">
             {mainNavItems.map((item) => (
-              <NavItem 
-                key={item.path} 
-                path={item.path} 
-                label={item.label} 
-                icon={item.icon} 
-                onClick={toggleMenu}
-              />
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={closeMenu}
+                className="flex items-center gap-2 p-3 hover:bg-muted transition-all duration-200 rounded-md"
+              >
+                <span className="text-primary">{item.icon}</span>
+                <span>{item.label}</span>
+              </Link>
             ))}
-            <div className="h-px bg-border my-2" aria-hidden="true" />
+          </div>
+
+          <Separator className="my-4" />
+
+          <div className="space-y-1">
             {secondaryNavItems.map((item) => (
-              <NavItem 
-                key={item.path} 
-                path={item.path} 
-                label={item.label} 
-                icon={item.icon} 
-                onClick={toggleMenu}
-              />
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={closeMenu}
+                className="flex items-center gap-2 p-3 hover:bg-muted transition-all duration-200 rounded-md"
+              >
+                <span>{item.icon}</span>
+                <span>{item.label}</span>
+              </Link>
             ))}
+
             <Button
               variant="ghost"
-              className="w-full flex items-center justify-start gap-3 px-3 py-2 mt-2 text-destructive hover:bg-destructive/10"
-              onClick={handleSignOut}
-              aria-label="تسجيل الخروج"
+              onClick={() => {
+                handleSignOut();
+                closeMenu();
+              }}
+              className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
-              <LogOut className="h-5 w-5" aria-hidden="true" />
-              <span>تسجيل الخروج</span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="mr-2 h-4 w-4"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              تسجيل الخروج
             </Button>
-          </nav>
-        </SheetContent>
-      </Sheet>
-    </div>
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 };
 

@@ -2,40 +2,40 @@
 @layer components {
   /* البطاقات - Cards */
   .card-standard {
-    @apply rounded-lg border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md;
+    @apply rounded-lg border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md hover:-translate-y-1 duration-300;
   }
   
   .card-glass {
-    @apply rounded-lg bg-white/10 backdrop-blur-lg border border-white/20 shadow-sm;
+    @apply rounded-lg bg-white/10 backdrop-blur-lg border border-white/20 shadow-sm transition-all duration-300 hover:shadow-lg hover:border-primary/20;
   }
   
   .card-analytics {
-    @apply card-standard flex flex-col space-y-4;
+    @apply card-standard flex flex-col space-y-4 hover:shadow-md hover:border-primary/20;
   }
   
   .card-feature {
-    @apply card-standard hover:border-primary/50 transition-all duration-300;
+    @apply card-standard hover:border-primary/50 transition-all duration-300 hover:shadow-brand-sm;
   }
   
   /* الأزرار - Buttons */
   .btn-primary {
-    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-colors px-4 py-2 rounded-md font-medium;
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-colors px-4 py-2 rounded-md font-medium shadow-sm hover:shadow-md active:scale-[0.98] duration-200;
   }
   
   .btn-secondary {
-    @apply bg-transparent border border-secondary text-secondary hover:bg-secondary hover:text-secondary-foreground transition-colors px-4 py-2 rounded-md font-medium;
+    @apply bg-transparent border border-secondary text-secondary hover:bg-secondary hover:text-secondary-foreground transition-colors px-4 py-2 rounded-md font-medium active:scale-[0.98] duration-200;
   }
   
   .btn-ghost {
-    @apply bg-transparent hover:bg-muted/50 text-foreground transition-colors px-4 py-2 rounded-md;
+    @apply bg-transparent hover:bg-muted/50 text-foreground transition-colors px-4 py-2 rounded-md active:scale-[0.98] duration-200;
   }
   
   .btn-outline {
-    @apply bg-transparent border border-input hover:border-primary hover:text-primary transition-colors px-4 py-2 rounded-md;
+    @apply bg-transparent border border-input hover:border-primary hover:text-primary transition-colors px-4 py-2 rounded-md active:scale-[0.98] duration-200;
   }
   
   .btn-danger {
-    @apply bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors px-4 py-2 rounded-md font-medium;
+    @apply bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors px-4 py-2 rounded-md font-medium active:scale-[0.98] duration-200;
   }
   
   /* أحجام الأزرار - Button Sizes */
@@ -53,11 +53,11 @@
   
   /* حاويات العناصر - Containers */
   .container-page {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in;
   }
   
   .container-card {
-    @apply bg-card rounded-lg border border-border p-6 shadow-sm;
+    @apply bg-card rounded-lg border border-border p-6 shadow-sm hover:shadow-md transition-all duration-300;
   }
   
   /* تأثيرات التفاعل - Interaction Effects */
@@ -70,16 +70,16 @@
   }
   
   .hover-glow {
-    @apply transition-all duration-300 hover:shadow-[0_0_15px_rgba(41,228,92,0.3)];
+    @apply transition-all duration-300 hover:shadow-brand;
   }
   
   /* قسم الرأس - Header Sections */
   .section-header {
-    @apply mb-8 space-y-2;
+    @apply mb-8 space-y-2 animate-fade-in;
   }
   
   .section-title {
-    @apply text-2xl font-bold md:text-3xl;
+    @apply text-2xl font-bold md:text-3xl bg-clip-text text-transparent bg-gradient-to-br from-foreground to-foreground/80;
   }
   
   .section-description {
@@ -88,6 +88,44 @@
   
   /* عناصر الإدخال - Form Inputs */
   .input-standard {
-    @apply w-full rounded-md border border-input bg-background px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50;
+    @apply w-full rounded-md border border-input bg-background px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200;
+  }
+  
+  /* مكونات الجدول المحسنة - Enhanced Table Components */
+  .table-container {
+    @apply rounded-lg border border-border overflow-hidden;
+  }
+  
+  .table-header {
+    @apply bg-muted/50 text-muted-foreground font-medium;
+  }
+  
+  .table-header th {
+    @apply py-3 px-4 text-right whitespace-nowrap;
+  }
+  
+  .table-row {
+    @apply border-b border-border last:border-0 hover:bg-muted/30 transition-colors;
+  }
+  
+  .table-cell {
+    @apply py-3 px-4;
+  }
+  
+  /* مكونات القائمة المنسدلة المحسنة - Enhanced Dropdown */
+  .dropdown-enhanced {
+    @apply relative inline-block;
+  }
+  
+  .dropdown-button {
+    @apply flex items-center space-x-1 space-x-reverse px-3 py-2 rounded-md hover:bg-muted transition-colors;
+  }
+  
+  .dropdown-content {
+    @apply absolute left-0 mt-1 p-2 bg-popover shadow-lg rounded-md border border-border min-w-[180px] z-20;
+  }
+  
+  .dropdown-item {
+    @apply block w-full text-right px-3 py-2 rounded-md hover:bg-muted transition-colors;
   }
 }

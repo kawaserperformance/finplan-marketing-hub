@@ -7,6 +7,8 @@ import Footer from './Footer';
 import { Button } from '@/components/ui/button';
 import { Menu, PanelLeft } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Toaster } from 'sonner';
 
 const DashboardLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -47,12 +49,18 @@ const DashboardLayout = () => {
       
       <div className="flex flex-1 overflow-hidden">
         {/* خلفية معتمة عند فتح القائمة الجانبية في الأجهزة المحمولة */}
-        {isMobile && isSidebarOpen && (
-          <div 
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-30"
-            onClick={() => setIsSidebarOpen(false)}
-          />
-        )}
+        <AnimatePresence>
+          {isMobile && isSidebarOpen && (
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-30"
+              onClick={() => setIsSidebarOpen(false)}
+            />
+          )}
+        </AnimatePresence>
         
         {/* Sidebar */}
         <div 
@@ -66,7 +74,12 @@ const DashboardLayout = () => {
         </div>
         
         {/* Main Content */}
-        <main className="flex-1 overflow-auto p-3 md:p-6 w-full max-w-7xl mx-auto flex flex-col">
+        <motion.main 
+          className="flex-1 overflow-auto p-3 md:p-6 w-full max-w-7xl mx-auto flex flex-col"
+          initial={{ opacity: 0, y: 5 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
           {/* Sidebar Toggle Button */}
           <div className="mb-4">
             <Button 
@@ -74,7 +87,7 @@ const DashboardLayout = () => {
               variant="outline" 
               size="icon" 
               onClick={toggleSidebar}
-              className="block lg:hidden"
+              className="block lg:hidden hover:bg-primary/10 hover:text-primary transition-all duration-300"
               aria-label="Toggle sidebar"
             >
               {isSidebarOpen ? <PanelLeft size={18} /> : <Menu size={18} />}
@@ -88,8 +101,23 @@ const DashboardLayout = () => {
           </div>
           
           <Footer />
-        </main>
+        </motion.main>
       </div>
+      
+      {/* Toaster for notifications */}
+      <Toaster 
+        position="top-center" 
+        richColors 
+        closeButton 
+        toastOptions={{
+          className: "font-rubik rtl",
+          style: { 
+            fontFamily: 'Rubik, sans-serif',
+            direction: 'rtl',
+            zIndex: 9999
+          }
+        }} 
+      />
     </div>
   );
 };
