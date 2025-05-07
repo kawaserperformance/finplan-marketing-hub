@@ -35,7 +35,7 @@ const Financial = () => {
     saving,
     handleSave: saveToRedux,
     formatFinancialValue
-  } = useFinancialReduxApi(selectedBusinessId);
+  } = useFinancialReduxApi(selectedBusinessId || '');
   
   // إدارة حالة النموذج
   const {
@@ -45,6 +45,9 @@ const Financial = () => {
     setCostBreakdown
   } = useFinancialFormState(financialInfo, reduxCostBreakdown || DEFAULT_COST_BREAKDOWN);
   
+  // تأكد من أن products هو دائما مصفوفة
+  const safeProducts = Array.isArray(products) ? products : [];
+
   // الحسابات المالية
   const {
     calculateTotalOperatingCosts,
@@ -53,7 +56,7 @@ const Financial = () => {
     calculatePaybackPeriod,
     profitTrendData,
     generateFinancialForecast
-  } = useFinancialCalculations(products, formData, costBreakdown);
+  } = useFinancialCalculations(safeProducts, formData, costBreakdown);
   
   // حفظ البيانات
   const handleSave = async () => {
@@ -72,18 +75,24 @@ const Financial = () => {
 
   // توليد بيانات التوقعات عند تحميل البيانات أو تغييرها
   useEffect(() => {
-    if (products.length > 0 && !loadingFinancials) {
+    if (Array.isArray(products) && products.length > 0 && !loadingFinancials) {
       const forecast = generateFinancialForecast(12); // توليد توقعات لـ 12 شهر
       setForecastData(forecast);
+    } else {
+      // إذا لم تكن هناك منتجات، نقوم بتعيين مصفوفة فارغة للتوقعات
+      setForecastData([]);
     }
   }, [products, costBreakdown, formData, loadingFinancials, generateFinancialForecast]);
 
-  if (loadingBusinesses && businesses.length === 0) {
+  if (loadingBusinesses && !Array.isArray(businesses)) {
     return <LoadingSpinner />;
   }
 
+  // تأكد من أن businesses هي مصفوفة
+  const safeBusinesses = Array.isArray(businesses) ? businesses : [];
+
   // إذا لم تكن هناك أعمال تجارية بعد
-  if (businesses.length === 0) {
+  if (safeBusinesses.length === 0) {
     return <NoBusinessState />;
   }
 
@@ -92,18 +101,18 @@ const Financial = () => {
       <FinancialHeader 
         saving={saving} 
         onSave={handleSave} 
-        selectedBusinessId={selectedBusinessId}
+        selectedBusinessId={selectedBusinessId || ''}
         formatCurrency={formatFinancialValue}
       />
 
       <FinancialContent
         loading={loadingFinancials}
-        businesses={businesses}
-        selectedBusinessId={selectedBusinessId}
+        businesses={safeBusinesses}
+        selectedBusinessId={selectedBusinessId || ''}
         formData={formData}
-        products={products}
+        products={safeProducts}
         costBreakdown={costBreakdown}
-        profitTrendData={profitTrendData}
+        profitTrendData={profitTrendData || []}
         forecastData={forecastData}
         onSelectBusiness={setSelectedBusiness}
         onUpdateFormData={updateFormField}

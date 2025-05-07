@@ -83,10 +83,18 @@ export const useFinancialReduxApi = (businessId: string) => {
 
   return {
     financialInfo,
-    products,
-    costBreakdown,
+    // تأكد من أن products دائما مصفوفة
+    products: Array.isArray(products) ? products : [],
+    // تأكد من وجود costBreakdown دائما
+    costBreakdown: costBreakdown || {
+      rent: 0,
+      utilities: 0,
+      salaries: 0,
+      marketing: 0,
+      other: 0,
+    },
     loading: status === 'loading',
-    saving: status === 'loading', // Fixed: Changed from 'saving' to 'loading'
+    saving: status === 'loading',
     error,
     handleSave: handleSaveFinancialData,
     formatFinancialValue

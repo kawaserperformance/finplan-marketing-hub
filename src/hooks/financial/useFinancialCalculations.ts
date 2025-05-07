@@ -17,8 +17,11 @@ export const useFinancialCalculations = (
   };
   
   const calculateExpectedAnnualProfit = () => {
-    const totalMonthlyRevenue = products.length > 0 
-      ? products.reduce((acc, product) => {
+    // تأكد من أن products هي مصفوفة صالحة ولديها عناصر
+    const validProducts = Array.isArray(products) ? products : [];
+    
+    const totalMonthlyRevenue = validProducts.length > 0 
+      ? validProducts.reduce((acc, product) => {
           const profit = product.price - product.cost;
           // تقدير تقريبي لعدد الوحدات المباعة شهرياً
           const estimatedMonthlySales = 30; 
@@ -42,8 +45,12 @@ export const useFinancialCalculations = (
   // حساب بيانات اتجاهات الربح
   const profitTrendData = useMemo(() => {
     const totalMonthlyCost = calculateTotalOperatingCosts();
-    const monthlyRevenue = products.length > 0 
-      ? products.reduce((acc, p) => acc + ((p.price - p.cost) * 30), 0) 
+    
+    // تأكد من أن products هي مصفوفة صالحة
+    const validProducts = Array.isArray(products) ? products : [];
+    
+    const monthlyRevenue = validProducts.length > 0 
+      ? validProducts.reduce((acc, p) => acc + ((p.price - p.cost) * 30), 0) 
       : totalMonthlyCost * 1.3; // تقدير الإيرادات إذا لم تكن هناك منتجات
     
     const monthlyProfit = monthlyRevenue - totalMonthlyCost;
@@ -64,8 +71,12 @@ export const useFinancialCalculations = (
   // توليد توقعات مالية للإيرادات والتكاليف والأرباح
   const generateFinancialForecast = (months: number = 12) => {
     const totalMonthlyCost = calculateTotalOperatingCosts();
-    const monthlyRevenue = products.length > 0 
-      ? products.reduce((acc, p) => acc + (p.price * 30), 0) 
+    
+    // تأكد من أن products هي مصفوفة صالحة
+    const validProducts = Array.isArray(products) ? products : [];
+    
+    const monthlyRevenue = validProducts.length > 0 
+      ? validProducts.reduce((acc, p) => acc + (p.price * 30), 0) 
       : totalMonthlyCost * 1.3;
     
     const monthlyProfit = monthlyRevenue - totalMonthlyCost;
