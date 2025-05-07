@@ -5,6 +5,18 @@ import { toast } from "sonner";
 import { useAuth } from './AuthContext';
 import { Business } from '@/types/business';
 
+// Interface for the break_even_analysis table from Supabase
+interface BreakEvenAnalysis {
+  id: string;
+  business_id: string;
+  fixed_costs: number;
+  unit_price: number;
+  unit_variable_cost: number;
+  monthly_sales: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
 interface BreakEvenData {
   fixedCosts: number;
   unitPrice: number;
@@ -94,11 +106,12 @@ export const BreakEvenProvider: React.FC<{ children: ReactNode }> = ({ children 
       
       setLoading(true);
       try {
+        // Use explicit type casting to work with the new table
         const { data, error } = await supabase
           .from('break_even_analysis')
           .select('*')
           .eq('business_id', selectedBusinessId)
-          .maybeSingle();
+          .maybeSingle() as { data: BreakEvenAnalysis | null, error: any };
 
         if (error) {
           throw error;
@@ -138,7 +151,7 @@ export const BreakEvenProvider: React.FC<{ children: ReactNode }> = ({ children 
         .from('break_even_analysis')
         .select('id')
         .eq('business_id', selectedBusinessId)
-        .maybeSingle();
+        .maybeSingle() as { data: BreakEvenAnalysis | null, error: any };
 
       if (fetchError) {
         throw fetchError;
@@ -155,7 +168,7 @@ export const BreakEvenProvider: React.FC<{ children: ReactNode }> = ({ children 
             monthly_sales: breakEvenData.monthlySales,
             updated_at: new Date().toISOString()
           })
-          .eq('id', existingData.id);
+          .eq('id', existingData.id) as { error: any };
 
         if (error) {
           throw error;
@@ -172,7 +185,7 @@ export const BreakEvenProvider: React.FC<{ children: ReactNode }> = ({ children 
             unit_price: breakEvenData.unitPrice,
             unit_variable_cost: breakEvenData.unitVariableCost,
             monthly_sales: breakEvenData.monthlySales
-          });
+          }) as { error: any };
 
         if (error) {
           throw error;

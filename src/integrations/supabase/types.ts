@@ -9,6 +9,47 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      break_even_analysis: {
+        Row: {
+          business_id: string | null
+          created_at: string | null
+          fixed_costs: number
+          id: string
+          monthly_sales: number
+          unit_price: number
+          unit_variable_cost: number
+          updated_at: string | null
+        }
+        Insert: {
+          business_id?: string | null
+          created_at?: string | null
+          fixed_costs?: number
+          id?: string
+          monthly_sales?: number
+          unit_price?: number
+          unit_variable_cost?: number
+          updated_at?: string | null
+        }
+        Update: {
+          business_id?: string | null
+          created_at?: string | null
+          fixed_costs?: number
+          id?: string
+          monthly_sales?: number
+          unit_price?: number
+          unit_variable_cost?: number
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "break_even_analysis_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_info: {
         Row: {
           created_at: string | null
