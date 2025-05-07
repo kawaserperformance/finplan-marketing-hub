@@ -22,5 +22,8 @@ export interface Business {
   user_id: string;
   industry?: string;
   status?: string;
+  legal_structure?: string;
+  establishment_date?: string;
   created_at?: string;
+  updated_at?: string;
 }
