@@ -45,5 +45,4 @@ export const ParameterAnalyticsHeader: React.FC = () => {
   );
 };
 
-// Also add default export for backward compatibility
 export default ParameterAnalyticsHeader;

@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBusiness } from '@/hooks/useBusiness';
-import { useBusinessParameters } from '@/hooks/useBusinessParameters';
+import { useBusinessParameters, BusinessParameters } from '@/hooks/useBusinessParameters';
 import { Card, CardContent } from '@/components/ui/card';
 import BusinessSelector from '@/components/shared/BusinessSelector';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -62,15 +62,15 @@ const ParameterAnalytics: React.FC = () => {
             </TabsList>
             
             <TabsContent value="break-even">
-              <BreakEvenAnalysisTab businessParams={businessParams} />
+              <BreakEvenAnalysisTab businessParams={businessParams as BusinessParameters} />
             </TabsContent>
             
             <TabsContent value="cost">
-              <CostAnalysisTab businessParams={businessParams} />
+              <CostAnalysisTab businessParams={businessParams as BusinessParameters} />
             </TabsContent>
             
             <TabsContent value="roi">
-              <ROIAnalysisTab businessParams={businessParams} />
+              <ROIAnalysisTab businessParams={businessParams as BusinessParameters} />
             </TabsContent>
           </Tabs>
         )}

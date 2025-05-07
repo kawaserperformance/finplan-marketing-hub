@@ -3,7 +3,7 @@ import React, { Suspense, lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { BusinessesProvider } from "@/contexts/BusinessesContext";
-import { CurrencyProvider } from "@/contexts/CurrencyProvider";
+import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import { ParametersProvider } from "@/contexts/ParametersContext";
 import ProtectedRoute from "@/components/Auth/ProtectedRoute";
 import DashboardLayout from "@/components/Layout/DashboardLayout";
